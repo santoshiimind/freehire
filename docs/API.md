@@ -18,6 +18,9 @@ Base URL: `https://freehire.me/api/v1`
 - [Filtering jobs](#filtering-jobs)
 - [Onboarding](#onboarding)
 - [Booking links](#booking-links)
+- [Availability](#availability)
+- [Catalogue export](#catalogue-export)
+- [Original job links](#original-job-links)
 - [Jobs](#jobs)
 - [Fit](#fit)
 - [Companies](#companies)
@@ -48,7 +51,6 @@ Base URL: `https://freehire.me/api/v1`
 - [Mentorship](#mentorship)
 - [Plan](#plan)
 - [Plans](#plans)
-- [Catalogue export](#catalogue-export)
 - [Change webhooks](#change-webhooks)
 - [Speech](#speech)
 
@@ -74,7 +76,7 @@ Single items are wrapped as `{ "data": ... }`. Collections add pagination metada
 
 List and search endpoints page with `limit` (default 20, max 100) and `offset` (default 0). `meta.total` reports the total matching the current filters, so you can compute the number of pages.
 
-Pagination is bounded on **every** list endpoint: `offset + limit` may not exceed 10000 (`pagination too deep` → 400). This is deep-paging protection, not a cap on the reported total — use filters to narrow rather than paging that far.
+Pagination is bounded on **every** list endpoint: `offset + limit` may not exceed 10000, or 2000 on `GET /companies/{slug}/closed-jobs` (`pagination too deep` → 400). This is deep-paging protection, not a cap on the reported total — use filters to narrow rather than paging that far.
 
 The bound is a refusal rather than a clamp, deliberately: a clamped page would answer 200 carrying rows you did not ask for, and a client walking pages would loop over the same page forever without being able to tell. A 400 means "there is no such page", which is the truth.
 
@@ -88,7 +90,16 @@ The public read endpoints answer without a key for personal and non-commercial u
 
 Send a full-access key as `Authorization: Bearer <token>`, or use the OAuth access token of a signed-in MCP or CLI connection.
 
-The API plan allows 1,200 requests per 60-second window. The Data plan allows 6,000. Neither paid API plan has a daily request cap. The account shares one budget across its full-access API keys and OAuth connections, including public REST reads and agent search. A browser session cookie does not select the paid API rate.
+| Tier | Key | Account | Commercial use | Requests per 60 s | Results per page | Price |
+| --- | --- | --- | --- | --- | --- | --- |
+| Guest | none | none | no | 300 per IP for ordinary reads (`/jobs/search`, `/jobs/{slug}` and the rest), plus a separate 300 per IP for `/agent/jobs/search` | 100 | free |
+| Free account | full-access key or OAuth (without one, the request is a guest's) | free sign-up | no | 300 per account, shared by ordinary reads and agent search | 100 | free |
+| API plan | full-access key or OAuth | any freehire account | yes, under the data licence | 1,200 per account, shared by ordinary reads and agent search; the original-link endpoints are counted apart, also at 1,200 | 100 | $29 / month ($39 from 1 December 2026) |
+| Data plan | full-access key or OAuth | any freehire account | yes, under the data licence | 6,000 per account on the original-link endpoints (`/data/jobs/search`, `/data/jobs/{slug}`), counted apart; the API plan's 1,200 everywhere else | 100 | $99 / month ($129 from 1 December 2026) |
+
+Pro and Ultra accounts (the AI job-search plans, which do not license the data) read at 800 and 1,000 requests per 60 seconds. Every tier gets the same filters, and no paid or free tier has a daily request cap. Prices are monthly, as of November 2026; [freehire.me/pricing](https://freehire.me/pricing) shows what is charged today.
+
+Job reads do not carry the employer's own links: `url` is empty and `source_url` absent wherever `apply_url`, the freehire redirect to the same page, is set. The `/data/jobs` endpoints serve both to either paid API plan. The account shares one budget across its full-access API keys and OAuth connections, including public REST reads and agent search. A browser session cookie does not select the paid API rate.
 
 The limit counts HTTP requests, not returned listings or unique vacancies. A page containing 100 listings costs one request. Re-fetching the same page or vacancy costs another request, including when the data has not changed. There is no separate cooldown for refreshing a vacancy.
 
@@ -97,6 +108,8 @@ Pagination returns 20 listings by default and up to 100 with `limit=100`. Reques
 The gateway returns `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (seconds until reset). A window starts with its first request. Exceeding a request limit returns HTTP 429. Gateway rejections include `Retry-After` in seconds; nginx rejections can omit these headers and return a non-JSON body. Pause for `Retry-After` when present; otherwise back off before retrying.
 
 ## Data freshness and closed jobs
+
+Freshness in one line: each posting is re-read on its source's crawl schedule (no fixed interval is promised), and a posting a complete crawl stops listing is closed after 48 hours unseen by default (some sources wait longer, up to 35 days, when the source itself keeps postings up that long).
 
 A posting is **open** until something closes it, and a closed posting carries `closed_at` and a `closed_reason`. Nothing is deleted. These are the closers, with the `closed_reason` each writes:
 
@@ -107,12 +120,13 @@ A posting is **open** until something closes it, and a closed posting carries `c
 - A board whose crawl has failed for a long time (`board_unreachable`, `board_gone`) or has listed nothing for a long time (`feed_empty`), or a board that was retired (`board_retired`).
 - An aggregator's copy of a posting whose employer's own board freehire already crawls closes in favour of that copy (`ats_covered`).
 - A moderator (`moderated`), or the employer on a posting they published themselves (`employer_closed`).
+- The employer deleting a posting they published themselves (`employer_deleted`). Unlike every other closer this is final: the posting leaves every list and `GET /jobs/{slug}` answers 404. The row is kept for the applications that reference it.
 
 Postings closed before the reason was recorded carry an empty `closed_reason`. A closed posting can **reopen**: when its source lists it again, or a moderator reopens it, `closed_at` is cleared.
 
-How often a posting is re-checked is set by each source's crawl schedule, and it differs by source; this API does not promise a figure. Search also withholds an open posting its source has not shown for 14 days, but only for sources where a missing listing is evidence: some sources have a longer window of their own, and self-closing, liveness-probed and manually added sources are excluded. An old `last_seen_at` alone does not prove a posting is out of search. Such a posting stays open and `GET /jobs/{slug}` serves it.
+How often a posting is re-checked is set by each source's crawl schedule, and it differs by source; this API does not promise a figure. Every posting states its own age: `last_seen_at` is when a crawl last confirmed it live (an unchanged posting still gets it stamped; a posting no crawl has seen, such as a manually added one, carries the time freehire created it), `updated_at` is when the record last changed (content, or opening or closing) and `created_at` is when freehire first saw it. `GET /jobs/{slug}` serves the current `last_seen_at`; a search hit carries the value from when its document was last written, which a crawl that changed nothing does not rewrite, so it can be older. Search also withholds an open posting its source has not shown for 14 days, but only for sources where a missing listing is evidence: some sources have a longer window of their own, and self-closing, liveness-probed and manually added sources are excluded. An old `last_seen_at` alone does not prove a posting is out of search. Such a posting stays open and `GET /jobs/{slug}` serves it.
 
-Closed postings never appear in `GET /jobs`, in search or in a company's open postings. `GET /jobs/{slug}` keeps serving them, with `closed_at` set, so a link you stored still resolves. A company's recent closed postings are at `GET /companies/{slug}/closed-jobs`.
+Closed postings never appear in `GET /jobs`, in search or in a company's open postings. `GET /jobs/{slug}` keeps serving them, with `closed_at` set, so a link you stored still resolves. A company's recent closed postings are at `GET /companies/{slug}/closed-jobs`. Interview prep also serves a closed public posting when the caller has a signed-in session and an application at the interview stage.
 
 ### Finding companies by domain
 
@@ -182,13 +196,11 @@ This reference covers every endpoint you can call. A handful are deliberately le
 
 Managing API keys (`POST`, `GET` and `DELETE` on `/me/api-keys`) is not documented here, because no API client can call it. Those endpoints accept only the browser session cookie, and additionally require a freshly proven identity — a password re-entry or a sign-in-provider check — that a script has no way to supply. Create and revoke keys in your account instead, at [freehire.me/my/integrations/api-keys](https://freehire.me/my/integrations/api-keys); the plaintext token is shown exactly once, at creation, so store it then.
 
-The `/jobs/{slug}/fit` endpoints are pre-rename aliases of `/jobs/{slug}/match-analysis` and hit the same handlers. They still work, so existing clients do not break — use the match-analysis paths in new code.
-
 Most of this API is also a CLI. If you are writing an agent rather than an integration, `freehire` covers the same surface with less ceremony — search, tracking, the inbox and CV tailoring — over one API key.
 
 ## External vs internal endpoints
 
-This reference covers every endpoint a client can call from outside the browser: public reads, and endpoints that also accept a personal API key. Endpoints that require the browser’s own session cookie — saved searches, notifications, moderator tools, the browser extension — are not reachable with a key alone and are documented separately at [freehire.me/docs/api/internal](https://freehire.me/docs/api/internal).
+This reference covers every endpoint a client can call from outside the browser: public reads, and endpoints that also accept a personal API key. Endpoints that require the browser’s own session cookie — saved searches, notifications, moderator tools, the browser extension — are not reachable with a key alone and are documented separately at [freehire.me/docs/api/internal](https://freehire.me/docs/api/internal). The original-link and catalogue endpoints are also gathered on their own at [freehire.me/docs/api/data](https://freehire.me/docs/api/data).
 
 ## Filtering jobs
 
@@ -292,6 +304,8 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 
 | `watchlist` | Your watchlist: companies you follow | true — signed in only; an empty watchlist matches nothing. Anonymous, it is reported in meta.ignored_params. Kept in a saved search, so `watchlist=true` is the alert for new postings at the companies you follow. `/jobs/facets` never applies this filter, so its counts ignore it |
 
+| `new_hiring` | Just started hiring: companies that began hiring this month | true — companies with nothing open for the 90 days before the last 30 that then posted, recomputed daily (the companies `/insights/companies?sort=new` lists, without its `min_open` floor); empty until the first daily run. Not applied by alerts or by `/jobs/facets`, so its counts ignore it |
+
 | `salary_min` | Minimum salary | integer — jobs whose minimum salary is at least this (pair with salary_currency) |
 
 | `salary_max` | Maximum salary | integer — jobs whose maximum salary is at most this (pair with salary_currency) |
@@ -319,6 +333,8 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 | `work_mode_remote_regions` | Remote arm: regions | Region values, as regions — bound the remote arm of work_mode_remote_anywhere. Read only while it is in force |
 
 | `work_mode_remote_countries` | Remote arm: countries | ISO 3166-1 alpha-2 codes, as countries — bound the remote arm of work_mode_remote_anywhere, ORed with work_mode_remote_regions. Read only while it is in force |
+
+| `countries_only` | Hide remote jobs open to many countries | true — drops postings open to more than one country unless they are hybrid or onsite, so a worldwide remote role that merely lists the selected country among many disappears while offices in several countries stay. Read only beside an included `countries` value; alone it changes nothing |
 
 ### Recipes
 
@@ -413,9 +429,187 @@ A link's free slots from now to its horizon, in the viewer's zone (UTC when unkn
 curl "https://freehire.me/api/v1/booking/<token>/slots"
 ```
 
+## Availability
+
+### `GET /me/availability`
+
+**Auth:** Session or API key
+
+Get my availability.
+
+The caller's availability: hours, zone and booking-link settings.
+
+```bash
+curl "https://freehire.me/api/v1/me/availability" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+### `PUT /me/availability/booking`
+
+**Auth:** Session or API key
+
+Save my booking-link settings.
+
+Save the zone, meeting length and notice of booking links. Pro or Ultra only (402); a bad duration or notice is 422.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `timezone` | string | yes | IANA zone the hours are stated in. |
+| `duration_min` | integer (int64) | yes |  |
+| `notice_hours` | integer (int64) | yes |  |
+
+```bash
+curl -X PUT "https://freehire.me/api/v1/me/availability/booking" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+### `POST /me/availability/overrides`
+
+**Auth:** Session or API key
+
+Add a dated override.
+
+Add one dated override: a narrowed day, an extra day, or (equal start and end) a closure.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `weekday` | integer (int64) \| null | no | 0 (Sunday) through 6; null for a dated override. |
+| `date` | string \| null | no | YYYY-MM-DD; null for a weekly rule. |
+| `start` | string | no | HH:MM. |
+| `end` | string | no | HH:MM; 24:00 means until midnight. |
+| `timezone` | string | no | IANA zone the hours are stated in; stored when present, 422 if invalid. |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/me/availability/overrides" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+### `PUT /me/availability/weekly`
+
+**Auth:** Session or API key
+
+Replace my weekly hours.
+
+Swap the recurring week; dated overrides stay.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `rules` | BuddyMockRule[] | no |  |
+| `timezone` | string | no | IANA zone the hours are stated in; stored when present, 422 if invalid. |
+
+```bash
+curl -X PUT "https://freehire.me/api/v1/me/availability/weekly" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+### `DELETE /me/availability/{id}`
+
+**Auth:** Session or API key
+
+Delete one availability rule.
+
+Remove one of the caller's own rules.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+```bash
+curl -X DELETE "https://freehire.me/api/v1/me/availability/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+## Catalogue export
+
+Full-catalogue files for the Data plan (`api_data`). A snapshot is one gzip file, `jobs.jsonl.gz`: UTF-8 JSON Lines, one job per line, each in the same wire shape as `GET /data/jobs/{slug}` (full `description` and `url` included), covering the open, canonical, public postings the search index lists. The file is streamed, so it is not one JSON document; read it line by line. Every snapshot has a `schema_version`, a row count, a byte size and a SHA-256 to verify the download. Snapshots are named by UTC day and the last few are kept. How often a new one appears is set by the operator timer, not by this API: read `date` and `generated_at` rather than assuming a schedule. To stay current between snapshots, re-fetch single jobs with `GET /data/jobs/{slug}`. The licence is the API plan's: show the data in your own product, do not resell it as a dataset or feed, and stop showing it when the plan ends — see /terms#data-licence.
+
+### `GET /catalogue/snapshots`
+
+**Auth:** Session or API key
+
+List bulk catalogue snapshots and their download links.
+
+Lists the finished snapshots, newest first, each with a short-lived pre-signed download URL
+(about 15 minutes; call this again for a fresh link). Needs the Data plan: any other
+account gets `403`. `501` means bulk files are not set up on this deployment.
+
+```bash
+curl "https://freehire.me/api/v1/catalogue/snapshots" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+```json
+{
+  "data": [
+    {
+      "date": "2026-11-13",
+      "schema_version": 1,
+      "rows": 4500000,
+      "bytes": 7000000000,
+      "sha256": "3b1f0c7e5d9a4c2e8f6a1b0d7c3e9f52a4b8d6c1e0f7a3b5c9d2e4f6a8b0c1d3",
+      "generated_at": "2026-11-13T04:10:00Z",
+      "download_url": "https://example-bucket.example.com/catalogue/2026-11-13/jobs.jsonl.gz?X-Amz-Signature=...",
+      "url_expires_at": "2026-11-13T12:15:00Z"
+    }
+  ]
+}
+```
+
+## Original job links
+
+Job reads for the paid API plans (`api`, `api_data`) that carry each posting's original links: `url`, where the application goes, and `source_url`, the original posting when it differs. Other job reads drop both when `apply_url`, a freehire redirect, is set; Adzuna postings keep `url`. The API plan holds its 1,200-request window here, counted apart; the Data plan's 6,000-request window applies here only (see API plans). Session or API key; any account without a paid API plan gets `403`.
+
+### `GET /data/jobs/search`
+
+**Auth:** Session or API key
+
+Search open jobs with their original links (API and Data plans).
+
+The same text query and filters as `GET /jobs/search` (the "Filtering jobs" section), with
+each job's `url` (the employer's own posting) and `source_url` where it differs. The public
+job reads leave both out and link only through `apply_url`. Needs a paid API plan (API or
+Data): any other account gets `403`. Never cached: the answer is private to the plan holder.
+
+**Query parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `q` | string | no | Full-text query, as on `/jobs/search`. (e.g. `golang`) |
+| `q_fields` | string | no | As on `/jobs/search`. (e.g. `title`) |
+| `q_prefix` | string | no | As on `/jobs/search`. (e.g. `true`) |
+| `sort` | string | no | As on `/jobs/search`. (e.g. `posted_at`) |
+| `order` | string | no | `asc` or `desc` (default `desc`). (e.g. `desc`) |
+| `limit` | string | no | Page size, 1–100. (e.g. `100`) |
+| `offset` | string | no | Rows to skip; `offset + limit` ≤ 10000. (e.g. `0`) |
+
+```bash
+curl "https://freehire.me/api/v1/data/jobs/search" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
+### `GET /data/jobs/{slug}`
+
+**Auth:** Session or API key
+
+A single job with its original links (API and Data plans).
+
+The same answer as `GET /jobs/{slug}`, with the job's `url` and `source_url`. Needs a paid
+API plan (API or Data): any other account gets `403`.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes | The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`) |
+
+```bash
+curl "https://freehire.me/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+```
+
 ## Jobs
 
-Public, unauthenticated reads. Jobs are returned in one wire shape (addressed by `public_slug`, never an internal id) shared by the list, detail, company, and search responses. Closed postings are excluded from lists and search and served only by the detail endpoint.
+Public, unauthenticated reads. Jobs are returned in one wire shape (addressed by `public_slug`, never an internal id) shared by the list, detail, company, and search responses. Closed postings are excluded from open lists and search. The detail endpoint keeps serving them. Interview prep can serve a closed posting to the account tracking it at the interview stage.
 
 ### `GET /jobs`
 
@@ -710,6 +904,43 @@ curl "https://freehire.me/api/v1/jobs/<slug>/copies"
 }
 ```
 
+### `GET /jobs/{slug}/interview-prep`
+
+**Auth:** Public
+
+Get a posting-based interview preparation sheet.
+
+Practice questions from a public posting. A signed-in caller can also see examples from their own Experience Bank.
+For a closed posting, a session cookie and an application in the interview stage are required. Otherwise the endpoint returns 404.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes | The public posting slug. |
+
+```bash
+curl "https://freehire.me/api/v1/jobs/<slug>/interview-prep"
+```
+
+```json
+{
+  "data": {
+    "job": {
+      "public_slug": "senior-go-engineer-acme-1a2b",
+      "title": "Senior Go Engineer",
+      "company": "Acme",
+      "location": "Remote"
+    },
+    "questions": [
+      {
+        "prompt": "Which project best prepares you for this role?"
+      }
+    ]
+  }
+}
+```
+
 ### `POST /jobs/{slug}/recruiter-contacts`
 
 **Auth:** Session or API key
@@ -743,6 +974,38 @@ curl -X POST "https://freehire.me/api/v1/jobs/<slug>/recruiter-contacts" -H "Aut
       "confidence": "high"
     }
   ]
+}
+```
+
+### `GET /jobs/{slug}/skill-fit`
+
+**Auth:** Public
+
+Get an open posting for CV review.
+
+Open posting skills and requirements for a CV review performed in the browser.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes | The public posting slug. |
+
+```bash
+curl "https://freehire.me/api/v1/jobs/<slug>/skill-fit"
+```
+
+```json
+{
+  "data": {
+    "public_slug": "senior-go-engineer-acme-1a2b",
+    "title": "Senior Go Engineer",
+    "company": "Acme",
+    "location": "Remote",
+    "skills": [
+      "go"
+    ]
+  }
 }
 ```
 
@@ -1051,9 +1314,9 @@ Public reads. A company detail also returns a page of its open jobs.
 
 List companies with job counts and denormalized facets; optional filters.
 
-Most active first. Facet params are repeatable and filter by array overlap (OR within a
-facet, AND across facets), composably with `q`. `meta.total` reports the count matching
-the full filter.
+Most active first. Facet params repeat and filter by array overlap (OR within a facet,
+AND across), composable with `q`; `meta.total` counts the full filter. `countries` is
+where open jobs are, `hq_country` the headquarters (ISO alpha-2).
 
 **Query parameters**
 
@@ -1080,6 +1343,9 @@ curl "https://freehire.me/api/v1/companies"
         "payments"
       ],
       "hq_country": "DE",
+      "website": "https://acme.example",
+      "linkedin": "https://www.linkedin.com/company/acme",
+      "employee_count": 40,
       "collections": [
         "yc"
       ],
@@ -2464,7 +2730,11 @@ curl "https://freehire.me/api/v1/me/tracking" -H "Authorization: Bearer $FREEHIR
       "role_title": "Senior Go Engineer",
       "job": {
         "public_slug": "senior-go-engineer-acme-1a2b",
-        "title": "Senior Go Engineer"
+        "title": "Senior Go Engineer",
+        "company": "Acme",
+        "closed_at": null,
+        "seniority": "senior",
+        "blurb": "Own the ingestion pipeline behind a catalogue of 400k postings."
       },
       "viewed_at": "2026-06-19T10:00:00Z",
       "saved_at": null,
@@ -6172,6 +6442,32 @@ curl "https://freehire.me/api/v1/insights/companies"
 curl "https://freehire.me/api/v1/insights/role-countries"
 ```
 
+### `GET /insights/role-demand`
+
+**Auth:** Public
+
+New public vacancies by specialty for the last 12 completed UTC weeks.
+
+Counts unique public vacancies, including closed vacancies, by publication date.
+If the source supplied no date, the count uses the vacancy's first catalogue appearance.
+The data array is empty until the first snapshot is published.
+
+```bash
+curl "https://freehire.me/api/v1/insights/role-demand"
+```
+
+```json
+{
+  "data": [
+    {
+      "category": "backend",
+      "week": "2026-11-16",
+      "new_jobs": 42
+    }
+  ]
+}
+```
+
 ### `GET /insights/role-pulse`
 
 **Auth:** Public
@@ -6808,41 +7104,6 @@ What each plan allows and what it costs, read from the configuration metering us
 
 ```bash
 curl "https://freehire.me/api/v1/plans"
-```
-
-## Catalogue export
-
-Full-catalogue files for the Data plan (`api_data`). A snapshot is one gzip file, `jobs.jsonl.gz`: UTF-8 JSON Lines, one job per line, each in the same wire shape as `GET /jobs/{slug}` (full `description` included), covering the open, canonical, public postings the search index lists. The file is streamed, so it is not one JSON document; read it line by line. Every snapshot has a `schema_version`, a row count, a byte size and a SHA-256 to verify the download. Snapshots are named by UTC day and the last few are kept. How often a new one appears is set by the operator timer, not by this API: read `date` and `generated_at` rather than assuming a schedule. To stay current between snapshots, re-fetch single jobs with `GET /jobs/{slug}`. The licence is the API plan's: show the data in your own product, do not resell it as a dataset or feed, and stop showing it when the plan ends — see /terms#data-licence.
-
-### `GET /catalogue/snapshots`
-
-**Auth:** Session or API key
-
-List bulk catalogue snapshots and their download links.
-
-Lists the finished snapshots, newest first, each with a short-lived pre-signed download URL
-(about 15 minutes; call this again for a fresh link). Needs the Data plan: any other
-account gets `403`. `501` means bulk files are not set up on this deployment.
-
-```bash
-curl "https://freehire.me/api/v1/catalogue/snapshots" -H "Authorization: Bearer $FREEHIRE_API_KEY"
-```
-
-```json
-{
-  "data": [
-    {
-      "date": "2026-11-13",
-      "schema_version": 1,
-      "rows": 4500000,
-      "bytes": 7000000000,
-      "sha256": "3b1f0c7e5d9a4c2e8f6a1b0d7c3e9f52a4b8d6c1e0f7a3b5c9d2e4f6a8b0c1d3",
-      "generated_at": "2026-11-13T04:10:00Z",
-      "download_url": "https://example-bucket.example.com/catalogue/2026-11-13/jobs.jsonl.gz?X-Amz-Signature=...",
-      "url_expires_at": "2026-11-13T12:15:00Z"
-    }
-  ]
-}
 ```
 
 ## Change webhooks

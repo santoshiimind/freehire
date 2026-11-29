@@ -7,8 +7,8 @@ using TypeSpec.OpenAPI;
 namespace Freehire;
 
 // The public job catalogue reads and the moderator-authored job writes. A job is the
-// jobview wire shape (internal/job/jobview), shared with search and the MCP tools, so it
-// is passed through as `unknown` rather than modelled here.
+// `Job` model (job-wire.tsp, the jobview wire shape of internal/job/jobview), shared with
+// search and the MCP tools.
 
 /** The posting a page URL is, when the catalogue carries it. */
 model JobFoundPosting {
@@ -206,7 +206,7 @@ op listJobs(
   @query limit?: string,
   /** Rows to skip. (e.g. `0`) */
   @query offset?: string,
-): List<unknown> | Problem;
+): List<Job> | Problem;
 
 // The change feed of the catalogue: what opened, closed and reopened. Registered before
 // /jobs/{slug} so the literal is not read as a slug.
@@ -299,7 +299,74 @@ op findJob(/** The posting's URL in the wild. (e.g. `https://boards.greenhouse.i
 @tag("Jobs")
 @route("/jobs/{slug}")
 @get
-op getJob(/** The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`) */ @path slug: string): Data<unknown> | Problem;
+op getJob(/** The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`) */ @path slug: string): Data<Job> | Problem;
+
+model ToolJob {
+  public_slug: string;
+  title: string;
+  company: string;
+  location?: string;
+}
+
+model ResumeReviewRequirement {
+  text: string;
+  priority: string;
+}
+
+model ResumeReviewPosting extends ToolJob {
+  skills: string[];
+  requirements?: ResumeReviewRequirement[];
+}
+
+model InterviewPracticeQuestion {
+  prompt: string;
+  topic?: string;
+}
+
+model InterviewPracticeExample {
+  claim: string;
+  context?: string;
+  metrics?: string[];
+  place?: string;
+}
+
+model InterviewPrepSheet {
+  job: ToolJob;
+  questions: InterviewPracticeQuestion[];
+  /** Confirmed examples from the caller's Experience Bank. Omitted for guests. */
+  examples?: InterviewPracticeExample[];
+  examples_unavailable?: boolean;
+}
+
+/** Open posting skills and requirements for a CV review performed in the browser. */
+@summary("Get an open posting for CV review.")
+@useAuth(NoAuth)
+@opExample(#{ returnType: #{ data: #{
+  public_slug: "senior-go-engineer-acme-1a2b",
+  title: "Senior Go Engineer",
+  company: "Acme",
+  location: "Remote",
+  skills: #["go"],
+} } })
+@tag("Jobs")
+@route("/jobs/{slug}/skill-fit")
+@get
+op getResumeReviewPosting(/** The public posting slug. */ @path slug: string): Data<ResumeReviewPosting> | Problem;
+
+/**
+ * Practice questions from a public posting. A signed-in caller can also see examples from their own Experience Bank.
+ * For a closed posting, a session cookie and an application in the interview stage are required. Otherwise the endpoint returns 404.
+ */
+@summary("Get a posting-based interview preparation sheet.")
+@useAuth(NoAuth)
+@opExample(#{ returnType: #{ data: #{
+  job: #{ public_slug: "senior-go-engineer-acme-1a2b", title: "Senior Go Engineer", company: "Acme", location: "Remote" },
+  questions: #[#{ prompt: "Which project best prepares you for this role?" }],
+} } })
+@tag("Jobs")
+@route("/jobs/{slug}/interview-prep")
+@get
+op getInterviewPrep(/** The public posting slug. */ @path slug: string): Data<InterviewPrepSheet> | Problem;
 
 // The open postings a collapsed job stands for, one per city.
 /**
@@ -383,6 +450,8 @@ op jobApplyForm(/** The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`)
       data: #{
         public_slug: "senior-go-engineer-acme-1a2b",
         title: "Senior Go Engineer",
+        company: "Acme",
+        source: "manual",
         manually_added: true,
       },
     },
@@ -393,7 +462,7 @@ op jobApplyForm(/** The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`)
 @post
 op createJob(@body body: JobCreate): {
   @statusCode _: 201;
-  @body body: Data<unknown>;
+  @body body: Data<Job>;
 } | Problem;
 
 /** Moderators only. Edits a manual vacancy by public slug. */
@@ -409,12 +478,13 @@ op createJob(@body body: JobCreate): {
   },
   returnType: #{
     data: #{
-      public_slug: "...",
+      public_slug: "senior-go-engineer-acme-1a2b",
       title: "Staff Go Engineer",
+      company: "Acme",
     },
   },
 })
 @tag("Jobs")
 @route("/jobs/{slug}")
 @patch
-op updateJob(/** The job `public_slug`. */ @path slug: string, @body body: JobUpdate): Data<unknown> | Problem;
+op updateJob(/** The job `public_slug`. */ @path slug: string, @body body: JobUpdate): Data<Job> | Problem;

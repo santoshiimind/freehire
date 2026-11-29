@@ -86,6 +86,7 @@ var scalarModifiers = []string{
 	WorkModeRemoteAnywhereParam,
 	WorkModeRemoteRegionsParam,
 	WorkModeRemoteCountriesParam,
+	CountriesOnlyParam,
 }
 
 // qSearchableFields are the fields `q` matches, in the order of the jobs index's
@@ -174,6 +175,9 @@ func UnknownCompanyParams(v url.Values, alsoKnown []string) []UnknownParam {
 	}
 	for _, param := range alsoKnown {
 		known[param] = true
+	}
+	for _, r := range companyRangeParams {
+		known[r.param] = true
 	}
 	return unknownAgainst(v, known)
 }

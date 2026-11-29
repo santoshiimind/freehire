@@ -26,6 +26,12 @@ type Handler interface {
 	//
 	// POST /me/experience/atoms
 	AddAtom(ctx context.Context, req jx.Raw) (*AddAtomCreated, error)
+	// AddAvailabilityDated implements addAvailabilityDated operation.
+	//
+	// Add one dated override: a narrowed day, an extra day, or (equal start and end) a closure.
+	//
+	// POST /me/availability/overrides
+	AddAvailabilityDated(ctx context.Context, req *AvailabilityRuleBody) (*AddAvailabilityDatedCreated, error)
 	// AddAvailabilityOverride implements addAvailabilityOverride operation.
 	//
 	// POST /me/mentorship/availability/overrides
@@ -64,6 +70,12 @@ type Handler interface {
 	//
 	// POST /employer/claims/{user_id}/approve
 	ApproveEmployerClaim(ctx context.Context, params ApproveEmployerClaimParams) (*ApproveEmployerClaimOK, error)
+	// ApproveSponsoredCampaign implements approveSponsoredCampaign operation.
+	//
+	// Moderators only. 409 when the campaign is not in review.
+	//
+	// POST /sponsored/review/{id}/approve
+	ApproveSponsoredCampaign(ctx context.Context, params ApproveSponsoredCampaignParams) (*ApproveSponsoredCampaignOKHeaders, error)
 	// ApproveSubmission implements approveSubmission operation.
 	//
 	// Moderators only. 404 for an unknown id, 409 for one already decided.
@@ -425,6 +437,14 @@ type Handler interface {
 	//
 	// POST /me/searches
 	CreateSavedSearch(ctx context.Context, req *SavedSearchCreate) (*CreateSavedSearchCreated, error)
+	// CreateSponsoredCampaign implements createSponsoredCampaign operation.
+	//
+	// Opens a draft campaign for an open, public job. 422 for a cost per click under the minimum
+	// (`SPONSORED_MIN_CPC_CENTS`, 10 by default), a daily cap under the click cost, or a job that is
+	// closed, private or unknown.
+	//
+	// POST /sponsored/campaigns
+	CreateSponsoredCampaign(ctx context.Context, req *SponsoredCampaignRequest) (*CreateSponsoredCampaignCreatedHeaders, error)
 	// CreateSubmission implements createSubmission operation.
 	//
 	// A URL already awaiting review is a `409`, and so is a URL the catalogue already carries — matched
@@ -482,6 +502,12 @@ type Handler interface {
 	//
 	// DELETE /me/experience/atoms/{id}
 	DeleteAtom(ctx context.Context, params DeleteAtomParams) error
+	// DeleteAvailabilityEntry implements deleteAvailabilityEntry operation.
+	//
+	// Remove one of the caller's own rules.
+	//
+	// DELETE /me/availability/{id}
+	DeleteAvailabilityEntry(ctx context.Context, params DeleteAvailabilityEntryParams) error
 	// DeleteAvailabilityRule implements deleteAvailabilityRule operation.
 	//
 	// DELETE /me/mentorship/availability/{id}
@@ -517,6 +543,13 @@ type Handler interface {
 	//
 	// POST /me/emails/{id}/delete
 	DeleteEmail(ctx context.Context, params DeleteEmailParams) error
+	// DeleteEmployerVacancy implements deleteEmployerVacancy operation.
+	//
+	// Deletes a vacancy the caller's team published; collected vacancies cannot be deleted. Final: reopen
+	// does not bring it back.
+	//
+	// DELETE /employer/jobs/{slug}
+	DeleteEmployerVacancy(ctx context.Context, params DeleteEmployerVacancyParams) (*DeleteEmployerVacancyOK, error)
 	// DeleteEmployment implements deleteEmployment operation.
 	//
 	// 409 for a keyed caller while the place still holds achievements.
@@ -595,6 +628,12 @@ type Handler interface {
 	//
 	// POST /me/applications/{id}/booking-link
 	EnableBookingLink(ctx context.Context, req *BookingLinkEnableBody, params EnableBookingLinkParams) (*EnableBookingLinkCreated, error)
+	// EndSponsoredCampaign implements endSponsoredCampaign operation.
+	//
+	// Ends the campaign for good; unused budget stays recorded. 409 when it is already over.
+	//
+	// POST /sponsored/campaigns/{id}/end
+	EndSponsoredCampaign(ctx context.Context, params EndSponsoredCampaignParams) (*EndSponsoredCampaignOKHeaders, error)
 	// EngagementStats implements engagementStats operation.
 	//
 	// `viewed` is the only field here that is not a signed-in count: it is bot-filtered job-page opens by
@@ -605,6 +644,14 @@ type Handler interface {
 	//
 	// GET /stats/engagement
 	EngagementStats(ctx context.Context) (*EngagementStatsOK, error)
+	// ExcludeCompany implements excludeCompany operation.
+	//
+	// Adds the company to `excluded_companies`, creating a minimal profile when there is none. Repeating
+	// it is safe and changes nothing. `400` for a blank or over-long slug, `409` when the list already
+	// holds 200 other companies. Cookie-only.
+	//
+	// POST /me/profile/excluded-companies
+	ExcludeCompany(ctx context.Context, req *ExcludeCompanyRequest) (*ExcludeCompanyOK, error)
 	// FileProcessReport implements fileProcessReport operation.
 	//
 	// 409 when the caller already reported this kind.
@@ -705,6 +752,12 @@ type Handler interface {
 	//
 	// GET /me/autofill-profile
 	GetAutofillProfile(ctx context.Context) (*GetAutofillProfileOK, error)
+	// GetAvailability implements getAvailability operation.
+	//
+	// The caller's availability: hours, zone and booking-link settings.
+	//
+	// GET /me/availability
+	GetAvailability(ctx context.Context) (*GetAvailabilityOK, error)
 	// GetBillingAttempts implements getBillingAttempts operation.
 	//
 	// The caller's 20 most recent Stripe charge attempts, newest first, including failed first purchases
@@ -792,6 +845,13 @@ type Handler interface {
 	//
 	// GET /me/cvs/{id}/tailor-context
 	GetCVTailorContext(ctx context.Context, params GetCVTailorContextParams) (*GetCVTailorContextOK, error)
+	// GetDataJob implements getDataJob operation.
+	//
+	// The same answer as `GET /jobs/{slug}`, with the job's `url` and `source_url`. Needs a paid API plan
+	// (API or Data): any other account gets `403`.
+	//
+	// GET /data/jobs/{slug}
+	GetDataJob(ctx context.Context, params GetDataJobParams) (*GetDataJobOK, error)
 	// GetDirectApplyForm implements getDirectApplyForm operation.
 	//
 	// Only for a posting whose `direct_apply` is true — its employer published it here and receives
@@ -833,6 +893,12 @@ type Handler interface {
 	//
 	// GET /employer/applications/{id}/cv
 	GetEmployerApplicationCV(ctx context.Context, params GetEmployerApplicationCVParams) (*GetEmployerApplicationCVOKHeaders, error)
+	// GetEmployerApplicationConversation implements getEmployerApplicationConversation operation.
+	//
+	// Read the private email conversation for a delivered application in your company.
+	//
+	// GET /employer/applications/{id}/messages
+	GetEmployerApplicationConversation(ctx context.Context, params GetEmployerApplicationConversationParams) (*GetEmployerApplicationConversationOK, error)
 	// GetEmployerCompany implements getEmployerCompany operation.
 	//
 	// The caller's own account in any status, with the company profile.
@@ -845,6 +911,19 @@ type Handler interface {
 	//
 	// GET /employer/team
 	GetEmployerTeam(ctx context.Context) (*GetEmployerTeamOK, error)
+	// GetEmployerVacancyAnalytics implements getEmployerVacancyAnalytics operation.
+	//
+	// Analytics for an active company team's own vacancy, including closed vacancies.
+	//
+	// GET /employer/jobs/{slug}/analytics
+	GetEmployerVacancyAnalytics(ctx context.Context, params GetEmployerVacancyAnalyticsParams) (*GetEmployerVacancyAnalyticsOK, error)
+	// GetEmployerVacancyOutboundClicks implements getEmployerVacancyOutboundClicks operation.
+	//
+	// Human clicks that freehire sent to the employer's site for the team's own vacancy; bots are
+	// excluded.
+	//
+	// GET /employer/jobs/{slug}/outbound-clicks
+	GetEmployerVacancyOutboundClicks(ctx context.Context, params GetEmployerVacancyOutboundClicksParams) (*GetEmployerVacancyOutboundClicksOK, error)
 	// GetInbox implements getInbox operation.
 	//
 	// `?body=1` returns each message's readable text inline and marks nothing read — that is the agent
@@ -854,6 +933,14 @@ type Handler interface {
 	//
 	// GET /me/inbox
 	GetInbox(ctx context.Context, params GetInboxParams) (*InboxPage, error)
+	// GetInterviewPrep implements getInterviewPrep operation.
+	//
+	// Practice questions from a public posting. A signed-in caller can also see examples from their own
+	// Experience Bank. For a closed posting, a session cookie and an application in the interview stage
+	// are required. Otherwise the endpoint returns 404.
+	//
+	// GET /jobs/{slug}/interview-prep
+	GetInterviewPrep(ctx context.Context, params GetInterviewPrepParams) (*GetInterviewPrepOK, error)
 	// GetInterviews implements getInterviews operation.
 	//
 	// The calendar’s second layer beside `/me/timeline`: a meeting is arranged and can move or be
@@ -876,12 +963,6 @@ type Handler interface {
 	//
 	// GET /jobs/{slug}
 	GetJob(ctx context.Context, params GetJobParams) (*GetJobOK, error)
-	// GetJobFit implements getJobFit operation.
-	//
-	// Alias of `getMatchAnalysis`.
-	//
-	// GET /jobs/{slug}/fit
-	GetJobFit(ctx context.Context, params GetJobFitParams) (*FitAnalysisResponse, error)
 	// GetJobMatch implements getJobMatch operation.
 	//
 	// How well the job’s skills are covered by your profile skills — exact, adjacent, and missing,
@@ -1015,6 +1096,12 @@ type Handler interface {
 	//
 	// GET /me/resume
 	GetResume(ctx context.Context) (*GetResumeOK, error)
+	// GetResumeReviewPosting implements getResumeReviewPosting operation.
+	//
+	// Open posting skills and requirements for a CV review performed in the browser.
+	//
+	// GET /jobs/{slug}/skill-fit
+	GetResumeReviewPosting(ctx context.Context, params GetResumeReviewPostingParams) (*GetResumeReviewPostingOK, error)
 	// GetResumeVerdict implements getResumeVerdict operation.
 	//
 	// How many of your selected role’s open vacancies your skills reach, and which missing skill unlocks
@@ -1033,6 +1120,12 @@ type Handler interface {
 	//
 	// GET /me/mentorship/sessions/{id}
 	GetSession(ctx context.Context, params GetSessionParams) (*GetSessionOK, error)
+	// GetSponsoredCampaign implements getSponsoredCampaign operation.
+	//
+	// One of the caller's campaigns with its delivery and spend. Another user's id answers 404.
+	//
+	// GET /sponsored/campaigns/{id}
+	GetSponsoredCampaign(ctx context.Context, params GetSponsoredCampaignParams) (*GetSponsoredCampaignOKHeaders, error)
 	// GetSurvey implements getSurvey operation.
 	//
 	// Your stored survey answers. Every field is absent until you answer it.
@@ -1169,6 +1262,14 @@ type Handler interface {
 	//
 	// GET /insights/role-countries
 	InsightsRoleCountries(ctx context.Context, params InsightsRoleCountriesParams) (*RoleCountriesAnswer, error)
+	// InsightsRoleDemand implements insightsRoleDemand operation.
+	//
+	// Counts unique public vacancies, including closed vacancies, by publication date. If the source
+	// supplied no date, the count uses the vacancy's first catalogue appearance. The data array is empty
+	// until the first snapshot is published.
+	//
+	// GET /insights/role-demand
+	InsightsRoleDemand(ctx context.Context) (*RoleDemandAnswer, error)
 	// InsightsRolePulse implements insightsRolePulse operation.
 	//
 	// The category is required.
@@ -1362,8 +1463,9 @@ type Handler interface {
 	ListChangeWebhooks(ctx context.Context) (*ListChangeWebhooksOK, error)
 	// ListCompanies implements listCompanies operation.
 	//
-	// Most active first. Facet params are repeatable and filter by array overlap (OR within a facet, AND
-	// across facets), composably with `q`. `meta.total` reports the count matching the full filter.
+	// Most active first. Facet params repeat and filter by array overlap (OR within a facet, AND across),
+	// composable with `q`; `meta.total` counts the full filter. `countries` is where open jobs are,
+	// `hq_country` the headquarters (ISO alpha-2).
 	//
 	// GET /companies
 	ListCompanies(ctx context.Context, params ListCompaniesParams) (*ListCompaniesOK, error)
@@ -1420,7 +1522,9 @@ type Handler interface {
 	ListEmployerPendingClaims(ctx context.Context) (*ListEmployerPendingClaimsOK, error)
 	// ListEmployerVacancies implements listEmployerVacancies operation.
 	//
-	// Every vacancy the caller published, newest first.
+	// The caller's dashboard list, open first: the vacancies its team published (`source` is `employer`,
+	// editable; at most 200) and the open ones of its company collected from other sources (read-only; at
+	// most 200).
 	//
 	// GET /employer/jobs
 	ListEmployerVacancies(ctx context.Context) (*ListEmployerVacanciesOK, error)
@@ -1596,6 +1700,18 @@ type Handler interface {
 	//
 	// GET /sources
 	ListSources(ctx context.Context) (*ListSourcesOK, error)
+	// ListSponsoredCampaigns implements listSponsoredCampaigns operation.
+	//
+	// The caller's campaigns, newest first.
+	//
+	// GET /sponsored/campaigns
+	ListSponsoredCampaigns(ctx context.Context) (*ListSponsoredCampaignsOKHeaders, error)
+	// ListSponsoredReview implements listSponsoredReview operation.
+	//
+	// Moderators only, oldest first.
+	//
+	// GET /sponsored/review
+	ListSponsoredReview(ctx context.Context) (*ListSponsoredReviewOKHeaders, error)
 	// ListSubscriptions implements listSubscriptions operation.
 	//
 	// List your subscriptions.
@@ -1670,6 +1786,12 @@ type Handler interface {
 	//
 	// POST /me/conversations/{id}/read
 	MarkConversationRead(ctx context.Context, req *ConversationReadRequest, params MarkConversationReadParams) error
+	// MarkEmployerApplicationRepliesRead implements markEmployerApplicationRepliesRead operation.
+	//
+	// Acknowledge the candidate replies the company team has seen up through this message.
+	//
+	// POST /employer/applications/{id}/messages/read
+	MarkEmployerApplicationRepliesRead(ctx context.Context, req *EmployerApplicationRepliesRead, params MarkEmployerApplicationRepliesReadParams) (*MarkEmployerApplicationRepliesReadOK, error)
 	// MarkNotificationRead implements markNotificationRead operation.
 	//
 	// Returns `204 No Content`.
@@ -1751,6 +1873,12 @@ type Handler interface {
 	//
 	// POST /me/mentorship/profile/pause
 	PauseMentorProfile(ctx context.Context, req *MentorshipPauseBody) (*PauseMentorProfileOK, error)
+	// PauseSponsoredCampaign implements pauseSponsoredCampaign operation.
+	//
+	// `active` to `paused`. 409 when the campaign is in another state.
+	//
+	// POST /sponsored/campaigns/{id}/pause
+	PauseSponsoredCampaign(ctx context.Context, params PauseSponsoredCampaignParams) (*PauseSponsoredCampaignOKHeaders, error)
 	// PostAssistantExtend implements postAssistantExtend operation.
 	//
 	// A CV editing session is bounded by a turn ceiling as well as by the daily session allowance, and a
@@ -1820,6 +1948,13 @@ type Handler interface {
 	//
 	// POST /jobs/{slug}/auto-apply/retry
 	PostJobAutoApplyRetry(ctx context.Context, params PostJobAutoApplyRetryParams) (*PostJobAutoApplyRetryOK, error)
+	// PrefillEmployerVacancy implements prefillEmployerVacancy operation.
+	//
+	// Reads a vacancy link into draft values for the publish form; writes nothing. A vacancy already in
+	// the catalogue returns its stored fields.
+	//
+	// POST /employer/jobs/prefill
+	PrefillEmployerVacancy(ctx context.Context, req *PrefillRequest) (*PrefillEmployerVacancyOK, error)
 	// PrefillSubmission implements prefillSubmission operation.
 	//
 	// Uses the same ATS-recognition registry as `/jobs/resolve`, but writes nothing — no job, no
@@ -1895,6 +2030,12 @@ type Handler interface {
 	//
 	// POST /dictionary/gaps
 	RecordDictionaryGap(ctx context.Context, req *DictionaryGap) (*RecordDictionaryGapOK, error)
+	// RecordEmployerVacancyApplyClick implements recordEmployerVacancyApplyClick operation.
+	//
+	// Records an Apply button click on an open, public employer vacancy.
+	//
+	// POST /jobs/{slug}/apply-click
+	RecordEmployerVacancyApplyClick(ctx context.Context, params RecordEmployerVacancyApplyClickParams) error
 	// RecordView implements recordView operation.
 	//
 	// Record that you viewed the job.
@@ -1932,6 +2073,13 @@ type Handler interface {
 	//
 	// POST /employer/claims/{user_id}/reject
 	RejectEmployerClaim(ctx context.Context, params RejectEmployerClaimParams) (*RejectEmployerClaimOK, error)
+	// RejectSponsoredCampaign implements rejectSponsoredCampaign operation.
+	//
+	// Moderators only. Refunds what was paid; answers 200 with `refund_pending` when the refund is still
+	// to retry.
+	//
+	// POST /sponsored/review/{id}/reject
+	RejectSponsoredCampaign(ctx context.Context, req *SponsoredRejectRequest, params RejectSponsoredCampaignParams) (*RejectSponsoredCampaignOKHeaders, error)
 	// RejectSubmission implements rejectSubmission operation.
 	//
 	// Moderators only. The body is optional.
@@ -1961,6 +2109,12 @@ type Handler interface {
 	//
 	// POST /employer/jobs/{slug}/reopen
 	ReopenEmployerVacancy(ctx context.Context, params ReopenEmployerVacancyParams) (*ReopenEmployerVacancyOK, error)
+	// ReplaceAvailabilityWeekly implements replaceAvailabilityWeekly operation.
+	//
+	// Swap the recurring week; dated overrides stay.
+	//
+	// PUT /me/availability/weekly
+	ReplaceAvailabilityWeekly(ctx context.Context, req *AvailabilityWeeklyBody) error
 	// ReplaceResumeContactsFromCv implements replaceResumeContactsFromCv operation.
 	//
 	// A full reset, not just identity fields — every owned field is replaced from the current structured
@@ -2077,12 +2231,25 @@ type Handler interface {
 	//
 	// POST /me/referrals/incoming/{id}/resolve
 	ResolveReferralRequest(ctx context.Context, req *ReferralResolve, params ResolveReferralRequestParams) (*ResolveReferralRequestOK, error)
+	// RestoreCompany implements restoreCompany operation.
+	//
+	// Removes the company from `excluded_companies`. Idempotent; `data` is null when the caller has no
+	// profile. Cookie-only.
+	//
+	// DELETE /me/profile/excluded-companies/{company_slug}
+	RestoreCompany(ctx context.Context, params RestoreCompanyParams) (*RestoreCompanyOK, error)
 	// RestoreEmail implements restoreEmail operation.
 	//
 	// Undo a soft-delete. Answers 204.
 	//
 	// POST /me/emails/{id}/restore
 	RestoreEmail(ctx context.Context, params RestoreEmailParams) error
+	// ResumeSponsoredCampaign implements resumeSponsoredCampaign operation.
+	//
+	// `paused` to `active`. 409 when the campaign is in another state.
+	//
+	// POST /sponsored/campaigns/{id}/resume
+	ResumeSponsoredCampaign(ctx context.Context, params ResumeSponsoredCampaignParams) (*ResumeSponsoredCampaignOKHeaders, error)
 	// RetractGhostReport implements retractGhostReport operation.
 	//
 	// A claim that is absent or already withdrawn is a `404`.
@@ -2130,12 +2297,6 @@ type Handler interface {
 	//
 	// POST /me/autofill/run
 	RunAutofill(ctx context.Context) (*RunAutofillOK, error)
-	// RunJobFit implements runJobFit operation.
-	//
-	// Alias of `runMatchAnalysis`.
-	//
-	// POST /jobs/{slug}/fit
-	RunJobFit(ctx context.Context, params RunJobFitParams) (RunJobFitRes, error)
 	// RunMatchAnalysis implements runMatchAnalysis operation.
 	//
 	// Runs the match prompt-chain over your stored CV and the job, caches the result, and returns it fresh
@@ -2145,6 +2306,13 @@ type Handler interface {
 	//
 	// POST /jobs/{slug}/match-analysis
 	RunMatchAnalysis(ctx context.Context, params RunMatchAnalysisParams) (RunMatchAnalysisRes, error)
+	// SaveAvailabilityBooking implements saveAvailabilityBooking operation.
+	//
+	// Save the zone, meeting length and notice of booking links. Pro or Ultra only (402); a bad duration
+	// or notice is 422.
+	//
+	// PUT /me/availability/booking
+	SaveAvailabilityBooking(ctx context.Context, req *AvailabilityBookingBody) (*SaveAvailabilityBookingOK, error)
 	// SaveBankedAnswer implements saveBankedAnswer operation.
 	//
 	// Saves under the question's topic, replacing the answer already there.
@@ -2172,6 +2340,15 @@ type Handler interface {
 	//
 	// GET /geo/cities
 	SearchCities(ctx context.Context, params SearchCitiesParams) (*SearchCitiesOK, error)
+	// SearchDataJobs implements searchDataJobs operation.
+	//
+	// The same text query and filters as `GET /jobs/search` (the "Filtering jobs" section), with each
+	// job's `url` (the employer's own posting) and `source_url` where it differs. The public job reads
+	// leave both out and link only through `apply_url`. Needs a paid API plan (API or Data): any other
+	// account gets `403`. Never cached: the answer is private to the plan holder.
+	//
+	// GET /data/jobs/search
+	SearchDataJobs(ctx context.Context, params SearchDataJobsParams) (*JobSearchPageHeaders, error)
 	// SearchEmployerApplications implements searchEmployerApplications operation.
 	//
 	// Search delivered applications before pagination. An unknown stage returns 400.
@@ -2201,6 +2378,12 @@ type Handler interface {
 	//
 	// POST /jobs/{slug}/direct-apply
 	SendDirectApply(ctx context.Context, req *DirectApplyRequest, params SendDirectApplyParams) (*SendDirectApplyCreated, error)
+	// SendEmployerApplicationMessage implements sendEmployerApplicationMessage operation.
+	//
+	// Send a plain-text email to the candidate without changing their application stage.
+	//
+	// POST /employer/applications/{id}/messages
+	SendEmployerApplicationMessage(ctx context.Context, req *EmployerApplicationMessageSend, params SendEmployerApplicationMessageParams) (*SendEmployerApplicationMessageOK, error)
 	// SetAgentPermissions implements setAgentPermissions operation.
 	//
 	// Session cookie only: an agent must not grant itself the right to apply.
@@ -2341,6 +2524,13 @@ type Handler interface {
 	//
 	// POST /me/push-tokens/test
 	TestPushToken(ctx context.Context) (*TestPushTokenOK, error)
+	// TopupSponsoredCampaign implements topupSponsoredCampaign operation.
+	//
+	// Returns a Stripe Checkout URL that pays `amount_cents` into the campaign. 422 under the minimum
+	// top-up, 409 for a rejected or ended campaign, 404 when payments are not configured.
+	//
+	// POST /sponsored/campaigns/{id}/topup
+	TopupSponsoredCampaign(ctx context.Context, req *SponsoredTopupRequest, params TopupSponsoredCampaignParams) (*TopupSponsoredCampaignOKHeaders, error)
 	// TrackApplication implements trackApplication operation.
 	//
 	// Same as `PATCH /jobs/{slug}/track`, but addressed by the tracking-board row id instead of the job

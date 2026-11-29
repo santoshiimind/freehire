@@ -19,6 +19,7 @@ export const messages = defineMessages(
     tailorCv: 'Tailor CV',
     interview: {
       rehearse: 'Prepare for interview',
+      prepSheet: 'Interview prep sheet',
       debrief: 'Debrief interview',
       startFailed: 'Could not open the interview chat. Try again.',
     },
@@ -36,7 +37,7 @@ export const messages = defineMessages(
     noHistory: 'No activity recorded for this application yet.',
     bookingLink: {
       title: 'Booking link',
-      hint: 'Share it with the recruiter: they pick a 30-minute slot on weekdays 10:00–18:00 your time, no account needed.',
+      hint: 'Share it with the recruiter: they pick a slot from the hours in your calendar, no account needed.',
       turnOn: 'Turn on booking link',
       copy: 'Copy',
       copied: 'Copied',
@@ -166,6 +167,7 @@ export const messages = defineMessages(
       tailorCv: 'Адаптировать CV',
       interview: {
         rehearse: 'Подготовиться к собеседованию',
+        prepSheet: 'Вопросы к собеседованию',
         debrief: 'Разобрать собеседование',
         startFailed: 'Не удалось открыть чат собеседования. Попробуйте ещё раз.',
       },
@@ -183,7 +185,7 @@ export const messages = defineMessages(
       noHistory: 'Для этой заявки пока нет записей.',
       bookingLink: {
         title: 'Ссылка для записи',
-        hint: 'Отправьте её рекрутеру: он выберет 30-минутный слот в будни с 10:00 до 18:00 по вашему времени, без аккаунта.',
+        hint: 'Отправьте её рекрутеру: он выберет слот из часов в вашем календаре, без аккаунта.',
         turnOn: 'Включить ссылку для записи',
         copy: 'Копировать',
         copied: 'Скопировано',

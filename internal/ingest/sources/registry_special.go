@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/strelov1/freehire/internal/ingest/sources/aggregators"
+	"github.com/strelov1/freehire/internal/ingest/sources/kit"
 )
 
 // registerSpecialTransports adds the providers All cannot list in its plain reg call: the keyed
@@ -11,11 +12,11 @@ import (
 // their own (a cookie session, a long timeout, a TLS fingerprint). It follows All's rule: on the
 // taxonomy path (c == nil) every provider registers, transport-free.
 func registerSpecialTransports(registry map[string]Source, c HTTPClient) {
-	// usajobs, reed, whatjobs, adzuna and arc are the keyed sources: each needs a credential read from
+	// usajobs, reed, whatjobs, adzuna, careerjet, jooble and arc are the keyed sources: each needs a credential read from
 	// the environment, never from a board file. The credential gates the CRAWL registry only — a
 	// host without it must not register a provider whose every board would fail to authenticate,
 	// so its board file fails config validation before a request goes out. The taxonomy path
-	// (c == nil, see Taxonomy) registers all four regardless, empty credential included.
+	// (c == nil, see Taxonomy) registers them all regardless, empty credential included.
 	// Conflating the two would classify whatjobs, a CPC reseller of first-party ATS postings,
 	// as an ATS on every keyless host, so none of its copies would be suppressed.
 	if key := os.Getenv("USAJOBS_API_KEY"); c == nil || key != "" {
@@ -45,6 +46,19 @@ func registerSpecialTransports(registry map[string]Source, c HTTPClient) {
 	// Adzuna's credential is an app_id/app_key pair rather than a single key; both must be set.
 	if appID, appKey := os.Getenv("ADZUNA_APP_ID"), os.Getenv("ADZUNA_APP_KEY"); c == nil || (appID != "" && appKey != "") {
 		registry["adzuna"] = aggregators.NewAdzuna(c, appID, appKey)
+	}
+	// Careerjet needs the API key AND the server's public egress IP (its required user_ip).
+	// The adapter is registered only when both are set.
+	if key, ip := os.Getenv("CAREERJET_API_KEY"), os.Getenv("CAREERJET_USER_IP"); c == nil || (key != "" && ip != "") {
+		hc, ok := c.(kit.HeaderJSONGetter)
+		if c == nil || ok {
+			registry["careerjet"] = aggregators.NewCareerjet(hc, key, ip)
+		}
+	}
+	// Jooble's credential is a single key, which Jooble issues per country site (a jooble.org key
+	// sees US listings only). The key is a URL path segment, so the adapter redacts it from errors.
+	if key := os.Getenv("JOOBLE_API_KEY"); c == nil || key != "" {
+		registry["jooble"] = aggregators.NewJooble(c, key)
 	}
 	// whatjobs' credential is a publisher id rather than an API key, and it is per-country — one
 	// account per market, each under its own provider name (whatjobsMarkets). Rather than one
@@ -95,93 +109,7 @@ func registerSpecialTransports(registry map[string]Source, c HTTPClient) {
 	// Civil Service Jobs answers every path with a proof-of-work check whose verdict is a
 	// session cookie. See civilservicejobs.go.
 	registry["civilservicejobs"] = cookieSessionSource[csjHTTP](c, NewCivilServiceJobs)
-	// Empregos.com.br's search API answers up to 15,000 whole postings at once (a very large
-	// response), past the standard 15s client timeout. See empregos.go.
-	if c == nil {
-		registry["empregos"] = NewEmpregos(nil)
-	} else {
-		registry["empregos"] = NewEmpregos(NewLongTimeoutClient())
-	}
-	// DigitalRecruiters (Cegid, France): board = the careers HOST, almost always the employer's
-	// own domain, read through the vendor's public JSON API at one request a second. A 1,000-posting
-	// listing page can take tens of seconds, past the standard 15s client timeout.
-	// See digitalrecruiters.go.
-	if c == nil {
-		registry["digitalrecruiters"] = NewDigitalrecruiters(nil)
-	} else {
-		registry["digitalrecruiters"] = NewDigitalrecruiters(NewLongTimeoutClient())
-	}
-	// Prospective (JobCloud, Switzerland): board = a MEDIUM id, read through the vendor's public
-	// JSON API at one request a second, each new job's employer from its page's JobPosting. A
-	// listing page of 1,000 can take over a minute, so pages are 200 on the long-timeout
-	// client. See prospective.go.
-	if c == nil {
-		registry["prospective"] = NewProspective(nil, nil)
-	} else {
-		lc := NewLongTimeoutClient()
-		registry["prospective"] = NewProspective(lc, lc)
-	}
-	// HumanBit's listing page is a single, unpaginated multi-MB payload that can take ~18s to
-	// fetch, past the standard 15s client timeout ("context deadline exceeded"). Swap in the
-	// long-timeout transport only when there is a real client to serve; the taxonomy path
-	// (c == nil, e.g. FilterableProviders) must stay transport-free, per the invariant
-	// Taxonomy documents.
-	if c == nil {
-		registry["humanbit"] = NewHumanBit(nil)
-	} else {
-		registry["humanbit"] = NewHumanBit(NewLongTimeoutClient())
-	}
-	// Jobboardly: hosted niche job boards, board = tenant subdomain. A board's whole catalogue
-	// is one unpaginated /jobs.json rendered on request, and a large board
-	// can take ~28s to its first byte, past the standard 15s
-	// client timeout, the HumanBit case again. See jobboardly.go.
-	if c == nil {
-		registry["jobboardly"] = NewJobboardly(nil)
-	} else {
-		registry["jobboardly"] = NewJobboardly(NewLongTimeoutClient())
-	}
-	// HR-Manager: Danish ATS, board = customer alias, one job-portal API request per board with
-	// every advertisement body inline. The largest customer's answer is
-	// ~12 MB and can take 25s on a slow line, past the standard 15s timeout, the HumanBit case again. See hrmanager.go.
-	if c == nil {
-		registry["hrmanager"] = NewHRManager(nil)
-	} else {
-		registry["hrmanager"] = NewHRManager(NewLongTimeoutClient())
-	}
-	// Tenstreet: US trucking carriers' Pulse pages, board = numeric company id, hydrating each
-	// new posting from its page. Posting pages are large and some stall for 30 s or more,
-	// so the adapter rides the long-timeout transport, paced at a rate that drew no refusals (see tenstreetRequestInterval).
-	if c == nil {
-		registry["tenstreet"] = NewTenstreet(nil)
-	} else {
-		registry["tenstreet"] = NewTenstreet(newTenstreetClient())
-	}
-	// Paradox: frontline-hiring ATS, board = "<host>/<site>". The listing API is slow per
-	// row, so a 100-row page can take ~11 s, too close to the standard 15 s timeout — and the
-	// API meters a per-IP request budget, so the run is paced. See paradox.go.
-	if c == nil {
-		registry["paradox"] = NewParadox(nil)
-	} else {
-		registry["paradox"] = NewParadox(pacedParadoxGetter(NewLongTimeoutClient()))
-	}
-	// HireClick serves its pages uncompressed slowly while they weigh
-	// 1-3 MB (the tenant logo inlined as base64, plus an ASP.NET view state), so a board page
-	// can take 13-40s and a posting page ~11s, past the standard 15s timeout, the HumanBit
-	// case again. Every request is also held under one in-flight cap (limitedHireClick): the
-	// origin is one small pipe that degraded under a default-fan-out crawl. See hireclick.go.
-	if c == nil {
-		registry["hireclick"] = NewHireClick(nil)
-	} else {
-		registry["hireclick"] = NewHireClick(limitedHireClick(NewLongTimeoutClient()))
-	}
-	// HerKey's posting resource answers in 4-15 s, close enough to the standard 15 s timeout
-	// that a share of every run would time out, so it rides the long-timeout transport, paced
-	// (see herkeyRequestInterval).
-	if c == nil {
-		registry["herkey"] = NewHerKey(nil)
-	} else {
-		registry["herkey"] = NewHerKey(pacedHerKeyGetter(NewLongTimeoutClient()))
-	}
+	registerLongTimeoutTransports(registry, c)
 	// Naukri: India's largest job board, enumerated by functional area (board) through the
 	// search API its Android app calls, hydrating each new posting's body from the posting API.
 	// The edge serves only the app's User-Agent and tarpits datacenter IPs, so the crawl is
@@ -337,14 +265,6 @@ func registerSpecialTransports(registry map[string]Source, c HTTPClient) {
 	// HZZ's own and skipped. The display language lives in the session, hence the cookie
 	// client. See posaohr.go.
 	registry["posaohr"] = cookieSessionSource[posaoHRGetter](c, NewPosaoHR)
-	// ESS: the Employment Service of Slovenia's job search, read through the public JSON API its
-	// search page calls, each new vacancy's body from the detail endpoint. A listing page of 500
-	// is slow to answer, near the standard 15s client timeout. See ess.go.
-	if c == nil {
-		registry["ess"] = NewESS(nil)
-	} else {
-		registry["ess"] = NewESS(NewLongTimeoutClient())
-	}
 	// NSZ: Serbia's National Employment Service's job search, its server-rendered pages read
 	// newest first, each new vacancy's body from its page, all transliterated into Latin
 	// script as the site's own "LAT" switch does in the browser. See nsz.go.

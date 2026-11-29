@@ -38,7 +38,10 @@ func jobkoreaFixture(name string) []byte {
 	return raw
 }
 
-func (f *jobkoreaFake) GetStream(_ context.Context, u string, _ string, fn func(io.Reader) error) error {
+func (f *jobkoreaFake) GetStream(_ context.Context, u string, accept string, fn func(io.Reader) error) error {
+	if !strings.Contains(accept, "text/xml") {
+		return fmt.Errorf("JobKorea sitemap requires accepting text/xml, got %q", accept)
+	}
 	names := map[string]string{
 		jobkoreaSitemapIndex: "index.xml",
 		jobkoreaBase + "/content/sitemapindex/agi/agi_0001.xml": "agi1.xml",
@@ -167,6 +170,9 @@ func TestJobKoreaKeepsTheSummaryWhenTheBodyIsOneImage(t *testing.T) {
 	j := jobs[0]
 	if j.ExternalID != "50398006" {
 		t.Fatalf("unexpected order: %s", j.ExternalID)
+	}
+	if j.EmploymentType != "full_time" {
+		t.Errorf("EmploymentType = %q, want the first listed type", j.EmploymentType)
 	}
 	if !strings.Contains(j.Description, "정규직 경력 채용을 진행합니다") {
 		t.Errorf("an image-only body must leave the JobPosting summary, got %q", j.Description)

@@ -2,17 +2,15 @@ package sources
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
-	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/MoeForge/moego/regexp"
 	"golang.org/x/time/rate"
 )
 
@@ -289,8 +287,7 @@ func (s hirist) withDetail(ctx context.Context, base Job) (Job, bool, error) {
 	var d hiristDetail
 	u := fmt.Sprintf("%s/job/detail?jobcode=%s", s.site.api, base.ExternalID)
 	if err := s.http.GetJSONWithHeaders(ctx, u, nil, &d); err != nil {
-		var se *StatusError
-		if errors.As(err, &se) && (se.Code == http.StatusNotFound || se.Code == http.StatusGone) {
+		if isGone(err) {
 			return Job{}, false, nil
 		}
 		return Job{}, false, err

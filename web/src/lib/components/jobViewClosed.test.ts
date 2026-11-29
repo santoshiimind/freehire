@@ -26,12 +26,12 @@ describe('JobView closure notice', () => {
   });
 
   it("links the posting's own page, unfollowed", () => {
-    expect(notice).toContain('href={job.source_url ?? job.url}');
+    expect(notice).toContain('href={job.source_url || job.apply_url || job.url}');
     expect(notice).toContain('rel="nofollow noopener noreferrer"');
   });
 
   it('offers no outside page for a vacancy published here', () => {
-    expect(notice).toContain('{#if job.url && !job.direct_apply}');
+    expect(notice).toContain('{#if (job.apply_url || job.url) && !job.direct_apply}');
   });
 
   it('is not counted as an application', () => {

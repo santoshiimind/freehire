@@ -123,8 +123,7 @@ transaction. `store.go` is the transaction around it and nothing else.
   ORDER BY h.feature, h.created_at DESC;
   ```
 
-  The same list is the sqlc query `ListPaywallHitsByFeature`. For the counts per feature, group
-  it: `SELECT feature, count(*) AS hits, count(DISTINCT user_id) AS users FROM paywall_hits
+  For the counts per feature, group it: `SELECT feature, count(*) AS hits, count(DISTINCT user_id) AS users FROM paywall_hits
   WHERE created_at >= now() - interval '7 days' GROUP BY feature ORDER BY hits DESC`.
 
 - **Every metered feature enforces on arrival.** auto-apply was the first to ship this
@@ -249,9 +248,10 @@ transaction. `store.go` is the transaction around it and nothing else.
   action is a model call whose cost we absorb, so an unmeasured one is a rounding error.
   auto-apply drives a browser and submits a REAL application to a REAL employer under
   somebody's name — an unmeasured one is not ours to absorb, and it is not undoable. The
-  honest answer to "we could not tell whether you may" is to say so, so `chargeAutoApply`
-  answers 503 both when the charge errors and when the meter is absent. Nothing else in this
-  package may copy that without an argument of the same shape.
+  honest answer to "we could not tell whether you may" is to say so, so the enqueue use case's
+  charge (`autoapply.Enqueuer.charge`, behind `PostJobAutoApply`) answers 503 when the meter is
+  absent and a reported 500 when the charge errors — never a pass-through. Nothing else in
+  this package may copy that without an argument of the same shape.
 
   recruiter-contact has one: each first view of a job can be a lookup we pay a third party
   for, and its real daily ceilings (pro 5, ultra 20) are what the two plans differ on, so an
@@ -273,11 +273,10 @@ be satisfied and the code impossible.
 
 ## What is deliberately absent
 
-`credit_ledger` / `credit_balances` still exist, written by nobody, read only by account
-deletion. They are dropped in a later change, once the new path has run long enough that
-nobody wants the old numbers back. Migrating their rows was rejected: calling a month's
-balance "day one of that month" writes a fact that never happened into an append-only
-ledger.
+`credit_ledger` / `credit_balances` (0031) were the monthly credit balance this package
+replaced. Written by nobody since 0121, they were dropped in 0309. Migrating their rows was
+rejected: calling a month's balance "day one of that month" writes a fact that never happened
+into an append-only ledger.
 
 Contributing a board earns nothing here. A one-off act cannot top up a daily allowance, and
 banking one for later is the shape the withdrawn balance had. The reward returns in

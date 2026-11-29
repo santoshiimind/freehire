@@ -48,6 +48,12 @@ type JobDocument struct {
 	// the attribute, so omitting it would make source_type_exclude=aggregator drop every
 	// unclassified posting.
 	SourceType string `json:"source_type"`
+	// MultiCountry is true when the posting names more than one country and is not hybrid or
+	// onsite: its geography is a reach list (a worldwide remote role), not one place. Offices in
+	// several countries stay single-place postings, so they keep showing under countries_only. It backs `countries_only`. Written
+	// only when true, so the negative is asked as NOT of the positive (see countries_only in
+	// query_filter.go), which also reaches documents indexed before the attribute existed.
+	MultiCountry bool `json:"multi_country,omitempty"`
 	// AIInterview is true when the company has at least one un-retracted AI-interview report.
 	// Kept beside the count because filtering an integer would be an unguessable range query.
 	// Not served.
@@ -55,6 +61,13 @@ type JobDocument struct {
 	// Written only when true, so the negative is asked as NOT of the positive (see
 	// aiInterviewFragment), which also reaches documents that omit it.
 	AIInterview bool `json:"ai_interview,omitempty"`
+	// Sponsored is true while a paid campaign on the job is serving (active, budget left,
+	// today's daily cap not reached) and SponsoredCPC is the highest cost per click among such
+	// campaigns, in cents. Written only when true; they back the sponsored search slot and are
+	// never served: the doc's own fields shadow jobview.Job.Sponsored, the served flag, which the
+	// handler sets only on a hit it places as an ad.
+	Sponsored    bool  `json:"sponsored,omitempty"`
+	SponsoredCPC int64 `json:"sponsored_cpc,omitempty"`
 	// Vectors carries the skill vector under Meilisearch's reserved `_vectors` key, the
 	// userProvided embedder behind the match sort (see internal/dict/skillvec). Not served.
 	//
@@ -97,14 +110,15 @@ func FromJob(j db.Job, sourceType string) (JobDocument, error) {
 	// Cap the indexed description; the detail endpoint serves the full text from its own FromRow.
 	view.Description = truncateRunes(view.Description, maxIndexedDescriptionRunes)
 	doc := JobDocument{
-		ID:          j.ID,
-		IsClosed:    j.ClosedAt.Valid,
-		IsDuplicate: j.DuplicateOf.Valid,
-		Job:         view,
-		AIArchetype: aiarchetype.Derive(j.Skills, category),
-		RoleType:    roletype.Derive(j.Title),
-		SourceType:  sourceType,
-		AIInterview: view.AIInterviewReports > 0,
+		ID:           j.ID,
+		IsClosed:     j.ClosedAt.Valid,
+		IsDuplicate:  j.DuplicateOf.Valid,
+		Job:          view,
+		AIArchetype:  aiarchetype.Derive(j.Skills, category),
+		RoleType:     roletype.Derive(j.Title),
+		SourceType:   sourceType,
+		MultiCountry: multiCountry(view),
+		AIInterview:  view.AIInterviewReports > 0,
 	}
 	if eff := jobview.EffectivePostedAt(j.PostedAt, j.CreatedAt, time.Now()); eff.Valid {
 		doc.PostedTS = eff.Time.Unix()
@@ -116,6 +130,20 @@ func FromJob(j db.Job, sourceType string) (JobDocument, error) {
 	// Always set the key: Meilisearch rejects a document that omits it.
 	doc.Vectors = DocumentVectors{Skills: skillvec.JobVector(j.Skills)}
 	return doc, nil
+}
+
+// MergeClosureGeography widens the embedded geography and keeps multi_country in step with
+// it: the closure union happens after FromJob, so a union that adds a country must not leave
+// the document marked single-country. It shadows the embedded Job method deliberately, so
+// every writer that merges a closure gets the refreshed marker.
+func (d *JobDocument) MergeClosureGeography(g jobview.ClosureGeo) {
+	d.Job.MergeClosureGeography(g)
+	d.MultiCountry = multiCountry(d.Job)
+}
+
+// multiCountry: an unknown work mode counts as reach, since most remote postings omit it.
+func multiCountry(j jobview.Job) bool {
+	return len(j.Countries) > 1 && j.WorkMode != "hybrid" && j.WorkMode != "onsite"
 }
 
 // AttachApplyQuestions sets the document's apply_questions from a batch's counts

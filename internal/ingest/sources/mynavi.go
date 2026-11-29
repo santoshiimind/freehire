@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -14,6 +12,7 @@ import (
 
 	"golang.org/x/net/html"
 
+	"github.com/MoeForge/moego/regexp"
 	"github.com/strelov1/freehire/internal/platform/flexjson"
 )
 
@@ -331,8 +330,7 @@ var mynaviEscapedBreak = strings.NewReplacer("&amp;lt;br&amp;gt;", "<br>", "&lt;
 func (s mynavi) withDetail(ctx context.Context, base Job) (Job, bool, error) {
 	root, err := s.http.GetHTML(ctx, base.URL)
 	if err != nil {
-		var se *StatusError
-		if errors.As(err, &se) && (se.Code == http.StatusNotFound || se.Code == http.StatusGone) {
+		if isGone(err) {
 			return Job{}, false, nil
 		}
 		return Job{}, false, err

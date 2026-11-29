@@ -66,6 +66,7 @@ export function emptyFilters(): JobFilters {
     autoApplyAvailable: false,
     formerEmployers: false,
     watchlist: false,
+    newHiring: false,
     applyQuestionsMax: null,
     minSkillMatch: null,
     salaryMin: null,
@@ -82,6 +83,7 @@ export function emptyFilters(): JobFilters {
     workModeRemoteAnywhere: false,
     workModeRemoteRegions: [],
     workModeRemoteCountries: [],
+    countriesOnly: false,
   };
 }
 
@@ -105,6 +107,7 @@ export function filtersToParams(f: JobFilters): URLSearchParams {
   if (f.autoApplyAvailable) p.set('auto_apply_available', 'true');
   if (f.formerEmployers) p.set('former_employers', 'true');
   if (f.watchlist) p.set('watchlist', 'true');
+  if (f.newHiring) p.set('new_hiring', 'true');
   if (f.applyQuestionsMax != null) p.set('apply_questions_max', String(f.applyQuestionsMax));
   if (f.minSkillMatch != null) p.set('min_skill_match', String(f.minSkillMatch));
   if (f.salaryMin != null) p.set('salary_min', String(f.salaryMin));
@@ -132,6 +135,7 @@ export function filtersToParams(f: JobFilters): URLSearchParams {
     if (f.workModeRemoteRegions.length) p.set('work_mode_remote_regions', f.workModeRemoteRegions.join(','));
     if (f.workModeRemoteCountries.length) p.set('work_mode_remote_countries', f.workModeRemoteCountries.join(','));
   }
+  if (appliesCountriesOnly(f)) p.set('countries_only', 'true');
   return p;
 }
 
@@ -208,6 +212,7 @@ export function filtersFromParams(p: URLSearchParams): JobFilters {
   f.autoApplyAvailable = p.get('auto_apply_available') === 'true';
   f.formerEmployers = p.get('former_employers') === 'true';
   f.watchlist = p.get('watchlist') === 'true';
+  f.newHiring = p.get('new_hiring') === 'true';
   f.applyQuestionsMax = nonNegativeInt(p.get('apply_questions_max'));
   const minSkillMatch = nonNegativeInt(p.get('min_skill_match'));
   f.minSkillMatch = minSkillMatch != null && minSkillMatch > 0 && minSkillMatch <= 100 ? minSkillMatch : null;
@@ -248,6 +253,10 @@ export function filtersFromParams(p: URLSearchParams): JobFilters {
     f.workModeRemoteRegions = list('work_mode_remote_regions');
     f.workModeRemoteCountries = list('work_mode_remote_countries');
   }
+  f.countriesOnly = p.get('countries_only')?.trim().toLowerCase() === 'true';
+  // It modifies the countries facet; without an included country it narrows nothing, and a
+  // saved link carrying it alone must not silently filter the feed.
+  if (!appliesCountriesOnly(f)) f.countriesOnly = false;
   return f;
 }
 
@@ -276,6 +285,18 @@ export function workModeRemoteLabel(f: JobFilters): string {
 
 /** The location facets that share one ORed group on the server (`locationFacets`). */
 const LOCATION_FACET_PARAMS = ['regions', 'countries', 'cities', 'metros'];
+
+/** Whether the country-only modifier changes the answer: it needs an included country to
+ *  modify. Mirrors the server's guard (`hasCountryInclude` in query_filter.go), which is why
+ *  a lone `countries_only` changes nothing on either side. */
+export function appliesCountriesOnly(f: JobFilters): boolean {
+  return f.countriesOnly && (f.facets.countries?.include.length ?? 0) > 0;
+}
+
+/** The modifier's checkbox and chip text. It names what the filter does — drop remote
+ *  postings that reach many countries — rather than the selection, which can be several countries or sit
+ *  beside a region that widens the geography group. */
+export const COUNTRIES_ONLY_LABEL = 'Hide remote jobs open to many countries';
 
 export const isPhysicalMode = (m: string) => m === 'hybrid' || m === 'onsite';
 
@@ -309,6 +330,15 @@ function readLegacyClearance(p: URLSearchParams, facets: Record<string, FacetSta
       : { ...st, exclude: [...st.exclude, CLEARANCE_UNSPECIFIED] };
 }
 
+/** The company-set filter that is on (Hiring again, the watchlist, Just started hiring),
+ *  or null. Only the search applies these sets; facet counts and the map do not. */
+export function activeCompanySet(f: JobFilters): 'formerEmployers' | 'watchlist' | 'newHiring' | null {
+  if (f.formerEmployers) return 'formerEmployers';
+  if (f.watchlist) return 'watchlist';
+  if (f.newHiring) return 'newHiring';
+  return null;
+}
+
 /** Total selected facet values (plus visa/salary/freshness) — drives the mobile badge. */
 export function activeFilterCount(f: JobFilters): number {
   let n = 0;
@@ -321,6 +351,7 @@ export function activeFilterCount(f: JobFilters): number {
   if (f.autoApplyAvailable) n += 1;
   if (f.formerEmployers) n += 1;
   if (f.watchlist) n += 1;
+  if (f.newHiring) n += 1;
   if (f.applyQuestionsMax != null) n += 1;
   if (f.minSkillMatch != null) n += 1;
   // One control and one summary chip, so one count whichever ends are set.
@@ -331,6 +362,7 @@ export function activeFilterCount(f: JobFilters): number {
   // The modifier counts only when it changes the answer — off or inert, it narrows
   // nothing and a badge for it would lie.
   if (f.workModeRemoteAnywhere && appliesWorkModeRemoteAnywhere(f)) n += 1;
+  if (appliesCountriesOnly(f)) n += 1;
   return n;
 }
 

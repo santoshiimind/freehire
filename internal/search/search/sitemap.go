@@ -45,7 +45,7 @@ const jobSitemapFilter = `reality.class != "likely-evergreen" AND ` + openJobsFi
 // It pages the search indexes, not Postgres, because they already hold exactly the sets worth
 // giving a crawler: jobs that are open, non-duplicate, non-private and categorized
 // (splitJobs); companies with a role passing that same test (cmd/reindex-companies, gated on
-// companies.job_count). "Same test" is load-bearing: RefreshCompanyFacets applies splitJobs'
+// companies.job_count). "Same test" is load-bearing: the facet recount in company_facets.sql applies splitJobs'
 // extra predicates, so if either side gains one, both must move, or a company URL renders
 // "0 open jobs". The engine addresses an offset directly, unlike the Postgres row_number()
 // walk this replaced, which timed out the SSR render.
@@ -67,7 +67,7 @@ func (c *Client) sitemapPage(ctx context.Context, idx meilisearch.IndexManager, 
 	if filter != "" {
 		q.Filter = filter
 	}
-	if err := idx.GetDocumentsWithContext(ctx, q, &resp); err != nil {
+	if err := idx.GetDocuments(ctx, q, &resp); err != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return nil, 0, fmt.Errorf("search: sitemap page: %w", ctxErr)
 		}
@@ -136,7 +136,7 @@ const freshSitemapFilter = jobSitemapFilter + ` AND is_tech = "tech"`
 // The caller bounds the window (the handler's freshSitemapMaxOffset): sorted pages get slower
 // with offset, and the bound is about crawl budget and the SSR route's 10s fetch timeout.
 func (c *Client) ListFreshSitemapPage(ctx context.Context, offset, limit int) ([]SitemapDocument, error) {
-	resp, err := c.facet.SearchWithContext(ctx, "", &meilisearch.SearchRequest{
+	resp, err := c.facet.Search(ctx, "", &meilisearch.SearchRequest{
 		Offset:               int64(offset),
 		Limit:                int64(limit),
 		Filter:               freshSitemapFilter,

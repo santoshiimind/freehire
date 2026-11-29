@@ -38,7 +38,7 @@ HNSW index were dropped by `0228_drop_precomputed_similar_jobs.sql` and
   bucket (labelled "Unclassified" on the web). A resolved category is never overwritten. Role
   landings and insights keep excluding `other`. The gate it replaced (`CategoryUnresolved`)
   withheld ~2.2M open postings, 10-18% of each national board. The company count in
-  `RefreshCompanyFacets`, the Google/Bing ping query and the ingest pipeline (which no longer
+  the facet recount in `company_facets.sql`, the Google/Bing ping query and the ingest pipeline (which no longer
   refuses unfileable non-tech titles) follow the same rule.
 - **`category=management` is translated, not dropped.** The category is retired
   (`vocab.RetiredCategoryManagement`), but saved searches, alerts and shared links carry
@@ -152,6 +152,17 @@ for the ingest-time coverage gate and was dropped when that gate moved to Postgr
 stops asking for it first, and the live index keeps a harmless declaration until the next
 rebuild. Only a binary that asks for an attribute the live index has not declared breaks.
 
+### Sponsored fields
+
+`sponsored` (filterable, true-or-absent) and `sponsored_cpc` (sortable, cents) are written by
+the drain and `cmd/reindex` from `ListServingSponsoredCampaigns`: a campaign that is active,
+has budget left and has not reached today's daily cap (UTC). Both must be live BEFORE a binary
+that asks for them; unlike a feed filter, the failure here is harmless, because the sponsored
+lookup is a second query whose error is logged and dropped (`internal/api/handler/search_sponsored.go`).
+A cap resets at UTC midnight, so `cmd/billing-sync` requeues capped campaigns' jobs in the
+first hours of each day. The served flag `jobview.Job.Sponsored` is distinct from the document
+field of the same JSON key and is set only on a hit the handler places as an ad.
+
 ## Adding a sortable attribute
 
 Same window, same rule, one worse detail. Meili answers `invalid_search_sort`, which the
@@ -263,5 +274,5 @@ Moving `sort` later breaks that, and `TestSearchOperatorsOnRealEngine` catches i
 
 ## Limitations
 
-- **A filter Meilisearch rejects degrades rather than failing the request** (`internal/api/handler/search.go`'s `runJobSearch`, both job-search endpoints). This bullet used to claim the failure was a flat 500 — it was not, even before this fixed anything: `queryErr` already classified it as `ErrBadQuery`, and `errors.go` already mapped that to 400. The stale wording aside, the substance held: a 400 still failed the whole request rather than getting the "drop it, report it" treatment `search.UnknownParams` already gives an unrecognized param. Now: when the primary query fails as `ErrBadQuery` and a dynamic filter was actually part of the request, the handler retries once with the filter dropped and reports every active filter param in `meta.ignored_params` — `search.ActiveFilterParams` is the mirror of `UnknownParams` this needed. The realistic trigger stays what it always was: the "Adding a filterable attribute" deploy window above, not a malformed client value (every facet/scalar value is escaped before it reaches Meilisearch). See `openspec/changes/search-filter-error-degrade`.
+- **A filter Meilisearch rejects degrades rather than failing the request** (`internal/api/handler/search.go`'s `runJobSearch`, both job-search endpoints). This bullet used to claim the failure was a flat 500 — it was not, even before this fixed anything: `queryErr` already classified it as `ErrBadQuery`, and `errors.go` already mapped that to 400. The stale wording aside, the substance held: a 400 still failed the whole request rather than getting the "drop it, report it" treatment `search.UnknownParams` already gives an unrecognized param. Now: when the primary query fails as `ErrBadQuery` and a dynamic filter was actually part of the request, the handler retries once with the filter dropped and reports every active filter param in `meta.ignored_params` — `search.ActiveFilterParams` is the mirror of `UnknownParams` this needed. The realistic trigger stays what it always was: the "Adding a filterable attribute" deploy window above, not a malformed client value (every facet/scalar value is escaped before it reaches Meilisearch). See `openspec/changes/archive/2026-11-25-search-filter-error-degrade`.
 - **The analogous sort-attribute hazard is NOT closed by the above.** "Adding a sortable attribute" (above) has the same root cause and the same ~26 min window, but a bad `sort` value fails the query the same way a bad filter used to — dropping a sort falls back to default ordering, a differently-shaped fix nothing here attempts yet. `searchSortable`'s `view_count` entry (`internal/api/handler/search.go`) still carries the original warning.

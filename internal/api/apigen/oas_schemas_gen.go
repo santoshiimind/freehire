@@ -430,6 +430,21 @@ func (s *AddAtomCreated) SetData(val jx.Raw) {
 }
 
 // A single item: `{"data": ...}`.
+type AddAvailabilityDatedCreated struct {
+	Data BuddyMockRuleOut `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *AddAvailabilityDatedCreated) GetData() BuddyMockRuleOut {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *AddAvailabilityDatedCreated) SetData(val BuddyMockRuleOut) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
 type AddAvailabilityOverrideCreated struct {
 	Data BuddyMockRuleOut `json:"data"`
 }
@@ -1120,6 +1135,47 @@ func (s *ApproveEmployerClaimOK) GetData() EmployerAccount {
 // SetData sets the value of Data.
 func (s *ApproveEmployerClaimOK) SetData(val EmployerAccount) {
 	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type ApproveSponsoredCampaignOK struct {
+	Data SponsoredApproval `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *ApproveSponsoredCampaignOK) GetData() SponsoredApproval {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *ApproveSponsoredCampaignOK) SetData(val SponsoredApproval) {
+	s.Data = val
+}
+
+// ApproveSponsoredCampaignOKHeaders wraps ApproveSponsoredCampaignOK with response headers.
+type ApproveSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     ApproveSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *ApproveSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *ApproveSponsoredCampaignOKHeaders) GetResponse() ApproveSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *ApproveSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ApproveSponsoredCampaignOKHeaders) SetResponse(val ApproveSponsoredCampaignOK) {
+	s.Response = val
 }
 
 // A single item: `{"data": ...}`.
@@ -2443,6 +2499,215 @@ func (s *AutoApplyUnmappedField) SetRequired(val bool) {
 // SetReason sets the value of Reason.
 func (s *AutoApplyUnmappedField) SetReason(val string) {
 	s.Reason = val
+}
+
+// Ref: #/components/schemas/AvailabilityBookingBody
+type AvailabilityBookingBody struct {
+	// IANA zone the hours are stated in.
+	Timezone    string `json:"timezone"`
+	DurationMin int64  `json:"duration_min"`
+	NoticeHours int64  `json:"notice_hours"`
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *AvailabilityBookingBody) GetTimezone() string {
+	return s.Timezone
+}
+
+// GetDurationMin returns the value of DurationMin.
+func (s *AvailabilityBookingBody) GetDurationMin() int64 {
+	return s.DurationMin
+}
+
+// GetNoticeHours returns the value of NoticeHours.
+func (s *AvailabilityBookingBody) GetNoticeHours() int64 {
+	return s.NoticeHours
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *AvailabilityBookingBody) SetTimezone(val string) {
+	s.Timezone = val
+}
+
+// SetDurationMin sets the value of DurationMin.
+func (s *AvailabilityBookingBody) SetDurationMin(val int64) {
+	s.DurationMin = val
+}
+
+// SetNoticeHours sets the value of NoticeHours.
+func (s *AvailabilityBookingBody) SetNoticeHours(val int64) {
+	s.NoticeHours = val
+}
+
+// Ref: #/components/schemas/AvailabilityBookingOut
+type AvailabilityBookingOut struct {
+	// Meeting length of a booking link: 15, 30, 45 or 60.
+	DurationMin int64 `json:"duration_min"`
+	// Shortest notice before a booking-link meeting, in hours (0 to 168).
+	NoticeHours int64 `json:"notice_hours"`
+}
+
+// GetDurationMin returns the value of DurationMin.
+func (s *AvailabilityBookingOut) GetDurationMin() int64 {
+	return s.DurationMin
+}
+
+// GetNoticeHours returns the value of NoticeHours.
+func (s *AvailabilityBookingOut) GetNoticeHours() int64 {
+	return s.NoticeHours
+}
+
+// SetDurationMin sets the value of DurationMin.
+func (s *AvailabilityBookingOut) SetDurationMin(val int64) {
+	s.DurationMin = val
+}
+
+// SetNoticeHours sets the value of NoticeHours.
+func (s *AvailabilityBookingOut) SetNoticeHours(val int64) {
+	s.NoticeHours = val
+}
+
+// Ref: #/components/schemas/AvailabilityOut
+type AvailabilityOut struct {
+	// Weekly rules and dated overrides together.
+	Rules []BuddyMockRuleOut `json:"rules"`
+	// The zone the hours are stated in; null until settings were saved.
+	Timezone NilString `json:"timezone"`
+	// False while the user has neither hours nor settings, so booking links still use their default week
+	// (Mon-Fri 10-18, 30 min, 12 h).
+	Saved   bool                   `json:"saved"`
+	Booking AvailabilityBookingOut `json:"booking"`
+}
+
+// GetRules returns the value of Rules.
+func (s *AvailabilityOut) GetRules() []BuddyMockRuleOut {
+	return s.Rules
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *AvailabilityOut) GetTimezone() NilString {
+	return s.Timezone
+}
+
+// GetSaved returns the value of Saved.
+func (s *AvailabilityOut) GetSaved() bool {
+	return s.Saved
+}
+
+// GetBooking returns the value of Booking.
+func (s *AvailabilityOut) GetBooking() AvailabilityBookingOut {
+	return s.Booking
+}
+
+// SetRules sets the value of Rules.
+func (s *AvailabilityOut) SetRules(val []BuddyMockRuleOut) {
+	s.Rules = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *AvailabilityOut) SetTimezone(val NilString) {
+	s.Timezone = val
+}
+
+// SetSaved sets the value of Saved.
+func (s *AvailabilityOut) SetSaved(val bool) {
+	s.Saved = val
+}
+
+// SetBooking sets the value of Booking.
+func (s *AvailabilityOut) SetBooking(val AvailabilityBookingOut) {
+	s.Booking = val
+}
+
+// Ref: #/components/schemas/AvailabilityRuleBody
+type AvailabilityRuleBody struct {
+	// 0 (Sunday) through 6; null for a dated override.
+	Weekday OptNilInt64 `json:"weekday"`
+	// YYYY-MM-DD; null for a weekly rule.
+	Date OptNilString `json:"date"`
+	// HH:MM.
+	Start OptString `json:"start"`
+	// HH:MM; 24:00 means until midnight.
+	End OptString `json:"end"`
+	// IANA zone the hours are stated in; stored when present, 422 if invalid.
+	Timezone OptString `json:"timezone"`
+}
+
+// GetWeekday returns the value of Weekday.
+func (s *AvailabilityRuleBody) GetWeekday() OptNilInt64 {
+	return s.Weekday
+}
+
+// GetDate returns the value of Date.
+func (s *AvailabilityRuleBody) GetDate() OptNilString {
+	return s.Date
+}
+
+// GetStart returns the value of Start.
+func (s *AvailabilityRuleBody) GetStart() OptString {
+	return s.Start
+}
+
+// GetEnd returns the value of End.
+func (s *AvailabilityRuleBody) GetEnd() OptString {
+	return s.End
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *AvailabilityRuleBody) GetTimezone() OptString {
+	return s.Timezone
+}
+
+// SetWeekday sets the value of Weekday.
+func (s *AvailabilityRuleBody) SetWeekday(val OptNilInt64) {
+	s.Weekday = val
+}
+
+// SetDate sets the value of Date.
+func (s *AvailabilityRuleBody) SetDate(val OptNilString) {
+	s.Date = val
+}
+
+// SetStart sets the value of Start.
+func (s *AvailabilityRuleBody) SetStart(val OptString) {
+	s.Start = val
+}
+
+// SetEnd sets the value of End.
+func (s *AvailabilityRuleBody) SetEnd(val OptString) {
+	s.End = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *AvailabilityRuleBody) SetTimezone(val OptString) {
+	s.Timezone = val
+}
+
+// Ref: #/components/schemas/AvailabilityWeeklyBody
+type AvailabilityWeeklyBody struct {
+	Rules []BuddyMockRule `json:"rules"`
+	// IANA zone the hours are stated in; stored when present, 422 if invalid.
+	Timezone OptString `json:"timezone"`
+}
+
+// GetRules returns the value of Rules.
+func (s *AvailabilityWeeklyBody) GetRules() []BuddyMockRule {
+	return s.Rules
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *AvailabilityWeeklyBody) GetTimezone() OptString {
+	return s.Timezone
+}
+
+// SetRules sets the value of Rules.
+func (s *AvailabilityWeeklyBody) SetRules(val []BuddyMockRule) {
+	s.Rules = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *AvailabilityWeeklyBody) SetTimezone(val OptString) {
+	s.Timezone = val
 }
 
 // Ref: #/components/schemas/BanRequest
@@ -6313,6 +6578,12 @@ type CompanyListItem struct {
 	Tagline    NilString `json:"tagline"`
 	Industries []string  `json:"industries"`
 	HqCountry  NilString `json:"hq_country"`
+	// The company's own site as recorded (its website, else its homepage); null when unknown.
+	Website NilString `json:"website"`
+	// The company's LinkedIn page; null when unknown.
+	Linkedin NilString `json:"linkedin"`
+	// Headcount; null when unknown. Filter with `employee_count_min` / `employee_count_max`.
+	EmployeeCount NilInt64 `json:"employee_count"`
 	// Curated company tags; the catalogue card renders the backer marks from these.
 	Collections   []string `json:"collections"`
 	FeedbackCount int64    `json:"feedback_count"`
@@ -6350,6 +6621,21 @@ func (s *CompanyListItem) GetIndustries() []string {
 // GetHqCountry returns the value of HqCountry.
 func (s *CompanyListItem) GetHqCountry() NilString {
 	return s.HqCountry
+}
+
+// GetWebsite returns the value of Website.
+func (s *CompanyListItem) GetWebsite() NilString {
+	return s.Website
+}
+
+// GetLinkedin returns the value of Linkedin.
+func (s *CompanyListItem) GetLinkedin() NilString {
+	return s.Linkedin
+}
+
+// GetEmployeeCount returns the value of EmployeeCount.
+func (s *CompanyListItem) GetEmployeeCount() NilInt64 {
+	return s.EmployeeCount
 }
 
 // GetCollections returns the value of Collections.
@@ -6400,6 +6686,21 @@ func (s *CompanyListItem) SetIndustries(val []string) {
 // SetHqCountry sets the value of HqCountry.
 func (s *CompanyListItem) SetHqCountry(val NilString) {
 	s.HqCountry = val
+}
+
+// SetWebsite sets the value of Website.
+func (s *CompanyListItem) SetWebsite(val NilString) {
+	s.Website = val
+}
+
+// SetLinkedin sets the value of Linkedin.
+func (s *CompanyListItem) SetLinkedin(val NilString) {
+	s.Linkedin = val
+}
+
+// SetEmployeeCount sets the value of EmployeeCount.
+func (s *CompanyListItem) SetEmployeeCount(val NilInt64) {
+	s.EmployeeCount = val
 }
 
 // SetCollections sets the value of Collections.
@@ -7760,6 +8061,47 @@ func (s *CreateSavedSearchCreated) SetData(val SavedSearch) {
 }
 
 // A single item: `{"data": ...}`.
+type CreateSponsoredCampaignCreated struct {
+	Data SponsoredCampaign `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *CreateSponsoredCampaignCreated) GetData() SponsoredCampaign {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *CreateSponsoredCampaignCreated) SetData(val SponsoredCampaign) {
+	s.Data = val
+}
+
+// CreateSponsoredCampaignCreatedHeaders wraps CreateSponsoredCampaignCreated with response headers.
+type CreateSponsoredCampaignCreatedHeaders struct {
+	CacheControl string
+	Response     CreateSponsoredCampaignCreated
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *CreateSponsoredCampaignCreatedHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *CreateSponsoredCampaignCreatedHeaders) GetResponse() CreateSponsoredCampaignCreated {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *CreateSponsoredCampaignCreatedHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreateSponsoredCampaignCreatedHeaders) SetResponse(val CreateSponsoredCampaignCreated) {
+	s.Response = val
+}
+
+// A single item: `{"data": ...}`.
 type CreateSubmissionCreated struct {
 	Data Submission `json:"data"`
 }
@@ -8984,6 +9326,9 @@ type DeleteAssistantSessionNoContent struct{}
 // DeleteAtomNoContent is response for DeleteAtom operation.
 type DeleteAtomNoContent struct{}
 
+// DeleteAvailabilityEntryNoContent is response for DeleteAvailabilityEntry operation.
+type DeleteAvailabilityEntryNoContent struct{}
+
 // DeleteAvailabilityRuleNoContent is response for DeleteAvailabilityRule operation.
 type DeleteAvailabilityRuleNoContent struct{}
 
@@ -9025,6 +9370,21 @@ func (s *DeleteCompanyFeedbackOK) SetData(val CompanyFeedbackSummary) {
 
 // DeleteEmailNoContent is response for DeleteEmail operation.
 type DeleteEmailNoContent struct{}
+
+// A single item: `{"data": ...}`.
+type DeleteEmployerVacancyOK struct {
+	Data EmployerRemoved `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *DeleteEmployerVacancyOK) GetData() EmployerRemoved {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *DeleteEmployerVacancyOK) SetData(val EmployerRemoved) {
+	s.Data = val
+}
 
 // DeleteEmploymentNoContent is response for DeleteEmployment operation.
 type DeleteEmploymentNoContent struct{}
@@ -10179,6 +10539,8 @@ type EmployerApplication struct {
 	ViewedAt OptDateTime `json:"viewed_at"`
 	// Private notes shared within the employer team.
 	EmployerNotes OptString `json:"employer_notes"`
+	// A candidate reply in this conversation has not yet been read by the team.
+	HasUnreadReply OptBool `json:"has_unread_reply"`
 	// When the application reached you.
 	SentAt time.Time `json:"sent_at"`
 }
@@ -10241,6 +10603,11 @@ func (s *EmployerApplication) GetViewedAt() OptDateTime {
 // GetEmployerNotes returns the value of EmployerNotes.
 func (s *EmployerApplication) GetEmployerNotes() OptString {
 	return s.EmployerNotes
+}
+
+// GetHasUnreadReply returns the value of HasUnreadReply.
+func (s *EmployerApplication) GetHasUnreadReply() OptBool {
+	return s.HasUnreadReply
 }
 
 // GetSentAt returns the value of SentAt.
@@ -10308,6 +10675,11 @@ func (s *EmployerApplication) SetEmployerNotes(val OptString) {
 	s.EmployerNotes = val
 }
 
+// SetHasUnreadReply sets the value of HasUnreadReply.
+func (s *EmployerApplication) SetHasUnreadReply(val OptBool) {
+	s.HasUnreadReply = val
+}
+
 // SetSentAt sets the value of SentAt.
 func (s *EmployerApplication) SetSentAt(val time.Time) {
 	s.SentAt = val
@@ -10366,6 +10738,192 @@ func (s *EmployerApplicationAnswer) SetAnswer(val string) {
 	s.Answer = val
 }
 
+// Ref: #/components/schemas/EmployerApplicationConversation
+type EmployerApplicationConversation struct {
+	// Most recent first.
+	Messages []EmployerApplicationMessage `json:"messages"`
+	// Fetch older messages with the ID of the last message as before.
+	HasMore bool `json:"has_more"`
+	// The candidate has a confirmed address and the mail transport is configured.
+	CanSend bool `json:"can_send"`
+}
+
+// GetMessages returns the value of Messages.
+func (s *EmployerApplicationConversation) GetMessages() []EmployerApplicationMessage {
+	return s.Messages
+}
+
+// GetHasMore returns the value of HasMore.
+func (s *EmployerApplicationConversation) GetHasMore() bool {
+	return s.HasMore
+}
+
+// GetCanSend returns the value of CanSend.
+func (s *EmployerApplicationConversation) GetCanSend() bool {
+	return s.CanSend
+}
+
+// SetMessages sets the value of Messages.
+func (s *EmployerApplicationConversation) SetMessages(val []EmployerApplicationMessage) {
+	s.Messages = val
+}
+
+// SetHasMore sets the value of HasMore.
+func (s *EmployerApplicationConversation) SetHasMore(val bool) {
+	s.HasMore = val
+}
+
+// SetCanSend sets the value of CanSend.
+func (s *EmployerApplicationConversation) SetCanSend(val bool) {
+	s.CanSend = val
+}
+
+// One email in a delivered application's conversation.
+// Ref: #/components/schemas/EmployerApplicationMessage
+type EmployerApplicationMessage struct {
+	ID     int64                            `json:"id"`
+	Body   string                           `json:"body"`
+	Status EmployerApplicationMessageStatus `json:"status"`
+	// When this message first entered the conversation.
+	CreatedAt time.Time `json:"created_at"`
+	// Outgoing only. Use the same key and body to retry the same send.
+	RequestKey OptString `json:"request_key"`
+}
+
+// GetID returns the value of ID.
+func (s *EmployerApplicationMessage) GetID() int64 {
+	return s.ID
+}
+
+// GetBody returns the value of Body.
+func (s *EmployerApplicationMessage) GetBody() string {
+	return s.Body
+}
+
+// GetStatus returns the value of Status.
+func (s *EmployerApplicationMessage) GetStatus() EmployerApplicationMessageStatus {
+	return s.Status
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *EmployerApplicationMessage) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetRequestKey returns the value of RequestKey.
+func (s *EmployerApplicationMessage) GetRequestKey() OptString {
+	return s.RequestKey
+}
+
+// SetID sets the value of ID.
+func (s *EmployerApplicationMessage) SetID(val int64) {
+	s.ID = val
+}
+
+// SetBody sets the value of Body.
+func (s *EmployerApplicationMessage) SetBody(val string) {
+	s.Body = val
+}
+
+// SetStatus sets the value of Status.
+func (s *EmployerApplicationMessage) SetStatus(val EmployerApplicationMessageStatus) {
+	s.Status = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *EmployerApplicationMessage) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetRequestKey sets the value of RequestKey.
+func (s *EmployerApplicationMessage) SetRequestKey(val OptString) {
+	s.RequestKey = val
+}
+
+// Ref: #/components/schemas/EmployerApplicationMessageSend
+type EmployerApplicationMessageSend struct {
+	// The plain-text email to the candidate.
+	Body string `json:"body"`
+	// A UUID generated once per outgoing message. Reuse it on retry.
+	RequestKey string `json:"request_key"`
+}
+
+// GetBody returns the value of Body.
+func (s *EmployerApplicationMessageSend) GetBody() string {
+	return s.Body
+}
+
+// GetRequestKey returns the value of RequestKey.
+func (s *EmployerApplicationMessageSend) GetRequestKey() string {
+	return s.RequestKey
+}
+
+// SetBody sets the value of Body.
+func (s *EmployerApplicationMessageSend) SetBody(val string) {
+	s.Body = val
+}
+
+// SetRequestKey sets the value of RequestKey.
+func (s *EmployerApplicationMessageSend) SetRequestKey(val string) {
+	s.RequestKey = val
+}
+
+// Ref: #/components/schemas/EmployerApplicationMessageStatus
+type EmployerApplicationMessageStatus string
+
+const (
+	EmployerApplicationMessageStatusSending  EmployerApplicationMessageStatus = "sending"
+	EmployerApplicationMessageStatusSent     EmployerApplicationMessageStatus = "sent"
+	EmployerApplicationMessageStatusFailed   EmployerApplicationMessageStatus = "failed"
+	EmployerApplicationMessageStatusReceived EmployerApplicationMessageStatus = "received"
+)
+
+// AllValues returns all EmployerApplicationMessageStatus values.
+func (EmployerApplicationMessageStatus) AllValues() []EmployerApplicationMessageStatus {
+	return []EmployerApplicationMessageStatus{
+		EmployerApplicationMessageStatusSending,
+		EmployerApplicationMessageStatusSent,
+		EmployerApplicationMessageStatusFailed,
+		EmployerApplicationMessageStatusReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmployerApplicationMessageStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case EmployerApplicationMessageStatusSending:
+		return []byte(s), nil
+	case EmployerApplicationMessageStatusSent:
+		return []byte(s), nil
+	case EmployerApplicationMessageStatusFailed:
+		return []byte(s), nil
+	case EmployerApplicationMessageStatusReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmployerApplicationMessageStatus) UnmarshalText(data []byte) error {
+	switch EmployerApplicationMessageStatus(data) {
+	case EmployerApplicationMessageStatusSending:
+		*s = EmployerApplicationMessageStatusSending
+		return nil
+	case EmployerApplicationMessageStatusSent:
+		*s = EmployerApplicationMessageStatusSent
+		return nil
+	case EmployerApplicationMessageStatusFailed:
+		*s = EmployerApplicationMessageStatusFailed
+		return nil
+	case EmployerApplicationMessageStatusReceived:
+		*s = EmployerApplicationMessageStatusReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/EmployerApplicationMove
 type EmployerApplicationMove struct {
 	// The stage to move to: new, reviewing, interview, offer, hired or rejected. (e.g. `interview`).
@@ -10421,6 +10979,38 @@ func (s *EmployerApplicationMoved) SetApplication(val EmployerApplication) {
 // SetCandidateNotified sets the value of CandidateNotified.
 func (s *EmployerApplicationMoved) SetCandidateNotified(val bool) {
 	s.CandidateNotified = val
+}
+
+// Ref: #/components/schemas/EmployerApplicationRepliesRead
+type EmployerApplicationRepliesRead struct {
+	// The newest message ID the team has seen in this application.
+	ThroughID int64 `json:"through_id"`
+}
+
+// GetThroughID returns the value of ThroughID.
+func (s *EmployerApplicationRepliesRead) GetThroughID() int64 {
+	return s.ThroughID
+}
+
+// SetThroughID sets the value of ThroughID.
+func (s *EmployerApplicationRepliesRead) SetThroughID(val int64) {
+	s.ThroughID = val
+}
+
+// Ref: #/components/schemas/EmployerApplicationReplyReadState
+type EmployerApplicationReplyReadState struct {
+	// True when a newer reply arrived after the messages the team has seen.
+	HasUnreadReply bool `json:"has_unread_reply"`
+}
+
+// GetHasUnreadReply returns the value of HasUnreadReply.
+func (s *EmployerApplicationReplyReadState) GetHasUnreadReply() bool {
+	return s.HasUnreadReply
+}
+
+// SetHasUnreadReply sets the value of HasUnreadReply.
+func (s *EmployerApplicationReplyReadState) SetHasUnreadReply(val bool) {
+	s.HasUnreadReply = val
 }
 
 // Ref: #/components/schemas/EmployerApplicationSearch
@@ -10642,13 +11232,21 @@ func (s *EmployerApplicationsPage) SetMeta(val EmployerApplicationsMeta) {
 
 // Ref: #/components/schemas/EmployerClaim
 type EmployerClaim struct {
+	// The company's name, for one the catalogue may not list yet. Ignored when `company_slug` is set.
 	CompanyName OptString `json:"company_name"`
+	// The slug of a company the catalogue lists (`company_slug` of a job or company page).
+	CompanySlug OptString `json:"company_slug"`
 	WorkEmail   OptString `json:"work_email"`
 }
 
 // GetCompanyName returns the value of CompanyName.
 func (s *EmployerClaim) GetCompanyName() OptString {
 	return s.CompanyName
+}
+
+// GetCompanySlug returns the value of CompanySlug.
+func (s *EmployerClaim) GetCompanySlug() OptString {
+	return s.CompanySlug
 }
 
 // GetWorkEmail returns the value of WorkEmail.
@@ -10659,6 +11257,11 @@ func (s *EmployerClaim) GetWorkEmail() OptString {
 // SetCompanyName sets the value of CompanyName.
 func (s *EmployerClaim) SetCompanyName(val OptString) {
 	s.CompanyName = val
+}
+
+// SetCompanySlug sets the value of CompanySlug.
+func (s *EmployerClaim) SetCompanySlug(val OptString) {
+	s.CompanySlug = val
 }
 
 // SetWorkEmail sets the value of WorkEmail.
@@ -11050,6 +11653,138 @@ func (s *EmployerConfirm) GetCode() OptString {
 // SetCode sets the value of Code.
 func (s *EmployerConfirm) SetCode(val OptString) {
 	s.Code = val
+}
+
+// Ref: #/components/schemas/EmployerOutboundClicks
+type EmployerOutboundClicks struct {
+	// Days with at least one click, oldest first.
+	Days []EmployerOutboundDay `json:"days"`
+	// Most clicks first.
+	Countries []EmployerOutboundCount `json:"countries"`
+	// Most clicks first.
+	Sources []EmployerOutboundCount `json:"sources"`
+	// Clicks in the range.
+	Clicks int64 `json:"clicks"`
+	// Visitors in the range, one per visitor per day.
+	Visitors int64 `json:"visitors"`
+}
+
+// GetDays returns the value of Days.
+func (s *EmployerOutboundClicks) GetDays() []EmployerOutboundDay {
+	return s.Days
+}
+
+// GetCountries returns the value of Countries.
+func (s *EmployerOutboundClicks) GetCountries() []EmployerOutboundCount {
+	return s.Countries
+}
+
+// GetSources returns the value of Sources.
+func (s *EmployerOutboundClicks) GetSources() []EmployerOutboundCount {
+	return s.Sources
+}
+
+// GetClicks returns the value of Clicks.
+func (s *EmployerOutboundClicks) GetClicks() int64 {
+	return s.Clicks
+}
+
+// GetVisitors returns the value of Visitors.
+func (s *EmployerOutboundClicks) GetVisitors() int64 {
+	return s.Visitors
+}
+
+// SetDays sets the value of Days.
+func (s *EmployerOutboundClicks) SetDays(val []EmployerOutboundDay) {
+	s.Days = val
+}
+
+// SetCountries sets the value of Countries.
+func (s *EmployerOutboundClicks) SetCountries(val []EmployerOutboundCount) {
+	s.Countries = val
+}
+
+// SetSources sets the value of Sources.
+func (s *EmployerOutboundClicks) SetSources(val []EmployerOutboundCount) {
+	s.Sources = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *EmployerOutboundClicks) SetClicks(val int64) {
+	s.Clicks = val
+}
+
+// SetVisitors sets the value of Visitors.
+func (s *EmployerOutboundClicks) SetVisitors(val int64) {
+	s.Visitors = val
+}
+
+// Ref: #/components/schemas/EmployerOutboundCount
+type EmployerOutboundCount struct {
+	// The country code (`CF-IPCountry`) or the surface (`web`, `mcp`, `ojcp`, `assistant`, `email`,
+	// `telegram`, `api`, `other`). Empty when unknown.
+	Key    string `json:"key"`
+	Clicks int64  `json:"clicks"`
+}
+
+// GetKey returns the value of Key.
+func (s *EmployerOutboundCount) GetKey() string {
+	return s.Key
+}
+
+// GetClicks returns the value of Clicks.
+func (s *EmployerOutboundCount) GetClicks() int64 {
+	return s.Clicks
+}
+
+// SetKey sets the value of Key.
+func (s *EmployerOutboundCount) SetKey(val string) {
+	s.Key = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *EmployerOutboundCount) SetClicks(val int64) {
+	s.Clicks = val
+}
+
+// Ref: #/components/schemas/EmployerOutboundDay
+type EmployerOutboundDay struct {
+	// UTC day, `YYYY-MM-DD`.
+	Day string `json:"day"`
+	// Human clicks through the freehire redirect to the employer's site that day.
+	Clicks int64 `json:"clicks"`
+	// Distinct visitors that day.
+	Visitors int64 `json:"visitors"`
+}
+
+// GetDay returns the value of Day.
+func (s *EmployerOutboundDay) GetDay() string {
+	return s.Day
+}
+
+// GetClicks returns the value of Clicks.
+func (s *EmployerOutboundDay) GetClicks() int64 {
+	return s.Clicks
+}
+
+// GetVisitors returns the value of Visitors.
+func (s *EmployerOutboundDay) GetVisitors() int64 {
+	return s.Visitors
+}
+
+// SetDay sets the value of Day.
+func (s *EmployerOutboundDay) SetDay(val string) {
+	s.Day = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *EmployerOutboundDay) SetClicks(val int64) {
+	s.Clicks = val
+}
+
+// SetVisitors sets the value of Visitors.
+func (s *EmployerOutboundDay) SetVisitors(val int64) {
+	s.Visitors = val
 }
 
 // A pending claim with the current domain check, not a stored historical failure reason.
@@ -11478,6 +12213,47 @@ func (s *EmployerTeamToken) SetToken(val OptString) {
 	s.Token = val
 }
 
+// Counts for the last 30 completed UTC days. Apply clicks begin at rollout.
+// Ref: #/components/schemas/EmployerVacancyAnalytics
+type EmployerVacancyAnalytics struct {
+	// Daily unique visitors from the page-view rollup, summed across the window.
+	Views int64 `json:"views"`
+	// Apply button clicks on the vacancy page.
+	ApplyClicks int64 `json:"apply_clicks"`
+	// Applications delivered through Freehire.
+	Applications int64 `json:"applications"`
+}
+
+// GetViews returns the value of Views.
+func (s *EmployerVacancyAnalytics) GetViews() int64 {
+	return s.Views
+}
+
+// GetApplyClicks returns the value of ApplyClicks.
+func (s *EmployerVacancyAnalytics) GetApplyClicks() int64 {
+	return s.ApplyClicks
+}
+
+// GetApplications returns the value of Applications.
+func (s *EmployerVacancyAnalytics) GetApplications() int64 {
+	return s.Applications
+}
+
+// SetViews sets the value of Views.
+func (s *EmployerVacancyAnalytics) SetViews(val int64) {
+	s.Views = val
+}
+
+// SetApplyClicks sets the value of ApplyClicks.
+func (s *EmployerVacancyAnalytics) SetApplyClicks(val int64) {
+	s.ApplyClicks = val
+}
+
+// SetApplications sets the value of Applications.
+func (s *EmployerVacancyAnalytics) SetApplications(val int64) {
+	s.Applications = val
+}
+
 // `title` is required, and `url` too unless `apply_mode` is "freehire".
 // Ref: #/components/schemas/EmployerVacancyCreate
 type EmployerVacancyCreate struct {
@@ -11778,6 +12554,47 @@ func (s *EnableBookingLinkCreated) SetData(val BookingLinkOut) {
 	s.Data = val
 }
 
+// A single item: `{"data": ...}`.
+type EndSponsoredCampaignOK struct {
+	Data SponsoredCampaign `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *EndSponsoredCampaignOK) GetData() SponsoredCampaign {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *EndSponsoredCampaignOK) SetData(val SponsoredCampaign) {
+	s.Data = val
+}
+
+// EndSponsoredCampaignOKHeaders wraps EndSponsoredCampaignOK with response headers.
+type EndSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     EndSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *EndSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *EndSponsoredCampaignOKHeaders) GetResponse() EndSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *EndSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EndSponsoredCampaignOKHeaders) SetResponse(val EndSponsoredCampaignOK) {
+	s.Response = val
+}
+
 // Ref: #/components/schemas/Engagement
 type Engagement struct {
 	Saved   int64 `json:"saved"`
@@ -11895,6 +12712,38 @@ func (s *EngagementStatsOK) GetData() Engagement {
 // SetData sets the value of Data.
 func (s *EngagementStatsOK) SetData(val Engagement) {
 	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type ExcludeCompanyOK struct {
+	Data Profile `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *ExcludeCompanyOK) GetData() Profile {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *ExcludeCompanyOK) SetData(val Profile) {
+	s.Data = val
+}
+
+// The company to hide from the match feeds.
+// Ref: #/components/schemas/ExcludeCompanyRequest
+type ExcludeCompanyRequest struct {
+	// The company's slug. (e.g. `acme`).
+	CompanySlug string `json:"company_slug"`
+}
+
+// GetCompanySlug returns the value of CompanySlug.
+func (s *ExcludeCompanyRequest) GetCompanySlug() string {
+	return s.CompanySlug
+}
+
+// SetCompanySlug sets the value of CompanySlug.
+func (s *ExcludeCompanyRequest) SetCompanySlug(val string) {
+	s.CompanySlug = val
 }
 
 // One piece of evidence, at the grain of a CV bullet. The three flags below are computed at read time.
@@ -12600,7 +13449,6 @@ func (s *FitAnalysisResponse) SetData(val FitAnalysis) {
 	s.Data = val
 }
 
-func (*FitAnalysisResponse) runJobFitRes()        {}
 func (*FitAnalysisResponse) runMatchAnalysisRes() {}
 
 // A job posting scraped off any page.
@@ -12671,7 +13519,6 @@ func (s *FitRefusal) SetUpgradeURL(val OptString) {
 	s.UpgradeURL = val
 }
 
-func (*FitRefusal) runJobFitRes()        {}
 func (*FitRefusal) runMatchAnalysisRes() {}
 
 // ForgotPasswordAccepted is response for ForgotPassword operation.
@@ -12828,6 +13675,21 @@ func (s *GetAutofillProfileOK) SetData(val jx.Raw) {
 }
 
 // A single item: `{"data": ...}`.
+type GetAvailabilityOK struct {
+	Data AvailabilityOut `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetAvailabilityOK) GetData() AvailabilityOut {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetAvailabilityOK) SetData(val AvailabilityOut) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
 type GetBillingCheckoutOK struct {
 	Data BillingCheckout `json:"data"`
 }
@@ -12978,6 +13840,21 @@ func (s *GetCVTailorContextOK) SetData(val jx.Raw) {
 }
 
 // A single item: `{"data": ...}`.
+type GetDataJobOK struct {
+	Data jx.Raw `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetDataJobOK) GetData() jx.Raw {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetDataJobOK) SetData(val jx.Raw) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
 type GetDirectApplyFormOK struct {
 	Data DirectApplyForm `json:"data"`
 }
@@ -13100,6 +13977,21 @@ func (s *GetEmployerApplicationCVOKHeaders) SetResponse(val GetEmployerApplicati
 }
 
 // A single item: `{"data": ...}`.
+type GetEmployerApplicationConversationOK struct {
+	Data EmployerApplicationConversation `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetEmployerApplicationConversationOK) GetData() EmployerApplicationConversation {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetEmployerApplicationConversationOK) SetData(val EmployerApplicationConversation) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
 type GetEmployerCompanyOK struct {
 	Data EmployerCompany `json:"data"`
 }
@@ -13126,6 +14018,51 @@ func (s *GetEmployerTeamOK) GetData() EmployerTeam {
 
 // SetData sets the value of Data.
 func (s *GetEmployerTeamOK) SetData(val EmployerTeam) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type GetEmployerVacancyAnalyticsOK struct {
+	Data EmployerVacancyAnalytics `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetEmployerVacancyAnalyticsOK) GetData() EmployerVacancyAnalytics {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetEmployerVacancyAnalyticsOK) SetData(val EmployerVacancyAnalytics) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type GetEmployerVacancyOutboundClicksOK struct {
+	Data EmployerOutboundClicks `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetEmployerVacancyOutboundClicksOK) GetData() EmployerOutboundClicks {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetEmployerVacancyOutboundClicksOK) SetData(val EmployerOutboundClicks) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type GetInterviewPrepOK struct {
+	Data InterviewPrepSheet `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetInterviewPrepOK) GetData() InterviewPrepSheet {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetInterviewPrepOK) SetData(val InterviewPrepSheet) {
 	s.Data = val
 }
 
@@ -13419,6 +14356,21 @@ func (s *GetResumeOK) SetData(val jx.Raw) {
 }
 
 // A single item: `{"data": ...}`.
+type GetResumeReviewPostingOK struct {
+	Data ResumeReviewPosting `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetResumeReviewPostingOK) GetData() ResumeReviewPosting {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetResumeReviewPostingOK) SetData(val ResumeReviewPosting) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
 type GetResumeVerdictOK struct {
 	Data jx.Raw `json:"data"`
 }
@@ -13460,6 +14412,47 @@ func (s *GetSessionOK) GetData() MentorshipBooking {
 // SetData sets the value of Data.
 func (s *GetSessionOK) SetData(val MentorshipBooking) {
 	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type GetSponsoredCampaignOK struct {
+	Data SponsoredCampaignDetail `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *GetSponsoredCampaignOK) GetData() SponsoredCampaignDetail {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *GetSponsoredCampaignOK) SetData(val SponsoredCampaignDetail) {
+	s.Data = val
+}
+
+// GetSponsoredCampaignOKHeaders wraps GetSponsoredCampaignOK with response headers.
+type GetSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     GetSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *GetSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *GetSponsoredCampaignOKHeaders) GetResponse() GetSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *GetSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *GetSponsoredCampaignOKHeaders) SetResponse(val GetSponsoredCampaignOK) {
+	s.Response = val
 }
 
 // A single item: `{"data": ...}`.
@@ -14006,6 +14999,22 @@ func (s *HealthStatus) UnmarshalText(data []byte) error {
 
 // HideCompanyFeedbackNoContent is response for HideCompanyFeedback operation.
 type HideCompanyFeedbackNoContent struct{}
+
+// The meta of a save: the body fields that were read and not applied.
+// Ref: #/components/schemas/IgnoredFieldsMeta
+type IgnoredFieldsMeta struct {
+	IgnoredFields []string `json:"ignored_fields"`
+}
+
+// GetIgnoredFields returns the value of IgnoredFields.
+func (s *IgnoredFieldsMeta) GetIgnoredFields() []string {
+	return s.IgnoredFields
+}
+
+// SetIgnoredFields sets the value of IgnoredFields.
+func (s *IgnoredFieldsMeta) SetIgnoredFields(val []string) {
+	s.IgnoredFields = val
+}
 
 // The meta of a single-item answer, sent only to carry a warning.
 // Ref: #/components/schemas/IgnoredMeta
@@ -15187,6 +16196,129 @@ func (s *InterpretSearchOK) GetData() jx.Raw {
 // SetData sets the value of Data.
 func (s *InterpretSearchOK) SetData(val jx.Raw) {
 	s.Data = val
+}
+
+// Ref: #/components/schemas/InterviewPracticeExample
+type InterviewPracticeExample struct {
+	Claim   string    `json:"claim"`
+	Context OptString `json:"context"`
+	Metrics []string  `json:"metrics"`
+	Place   OptString `json:"place"`
+}
+
+// GetClaim returns the value of Claim.
+func (s *InterviewPracticeExample) GetClaim() string {
+	return s.Claim
+}
+
+// GetContext returns the value of Context.
+func (s *InterviewPracticeExample) GetContext() OptString {
+	return s.Context
+}
+
+// GetMetrics returns the value of Metrics.
+func (s *InterviewPracticeExample) GetMetrics() []string {
+	return s.Metrics
+}
+
+// GetPlace returns the value of Place.
+func (s *InterviewPracticeExample) GetPlace() OptString {
+	return s.Place
+}
+
+// SetClaim sets the value of Claim.
+func (s *InterviewPracticeExample) SetClaim(val string) {
+	s.Claim = val
+}
+
+// SetContext sets the value of Context.
+func (s *InterviewPracticeExample) SetContext(val OptString) {
+	s.Context = val
+}
+
+// SetMetrics sets the value of Metrics.
+func (s *InterviewPracticeExample) SetMetrics(val []string) {
+	s.Metrics = val
+}
+
+// SetPlace sets the value of Place.
+func (s *InterviewPracticeExample) SetPlace(val OptString) {
+	s.Place = val
+}
+
+// Ref: #/components/schemas/InterviewPracticeQuestion
+type InterviewPracticeQuestion struct {
+	Prompt string    `json:"prompt"`
+	Topic  OptString `json:"topic"`
+}
+
+// GetPrompt returns the value of Prompt.
+func (s *InterviewPracticeQuestion) GetPrompt() string {
+	return s.Prompt
+}
+
+// GetTopic returns the value of Topic.
+func (s *InterviewPracticeQuestion) GetTopic() OptString {
+	return s.Topic
+}
+
+// SetPrompt sets the value of Prompt.
+func (s *InterviewPracticeQuestion) SetPrompt(val string) {
+	s.Prompt = val
+}
+
+// SetTopic sets the value of Topic.
+func (s *InterviewPracticeQuestion) SetTopic(val OptString) {
+	s.Topic = val
+}
+
+// Ref: #/components/schemas/InterviewPrepSheet
+type InterviewPrepSheet struct {
+	Job       ToolJob                     `json:"job"`
+	Questions []InterviewPracticeQuestion `json:"questions"`
+	// Confirmed examples from the caller's Experience Bank. Omitted for guests.
+	Examples            []InterviewPracticeExample `json:"examples"`
+	ExamplesUnavailable OptBool                    `json:"examples_unavailable"`
+}
+
+// GetJob returns the value of Job.
+func (s *InterviewPrepSheet) GetJob() ToolJob {
+	return s.Job
+}
+
+// GetQuestions returns the value of Questions.
+func (s *InterviewPrepSheet) GetQuestions() []InterviewPracticeQuestion {
+	return s.Questions
+}
+
+// GetExamples returns the value of Examples.
+func (s *InterviewPrepSheet) GetExamples() []InterviewPracticeExample {
+	return s.Examples
+}
+
+// GetExamplesUnavailable returns the value of ExamplesUnavailable.
+func (s *InterviewPrepSheet) GetExamplesUnavailable() OptBool {
+	return s.ExamplesUnavailable
+}
+
+// SetJob sets the value of Job.
+func (s *InterviewPrepSheet) SetJob(val ToolJob) {
+	s.Job = val
+}
+
+// SetQuestions sets the value of Questions.
+func (s *InterviewPrepSheet) SetQuestions(val []InterviewPracticeQuestion) {
+	s.Questions = val
+}
+
+// SetExamples sets the value of Examples.
+func (s *InterviewPrepSheet) SetExamples(val []InterviewPracticeExample) {
+	s.Examples = val
+}
+
+// SetExamplesUnavailable sets the value of ExamplesUnavailable.
+func (s *InterviewPrepSheet) SetExamplesUnavailable(val OptBool) {
+	s.ExamplesUnavailable = val
 }
 
 // Ref: #/components/schemas/Invite
@@ -17183,6 +18315,88 @@ func (s *ListSourcesOK) SetData(val []SourceEntry) {
 	s.Data = val
 }
 
+// A single item: `{"data": ...}`.
+type ListSponsoredCampaignsOK struct {
+	Data []SponsoredCampaign `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *ListSponsoredCampaignsOK) GetData() []SponsoredCampaign {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *ListSponsoredCampaignsOK) SetData(val []SponsoredCampaign) {
+	s.Data = val
+}
+
+// ListSponsoredCampaignsOKHeaders wraps ListSponsoredCampaignsOK with response headers.
+type ListSponsoredCampaignsOKHeaders struct {
+	CacheControl string
+	Response     ListSponsoredCampaignsOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *ListSponsoredCampaignsOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *ListSponsoredCampaignsOKHeaders) GetResponse() ListSponsoredCampaignsOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *ListSponsoredCampaignsOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ListSponsoredCampaignsOKHeaders) SetResponse(val ListSponsoredCampaignsOK) {
+	s.Response = val
+}
+
+// A single item: `{"data": ...}`.
+type ListSponsoredReviewOK struct {
+	Data []SponsoredReviewItem `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *ListSponsoredReviewOK) GetData() []SponsoredReviewItem {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *ListSponsoredReviewOK) SetData(val []SponsoredReviewItem) {
+	s.Data = val
+}
+
+// ListSponsoredReviewOKHeaders wraps ListSponsoredReviewOK with response headers.
+type ListSponsoredReviewOKHeaders struct {
+	CacheControl string
+	Response     ListSponsoredReviewOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *ListSponsoredReviewOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *ListSponsoredReviewOKHeaders) GetResponse() ListSponsoredReviewOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *ListSponsoredReviewOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ListSponsoredReviewOKHeaders) SetResponse(val ListSponsoredReviewOK) {
+	s.Response = val
+}
+
 // A list: `{"data": [...], "meta": {...}}`.
 type ListTalentOK struct {
 	Data []TalentMember `json:"data"`
@@ -17542,6 +18756,21 @@ func (s *MarkAppliedOK) SetData(val AppliedInteraction) {
 
 // MarkConversationReadNoContent is response for MarkConversationRead operation.
 type MarkConversationReadNoContent struct{}
+
+// A single item: `{"data": ...}`.
+type MarkEmployerApplicationRepliesReadOK struct {
+	Data EmployerApplicationReplyReadState `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *MarkEmployerApplicationRepliesReadOK) GetData() EmployerApplicationReplyReadState {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *MarkEmployerApplicationRepliesReadOK) SetData(val EmployerApplicationReplyReadState) {
+	s.Data = val
+}
 
 // MarkNotificationReadNoContent is response for MarkNotificationRead operation.
 type MarkNotificationReadNoContent struct{}
@@ -20914,7 +22143,6 @@ func (s *OnboardingCompleted) SetOnboardingComplete(val bool) {
 // One matching posting with how well its skills match the given ones.
 // Ref: #/components/schemas/OnboardingMatch
 type OnboardingMatch struct {
-	// The jobview wire shape `/jobs/search` answers with.
 	Job jx.Raw `json:"job"`
 	// The share of the posting's skills the given skills cover, 0-100.
 	MatchPercent int32 `json:"match_percent"`
@@ -21537,6 +22765,52 @@ func (o OptDismissJobReportRequest) Get() (v DismissJobReportRequest, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDismissJobReportRequest) Or(d DismissJobReportRequest) DismissJobReportRequest {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptIgnoredFieldsMeta returns new OptIgnoredFieldsMeta with value set to v.
+func NewOptIgnoredFieldsMeta(v IgnoredFieldsMeta) OptIgnoredFieldsMeta {
+	return OptIgnoredFieldsMeta{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptIgnoredFieldsMeta is optional IgnoredFieldsMeta.
+type OptIgnoredFieldsMeta struct {
+	Value IgnoredFieldsMeta
+	Set   bool
+}
+
+// IsSet returns true if OptIgnoredFieldsMeta was set.
+func (o OptIgnoredFieldsMeta) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptIgnoredFieldsMeta) Reset() {
+	var v IgnoredFieldsMeta
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptIgnoredFieldsMeta) SetTo(v IgnoredFieldsMeta) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptIgnoredFieldsMeta) Get() (v IgnoredFieldsMeta, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptIgnoredFieldsMeta) Or(d IgnoredFieldsMeta) IgnoredFieldsMeta {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22731,6 +24005,47 @@ func (s *PauseMentorProfileOK) SetData(val MentorshipOwnMentor) {
 	s.Data = val
 }
 
+// A single item: `{"data": ...}`.
+type PauseSponsoredCampaignOK struct {
+	Data SponsoredCampaign `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *PauseSponsoredCampaignOK) GetData() SponsoredCampaign {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *PauseSponsoredCampaignOK) SetData(val SponsoredCampaign) {
+	s.Data = val
+}
+
+// PauseSponsoredCampaignOKHeaders wraps PauseSponsoredCampaignOK with response headers.
+type PauseSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     PauseSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *PauseSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *PauseSponsoredCampaignOKHeaders) GetResponse() PauseSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *PauseSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PauseSponsoredCampaignOKHeaders) SetResponse(val PauseSponsoredCampaignOK) {
+	s.Response = val
+}
+
 // Ref: #/components/schemas/PendingCompanyRelation
 type PendingCompanyRelation struct {
 	ID              int64                        `json:"id"`
@@ -23697,6 +25012,21 @@ func (s *PostJobAutoApplyRetryOK) SetData(val AutoApplyRetried) {
 	s.Data = val
 }
 
+// A single item: `{"data": ...}`.
+type PrefillEmployerVacancyOK struct {
+	Data SubmissionPrefill `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *PrefillEmployerVacancyOK) GetData() SubmissionPrefill {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *PrefillEmployerVacancyOK) SetData(val SubmissionPrefill) {
+	s.Data = val
+}
+
 // Ref: #/components/schemas/PrefillRequest
 type PrefillRequest struct {
 	// The job posting URL to parse.
@@ -24044,7 +25374,10 @@ type ProfileUpdate struct {
 	ExcludedSources OptNilStringArray `json:"excluded_sources"`
 	// Preferred vacancy languages as two-letter codes (max 200); empty or omitted means any language.
 	// (e.g. `["en","ru"]`).
-	JobLanguages      OptNilStringArray `json:"job_languages"`
+	JobLanguages OptNilStringArray `json:"job_languages"`
+	// Deprecated and ignored: the list changes only through `/me/profile/excluded-companies`, so a save
+	// from a stale page cannot erase a hidden company. Still accepted, and named in `meta.ignored_fields`
+	// when sent.
 	ExcludedCompanies OptNilStringArray `json:"excluded_companies"`
 	// Shaped like LocationPreferences; null or absent keeps none.
 	LocationPreferences jx.Raw `json:"location_preferences"`
@@ -24502,9 +25835,9 @@ func (s *PushTokenTestResult) SetFailed(val int64) {
 	s.Failed = val
 }
 
-// A single item: `{"data": ...}`.
 type PutProfileOK struct {
-	Data Profile `json:"data"`
+	Data Profile              `json:"data"`
+	Meta OptIgnoredFieldsMeta `json:"meta"`
 }
 
 // GetData returns the value of Data.
@@ -24512,9 +25845,19 @@ func (s *PutProfileOK) GetData() Profile {
 	return s.Data
 }
 
+// GetMeta returns the value of Meta.
+func (s *PutProfileOK) GetMeta() OptIgnoredFieldsMeta {
+	return s.Meta
+}
+
 // SetData sets the value of Data.
 func (s *PutProfileOK) SetData(val Profile) {
 	s.Data = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *PutProfileOK) SetMeta(val OptIgnoredFieldsMeta) {
+	s.Meta = val
 }
 
 // A single item: `{"data": ...}`.
@@ -24734,6 +26077,9 @@ func (s *RecordDictionaryGapOK) GetData() DictionaryGapRecorded {
 func (s *RecordDictionaryGapOK) SetData(val DictionaryGapRecorded) {
 	s.Data = val
 }
+
+// RecordEmployerVacancyApplyClickNoContent is response for RecordEmployerVacancyApplyClick operation.
+type RecordEmployerVacancyApplyClickNoContent struct{}
 
 // A single item: `{"data": ...}`.
 type RecordViewOK struct {
@@ -25544,6 +26890,47 @@ func (s *RejectEmployerClaimOK) SetData(val EmployerRejected) {
 }
 
 // A single item: `{"data": ...}`.
+type RejectSponsoredCampaignOK struct {
+	Data SponsoredRejection `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *RejectSponsoredCampaignOK) GetData() SponsoredRejection {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *RejectSponsoredCampaignOK) SetData(val SponsoredRejection) {
+	s.Data = val
+}
+
+// RejectSponsoredCampaignOKHeaders wraps RejectSponsoredCampaignOK with response headers.
+type RejectSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     RejectSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *RejectSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *RejectSponsoredCampaignOKHeaders) GetResponse() RejectSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *RejectSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RejectSponsoredCampaignOKHeaders) SetResponse(val RejectSponsoredCampaignOK) {
+	s.Response = val
+}
+
+// A single item: `{"data": ...}`.
 type RejectSubmissionOK struct {
 	Data Submission `json:"data"`
 }
@@ -25632,6 +27019,9 @@ func (s *ReopenEmployerVacancyOK) GetData() EmployerClosed {
 func (s *ReopenEmployerVacancyOK) SetData(val EmployerClosed) {
 	s.Data = val
 }
+
+// ReplaceAvailabilityWeeklyNoContent is response for ReplaceAvailabilityWeekly operation.
+type ReplaceAvailabilityWeeklyNoContent struct{}
 
 // A single item: `{"data": ...}`.
 type ReplaceResumeContactsFromCvOK struct {
@@ -26204,6 +27594,20 @@ func (s *ResolvedJobStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+type RestoreCompanyOK struct {
+	Data NilProfile `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *RestoreCompanyOK) GetData() NilProfile {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *RestoreCompanyOK) SetData(val NilProfile) {
+	s.Data = val
+}
+
 // RestoreEmailNoContent is response for RestoreEmail operation.
 type RestoreEmailNoContent struct{}
 
@@ -26222,6 +27626,144 @@ func (s *ResumeCoverageRequest) GetSkills() OptNilStringArray {
 // SetSkills sets the value of Skills.
 func (s *ResumeCoverageRequest) SetSkills(val OptNilStringArray) {
 	s.Skills = val
+}
+
+// Merged schema.
+// Ref: #/components/schemas/ResumeReviewPosting
+type ResumeReviewPosting struct {
+	PublicSlug   string                    `json:"public_slug"`
+	Title        string                    `json:"title"`
+	Company      string                    `json:"company"`
+	Location     OptString                 `json:"location"`
+	Skills       []string                  `json:"skills"`
+	Requirements []ResumeReviewRequirement `json:"requirements"`
+}
+
+// GetPublicSlug returns the value of PublicSlug.
+func (s *ResumeReviewPosting) GetPublicSlug() string {
+	return s.PublicSlug
+}
+
+// GetTitle returns the value of Title.
+func (s *ResumeReviewPosting) GetTitle() string {
+	return s.Title
+}
+
+// GetCompany returns the value of Company.
+func (s *ResumeReviewPosting) GetCompany() string {
+	return s.Company
+}
+
+// GetLocation returns the value of Location.
+func (s *ResumeReviewPosting) GetLocation() OptString {
+	return s.Location
+}
+
+// GetSkills returns the value of Skills.
+func (s *ResumeReviewPosting) GetSkills() []string {
+	return s.Skills
+}
+
+// GetRequirements returns the value of Requirements.
+func (s *ResumeReviewPosting) GetRequirements() []ResumeReviewRequirement {
+	return s.Requirements
+}
+
+// SetPublicSlug sets the value of PublicSlug.
+func (s *ResumeReviewPosting) SetPublicSlug(val string) {
+	s.PublicSlug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *ResumeReviewPosting) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetCompany sets the value of Company.
+func (s *ResumeReviewPosting) SetCompany(val string) {
+	s.Company = val
+}
+
+// SetLocation sets the value of Location.
+func (s *ResumeReviewPosting) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetSkills sets the value of Skills.
+func (s *ResumeReviewPosting) SetSkills(val []string) {
+	s.Skills = val
+}
+
+// SetRequirements sets the value of Requirements.
+func (s *ResumeReviewPosting) SetRequirements(val []ResumeReviewRequirement) {
+	s.Requirements = val
+}
+
+// Ref: #/components/schemas/ResumeReviewRequirement
+type ResumeReviewRequirement struct {
+	Text     string `json:"text"`
+	Priority string `json:"priority"`
+}
+
+// GetText returns the value of Text.
+func (s *ResumeReviewRequirement) GetText() string {
+	return s.Text
+}
+
+// GetPriority returns the value of Priority.
+func (s *ResumeReviewRequirement) GetPriority() string {
+	return s.Priority
+}
+
+// SetText sets the value of Text.
+func (s *ResumeReviewRequirement) SetText(val string) {
+	s.Text = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *ResumeReviewRequirement) SetPriority(val string) {
+	s.Priority = val
+}
+
+// A single item: `{"data": ...}`.
+type ResumeSponsoredCampaignOK struct {
+	Data SponsoredCampaign `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *ResumeSponsoredCampaignOK) GetData() SponsoredCampaign {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *ResumeSponsoredCampaignOK) SetData(val SponsoredCampaign) {
+	s.Data = val
+}
+
+// ResumeSponsoredCampaignOKHeaders wraps ResumeSponsoredCampaignOK with response headers.
+type ResumeSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     ResumeSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *ResumeSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *ResumeSponsoredCampaignOKHeaders) GetResponse() ResumeSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *ResumeSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ResumeSponsoredCampaignOKHeaders) SetResponse(val ResumeSponsoredCampaignOK) {
+	s.Response = val
 }
 
 // RetractGhostReportNoContent is response for RetractGhostReport operation.
@@ -26369,6 +27911,59 @@ func (s *RoleCountryCell) SetOpenCount(val int64) {
 // SetOpenCountPrev sets the value of OpenCountPrev.
 func (s *RoleCountryCell) SetOpenCountPrev(val int64) {
 	s.OpenCountPrev = val
+}
+
+// Ref: #/components/schemas/RoleDemandAnswer
+type RoleDemandAnswer struct {
+	Data []RoleDemandPoint `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *RoleDemandAnswer) GetData() []RoleDemandPoint {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *RoleDemandAnswer) SetData(val []RoleDemandPoint) {
+	s.Data = val
+}
+
+// Ref: #/components/schemas/RoleDemandPoint
+type RoleDemandPoint struct {
+	Category string `json:"category"`
+	// Monday of the publication week in UTC (YYYY-MM-DD).
+	Week    string `json:"week"`
+	NewJobs int64  `json:"new_jobs"`
+}
+
+// GetCategory returns the value of Category.
+func (s *RoleDemandPoint) GetCategory() string {
+	return s.Category
+}
+
+// GetWeek returns the value of Week.
+func (s *RoleDemandPoint) GetWeek() string {
+	return s.Week
+}
+
+// GetNewJobs returns the value of NewJobs.
+func (s *RoleDemandPoint) GetNewJobs() int64 {
+	return s.NewJobs
+}
+
+// SetCategory sets the value of Category.
+func (s *RoleDemandPoint) SetCategory(val string) {
+	s.Category = val
+}
+
+// SetWeek sets the value of Week.
+func (s *RoleDemandPoint) SetWeek(val string) {
+	s.Week = val
+}
+
+// SetNewJobs sets the value of NewJobs.
+func (s *RoleDemandPoint) SetNewJobs(val int64) {
+	s.NewJobs = val
 }
 
 // Ref: #/components/schemas/RoleInsight
@@ -26990,6 +28585,21 @@ func (s *SalaryMonth) SetP50(val int64) {
 // SetP75 sets the value of P75.
 func (s *SalaryMonth) SetP75(val int64) {
 	s.P75 = val
+}
+
+// A single item: `{"data": ...}`.
+type SaveAvailabilityBookingOK struct {
+	Data AvailabilityBookingOut `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *SaveAvailabilityBookingOK) GetData() AvailabilityBookingOut {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *SaveAvailabilityBookingOK) SetData(val AvailabilityBookingOut) {
+	s.Data = val
 }
 
 // Ref: #/components/schemas/SaveBankedAnswer
@@ -27657,6 +29267,21 @@ func (s *SendDirectApplyCreated) GetData() DirectApplySent {
 
 // SetData sets the value of Data.
 func (s *SendDirectApplyCreated) SetData(val DirectApplySent) {
+	s.Data = val
+}
+
+// A single item: `{"data": ...}`.
+type SendEmployerApplicationMessageOK struct {
+	Data EmployerApplicationMessage `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *SendEmployerApplicationMessageOK) GetData() EmployerApplicationMessage {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *SendEmployerApplicationMessageOK) SetData(val EmployerApplicationMessage) {
 	s.Data = val
 }
 
@@ -28422,6 +30047,499 @@ func (s *SourceJobs) SetMeasuredAt(val string) {
 	s.MeasuredAt = val
 }
 
+// Ref: #/components/schemas/SponsoredApproval
+type SponsoredApproval struct {
+	Approved bool `json:"approved"`
+}
+
+// GetApproved returns the value of Approved.
+func (s *SponsoredApproval) GetApproved() bool {
+	return s.Approved
+}
+
+// SetApproved sets the value of Approved.
+func (s *SponsoredApproval) SetApproved(val bool) {
+	s.Approved = val
+}
+
+// `draft`, `pending_payment`, `pending_review`, `active`, `paused`, `exhausted`, `rejected` or
+// `ended`.
+// Ref: #/components/schemas/SponsoredCampaign
+type SponsoredCampaign struct {
+	ID         int64  `json:"id"`
+	Status     string `json:"status"`
+	JobSlug    string `json:"job_slug"`
+	JobTitle   string `json:"job_title"`
+	JobCompany string `json:"job_company"`
+	CpcCents   int64  `json:"cpc_cents"`
+	// Absent when there is no daily cap.
+	DailyCapCents OptInt64 `json:"daily_cap_cents"`
+	// Paid in so far.
+	BudgetCents    int64 `json:"budget_cents"`
+	SpentCents     int64 `json:"spent_cents"`
+	RemainingCents int64 `json:"remaining_cents"`
+	// Set only on a rejected campaign.
+	RejectReason OptString `json:"reject_reason"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
+// GetID returns the value of ID.
+func (s *SponsoredCampaign) GetID() int64 {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SponsoredCampaign) GetStatus() string {
+	return s.Status
+}
+
+// GetJobSlug returns the value of JobSlug.
+func (s *SponsoredCampaign) GetJobSlug() string {
+	return s.JobSlug
+}
+
+// GetJobTitle returns the value of JobTitle.
+func (s *SponsoredCampaign) GetJobTitle() string {
+	return s.JobTitle
+}
+
+// GetJobCompany returns the value of JobCompany.
+func (s *SponsoredCampaign) GetJobCompany() string {
+	return s.JobCompany
+}
+
+// GetCpcCents returns the value of CpcCents.
+func (s *SponsoredCampaign) GetCpcCents() int64 {
+	return s.CpcCents
+}
+
+// GetDailyCapCents returns the value of DailyCapCents.
+func (s *SponsoredCampaign) GetDailyCapCents() OptInt64 {
+	return s.DailyCapCents
+}
+
+// GetBudgetCents returns the value of BudgetCents.
+func (s *SponsoredCampaign) GetBudgetCents() int64 {
+	return s.BudgetCents
+}
+
+// GetSpentCents returns the value of SpentCents.
+func (s *SponsoredCampaign) GetSpentCents() int64 {
+	return s.SpentCents
+}
+
+// GetRemainingCents returns the value of RemainingCents.
+func (s *SponsoredCampaign) GetRemainingCents() int64 {
+	return s.RemainingCents
+}
+
+// GetRejectReason returns the value of RejectReason.
+func (s *SponsoredCampaign) GetRejectReason() OptString {
+	return s.RejectReason
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SponsoredCampaign) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SponsoredCampaign) SetID(val int64) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SponsoredCampaign) SetStatus(val string) {
+	s.Status = val
+}
+
+// SetJobSlug sets the value of JobSlug.
+func (s *SponsoredCampaign) SetJobSlug(val string) {
+	s.JobSlug = val
+}
+
+// SetJobTitle sets the value of JobTitle.
+func (s *SponsoredCampaign) SetJobTitle(val string) {
+	s.JobTitle = val
+}
+
+// SetJobCompany sets the value of JobCompany.
+func (s *SponsoredCampaign) SetJobCompany(val string) {
+	s.JobCompany = val
+}
+
+// SetCpcCents sets the value of CpcCents.
+func (s *SponsoredCampaign) SetCpcCents(val int64) {
+	s.CpcCents = val
+}
+
+// SetDailyCapCents sets the value of DailyCapCents.
+func (s *SponsoredCampaign) SetDailyCapCents(val OptInt64) {
+	s.DailyCapCents = val
+}
+
+// SetBudgetCents sets the value of BudgetCents.
+func (s *SponsoredCampaign) SetBudgetCents(val int64) {
+	s.BudgetCents = val
+}
+
+// SetSpentCents sets the value of SpentCents.
+func (s *SponsoredCampaign) SetSpentCents(val int64) {
+	s.SpentCents = val
+}
+
+// SetRemainingCents sets the value of RemainingCents.
+func (s *SponsoredCampaign) SetRemainingCents(val int64) {
+	s.RemainingCents = val
+}
+
+// SetRejectReason sets the value of RejectReason.
+func (s *SponsoredCampaign) SetRejectReason(val OptString) {
+	s.RejectReason = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SponsoredCampaign) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// Ref: #/components/schemas/SponsoredCampaignDetail
+type SponsoredCampaignDetail struct {
+	Campaign SponsoredCampaign `json:"campaign"`
+	// The last 30 days that have any activity, oldest first.
+	Days []SponsoredDayStat `json:"days"`
+	// Clicks that were not charged in the last 30 days, grouped by why.
+	InvalidClicksByReason []SponsoredInvalidReason `json:"invalid_clicks_by_reason"`
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *SponsoredCampaignDetail) GetCampaign() SponsoredCampaign {
+	return s.Campaign
+}
+
+// GetDays returns the value of Days.
+func (s *SponsoredCampaignDetail) GetDays() []SponsoredDayStat {
+	return s.Days
+}
+
+// GetInvalidClicksByReason returns the value of InvalidClicksByReason.
+func (s *SponsoredCampaignDetail) GetInvalidClicksByReason() []SponsoredInvalidReason {
+	return s.InvalidClicksByReason
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *SponsoredCampaignDetail) SetCampaign(val SponsoredCampaign) {
+	s.Campaign = val
+}
+
+// SetDays sets the value of Days.
+func (s *SponsoredCampaignDetail) SetDays(val []SponsoredDayStat) {
+	s.Days = val
+}
+
+// SetInvalidClicksByReason sets the value of InvalidClicksByReason.
+func (s *SponsoredCampaignDetail) SetInvalidClicksByReason(val []SponsoredInvalidReason) {
+	s.InvalidClicksByReason = val
+}
+
+// Ref: #/components/schemas/SponsoredCampaignRequest
+type SponsoredCampaignRequest struct {
+	// The job's public slug (the one in its page URL).
+	JobSlug  OptString `json:"job_slug"`
+	CpcCents OptInt64  `json:"cpc_cents"`
+	// Optional; at least `cpc_cents` when set.
+	DailyCapCents OptInt64 `json:"daily_cap_cents"`
+}
+
+// GetJobSlug returns the value of JobSlug.
+func (s *SponsoredCampaignRequest) GetJobSlug() OptString {
+	return s.JobSlug
+}
+
+// GetCpcCents returns the value of CpcCents.
+func (s *SponsoredCampaignRequest) GetCpcCents() OptInt64 {
+	return s.CpcCents
+}
+
+// GetDailyCapCents returns the value of DailyCapCents.
+func (s *SponsoredCampaignRequest) GetDailyCapCents() OptInt64 {
+	return s.DailyCapCents
+}
+
+// SetJobSlug sets the value of JobSlug.
+func (s *SponsoredCampaignRequest) SetJobSlug(val OptString) {
+	s.JobSlug = val
+}
+
+// SetCpcCents sets the value of CpcCents.
+func (s *SponsoredCampaignRequest) SetCpcCents(val OptInt64) {
+	s.CpcCents = val
+}
+
+// SetDailyCapCents sets the value of DailyCapCents.
+func (s *SponsoredCampaignRequest) SetDailyCapCents(val OptInt64) {
+	s.DailyCapCents = val
+}
+
+// Ref: #/components/schemas/SponsoredDayStat
+type SponsoredDayStat struct {
+	Day           time.Time `json:"day"`
+	Impressions   int64     `json:"impressions"`
+	ValidClicks   int64     `json:"valid_clicks"`
+	InvalidClicks int64     `json:"invalid_clicks"`
+	SpentCents    int64     `json:"spent_cents"`
+}
+
+// GetDay returns the value of Day.
+func (s *SponsoredDayStat) GetDay() time.Time {
+	return s.Day
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *SponsoredDayStat) GetImpressions() int64 {
+	return s.Impressions
+}
+
+// GetValidClicks returns the value of ValidClicks.
+func (s *SponsoredDayStat) GetValidClicks() int64 {
+	return s.ValidClicks
+}
+
+// GetInvalidClicks returns the value of InvalidClicks.
+func (s *SponsoredDayStat) GetInvalidClicks() int64 {
+	return s.InvalidClicks
+}
+
+// GetSpentCents returns the value of SpentCents.
+func (s *SponsoredDayStat) GetSpentCents() int64 {
+	return s.SpentCents
+}
+
+// SetDay sets the value of Day.
+func (s *SponsoredDayStat) SetDay(val time.Time) {
+	s.Day = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *SponsoredDayStat) SetImpressions(val int64) {
+	s.Impressions = val
+}
+
+// SetValidClicks sets the value of ValidClicks.
+func (s *SponsoredDayStat) SetValidClicks(val int64) {
+	s.ValidClicks = val
+}
+
+// SetInvalidClicks sets the value of InvalidClicks.
+func (s *SponsoredDayStat) SetInvalidClicks(val int64) {
+	s.InvalidClicks = val
+}
+
+// SetSpentCents sets the value of SpentCents.
+func (s *SponsoredDayStat) SetSpentCents(val int64) {
+	s.SpentCents = val
+}
+
+// Ref: #/components/schemas/SponsoredInvalidReason
+type SponsoredInvalidReason struct {
+	// `bot`, `duplicate`, `rate`, `inactive` or `budget`.
+	Reason string `json:"reason"`
+	Clicks int64  `json:"clicks"`
+}
+
+// GetReason returns the value of Reason.
+func (s *SponsoredInvalidReason) GetReason() string {
+	return s.Reason
+}
+
+// GetClicks returns the value of Clicks.
+func (s *SponsoredInvalidReason) GetClicks() int64 {
+	return s.Clicks
+}
+
+// SetReason sets the value of Reason.
+func (s *SponsoredInvalidReason) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *SponsoredInvalidReason) SetClicks(val int64) {
+	s.Clicks = val
+}
+
+// Ref: #/components/schemas/SponsoredRejectRequest
+type SponsoredRejectRequest struct {
+	// Required and non-empty; shown to the buyer.
+	Reason OptString `json:"reason"`
+}
+
+// GetReason returns the value of Reason.
+func (s *SponsoredRejectRequest) GetReason() OptString {
+	return s.Reason
+}
+
+// SetReason sets the value of Reason.
+func (s *SponsoredRejectRequest) SetReason(val OptString) {
+	s.Reason = val
+}
+
+// Ref: #/components/schemas/SponsoredRejection
+type SponsoredRejection struct {
+	Rejected bool `json:"rejected"`
+	// True when the campaign is rejected but the refund did not finish; it is retried later.
+	RefundPending bool `json:"refund_pending"`
+}
+
+// GetRejected returns the value of Rejected.
+func (s *SponsoredRejection) GetRejected() bool {
+	return s.Rejected
+}
+
+// GetRefundPending returns the value of RefundPending.
+func (s *SponsoredRejection) GetRefundPending() bool {
+	return s.RefundPending
+}
+
+// SetRejected sets the value of Rejected.
+func (s *SponsoredRejection) SetRejected(val bool) {
+	s.Rejected = val
+}
+
+// SetRefundPending sets the value of RefundPending.
+func (s *SponsoredRejection) SetRefundPending(val bool) {
+	s.RefundPending = val
+}
+
+// Ref: #/components/schemas/SponsoredReviewItem
+type SponsoredReviewItem struct {
+	ID            int64    `json:"id"`
+	JobSlug       string   `json:"job_slug"`
+	JobTitle      string   `json:"job_title"`
+	JobCompany    string   `json:"job_company"`
+	JobURL        string   `json:"job_url"`
+	CpcCents      int64    `json:"cpc_cents"`
+	DailyCapCents OptInt64 `json:"daily_cap_cents"`
+	BudgetCents   int64    `json:"budget_cents"`
+	// The buyer's account id; no email is shown.
+	OwnerUserID int64     `json:"owner_user_id"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+// GetID returns the value of ID.
+func (s *SponsoredReviewItem) GetID() int64 {
+	return s.ID
+}
+
+// GetJobSlug returns the value of JobSlug.
+func (s *SponsoredReviewItem) GetJobSlug() string {
+	return s.JobSlug
+}
+
+// GetJobTitle returns the value of JobTitle.
+func (s *SponsoredReviewItem) GetJobTitle() string {
+	return s.JobTitle
+}
+
+// GetJobCompany returns the value of JobCompany.
+func (s *SponsoredReviewItem) GetJobCompany() string {
+	return s.JobCompany
+}
+
+// GetJobURL returns the value of JobURL.
+func (s *SponsoredReviewItem) GetJobURL() string {
+	return s.JobURL
+}
+
+// GetCpcCents returns the value of CpcCents.
+func (s *SponsoredReviewItem) GetCpcCents() int64 {
+	return s.CpcCents
+}
+
+// GetDailyCapCents returns the value of DailyCapCents.
+func (s *SponsoredReviewItem) GetDailyCapCents() OptInt64 {
+	return s.DailyCapCents
+}
+
+// GetBudgetCents returns the value of BudgetCents.
+func (s *SponsoredReviewItem) GetBudgetCents() int64 {
+	return s.BudgetCents
+}
+
+// GetOwnerUserID returns the value of OwnerUserID.
+func (s *SponsoredReviewItem) GetOwnerUserID() int64 {
+	return s.OwnerUserID
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SponsoredReviewItem) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SponsoredReviewItem) SetID(val int64) {
+	s.ID = val
+}
+
+// SetJobSlug sets the value of JobSlug.
+func (s *SponsoredReviewItem) SetJobSlug(val string) {
+	s.JobSlug = val
+}
+
+// SetJobTitle sets the value of JobTitle.
+func (s *SponsoredReviewItem) SetJobTitle(val string) {
+	s.JobTitle = val
+}
+
+// SetJobCompany sets the value of JobCompany.
+func (s *SponsoredReviewItem) SetJobCompany(val string) {
+	s.JobCompany = val
+}
+
+// SetJobURL sets the value of JobURL.
+func (s *SponsoredReviewItem) SetJobURL(val string) {
+	s.JobURL = val
+}
+
+// SetCpcCents sets the value of CpcCents.
+func (s *SponsoredReviewItem) SetCpcCents(val int64) {
+	s.CpcCents = val
+}
+
+// SetDailyCapCents sets the value of DailyCapCents.
+func (s *SponsoredReviewItem) SetDailyCapCents(val OptInt64) {
+	s.DailyCapCents = val
+}
+
+// SetBudgetCents sets the value of BudgetCents.
+func (s *SponsoredReviewItem) SetBudgetCents(val int64) {
+	s.BudgetCents = val
+}
+
+// SetOwnerUserID sets the value of OwnerUserID.
+func (s *SponsoredReviewItem) SetOwnerUserID(val int64) {
+	s.OwnerUserID = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SponsoredReviewItem) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// Ref: #/components/schemas/SponsoredTopupRequest
+type SponsoredTopupRequest struct {
+	AmountCents OptInt64 `json:"amount_cents"`
+}
+
+// GetAmountCents returns the value of AmountCents.
+func (s *SponsoredTopupRequest) GetAmountCents() OptInt64 {
+	return s.AmountCents
+}
+
+// SetAmountCents sets the value of AmountCents.
+func (s *SponsoredTopupRequest) SetAmountCents(val OptInt64) {
+	s.AmountCents = val
+}
+
 // An offer to move the application to the stage its newest classified message implies.
 // Ref: #/components/schemas/StageSuggestion
 type StageSuggestion struct {
@@ -28903,7 +31021,8 @@ type SubmissionPrefill struct {
 	Seniority      OptString `json:"seniority"`
 	Skills         []string  `json:"skills"`
 	Source         OptString `json:"source"`
-	// Set, with every other field empty, when the catalogue already carries the vacancy.
+	// Set when the catalogue already carries the vacancy. On `/submissions/prefill` every other field is
+	// then empty; on `/employer/jobs/prefill` they hold the stored vacancy.
 	ExistingJobSlug OptString `json:"existing_job_slug"`
 }
 
@@ -30867,6 +32986,95 @@ func (s *TimelineMeta) SetCount(val int64) {
 	s.Count = val
 }
 
+// Ref: #/components/schemas/ToolJob
+type ToolJob struct {
+	PublicSlug string    `json:"public_slug"`
+	Title      string    `json:"title"`
+	Company    string    `json:"company"`
+	Location   OptString `json:"location"`
+}
+
+// GetPublicSlug returns the value of PublicSlug.
+func (s *ToolJob) GetPublicSlug() string {
+	return s.PublicSlug
+}
+
+// GetTitle returns the value of Title.
+func (s *ToolJob) GetTitle() string {
+	return s.Title
+}
+
+// GetCompany returns the value of Company.
+func (s *ToolJob) GetCompany() string {
+	return s.Company
+}
+
+// GetLocation returns the value of Location.
+func (s *ToolJob) GetLocation() OptString {
+	return s.Location
+}
+
+// SetPublicSlug sets the value of PublicSlug.
+func (s *ToolJob) SetPublicSlug(val string) {
+	s.PublicSlug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *ToolJob) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetCompany sets the value of Company.
+func (s *ToolJob) SetCompany(val string) {
+	s.Company = val
+}
+
+// SetLocation sets the value of Location.
+func (s *ToolJob) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// A single item: `{"data": ...}`.
+type TopupSponsoredCampaignOK struct {
+	Data BillingUrl `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *TopupSponsoredCampaignOK) GetData() BillingUrl {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *TopupSponsoredCampaignOK) SetData(val BillingUrl) {
+	s.Data = val
+}
+
+// TopupSponsoredCampaignOKHeaders wraps TopupSponsoredCampaignOK with response headers.
+type TopupSponsoredCampaignOKHeaders struct {
+	CacheControl string
+	Response     TopupSponsoredCampaignOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *TopupSponsoredCampaignOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *TopupSponsoredCampaignOKHeaders) GetResponse() TopupSponsoredCampaignOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *TopupSponsoredCampaignOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TopupSponsoredCampaignOKHeaders) SetResponse(val TopupSponsoredCampaignOK) {
+	s.Response = val
+}
+
 // A single item: `{"data": ...}`.
 type TrackApplicationOK struct {
 	Data Interaction `json:"data"`
@@ -30933,7 +33141,7 @@ type TrackedJob struct {
 	ID          string `json:"id"`
 	CompanySlug string `json:"company_slug"`
 	RoleTitle   string `json:"role_title"`
-	// The job in the shared wire shape; null once the catalogue has removed the posting.
+	// The listing card of the posting (`JobCard`); null once the catalogue has removed the posting.
 	Job        jx.Raw      `json:"job"`
 	ViewedAt   NilDateTime `json:"viewed_at"`
 	SavedAt    NilDateTime `json:"saved_at"`

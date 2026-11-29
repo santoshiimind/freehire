@@ -6,11 +6,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/strelov1/freehire/internal/platform/scraplingfetch"
 	"golang.org/x/time/rate"
 )
 
@@ -26,9 +30,8 @@ type naukrigulfFake struct {
 	// goneIDs answer 404 on their detail.
 	goneIDs map[string]bool
 
-	mu       sync.Mutex
-	urls     []string
-	versions []string
+	mu   sync.Mutex
+	urls []string
 }
 
 func naukrigulfFixture(name string) []byte {
@@ -40,9 +43,11 @@ func naukrigulfFixture(name string) []byte {
 }
 
 func (f *naukrigulfFake) GetJSONWithHeaders(_ context.Context, u string, headers map[string]string, v any) error {
+	if headers["version"] != "v1" || headers["appid"] != "205" || headers["systemid"] != "2323" {
+		return errors.New("Naukrigulf request lacks the public frontend headers")
+	}
 	f.mu.Lock()
 	f.urls = append(f.urls, u)
-	f.versions = append(f.versions, headers["version"])
 	f.mu.Unlock()
 	switch {
 	case strings.Contains(u, "/jobapi/search?"):
@@ -115,12 +120,6 @@ func TestNaukrigulfHydratesNewPostingsAndSkipsAnonymousOnes(t *testing.T) {
 	if got := f.detailRequests(); got != 2 {
 		t.Errorf("detail requests = %d, want 2 (none is bought for the anonymous posting)", got)
 	}
-	for i, v := range f.versions {
-		if v != "v1" {
-			t.Errorf("request %d (%s) carried version %q, want v1", i, f.urls[i], v)
-		}
-	}
-
 	j := byID[naukrigulfFinanceID]
 	if j.Title != "Finance Manager" || j.Company != "INNOVATION DIRECT EMPLOYMENT SERVICES L.L.C" {
 		t.Errorf("title/company = %q / %q", j.Title, j.Company)
@@ -224,6 +223,29 @@ func TestNaukrigulfRetriesARefusedRequest(t *testing.T) {
 	})
 	if err := s.get(context.Background(), "u", nil); err != nil || calls != 3 {
 		t.Errorf("err = %v after %d calls, want success on the third", err, calls)
+	}
+}
+
+func TestNaukrigulfRetriesScraplingGatewayFailure(t *testing.T) {
+	var calls atomic.Int32
+	service := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if calls.Add(1) == 1 {
+			w.WriteHeader(http.StatusBadGateway)
+			_, _ = fmt.Fprint(w, `{"error":"HTTP/2 stream reset"}`)
+			return
+		}
+		_, _ = fmt.Fprint(w, `{"status":200,"body":"e30="}`)
+	}))
+	defer service.Close()
+	client, err := newScraplingClient(scraplingfetch.Config{URL: service.URL, Token: "test-token"}, scraplingRoute{mode: scraplingfetch.ModeHTTP})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newTestNaukrigulf(&naukrigulfFake{})
+	s.http = client
+	var result naukrigulfListing
+	if err := s.get(context.Background(), naukrigulfBase+"/spapi/jobapi/search", &result); err != nil || calls.Load() != 2 {
+		t.Fatalf("err = %v after %d calls, want success on the second", err, calls.Load())
 	}
 }
 

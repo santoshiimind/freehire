@@ -19,6 +19,8 @@ import (
 // It preserves its identity so a verified ATS transfer can reopen the same posting.
 const NativeSourcePendingReason = "native_source_pending"
 
+var ErrNativeATSUnrecognized = errors.New("destination is not a recognized, crawlable ATS board")
+
 type NativeDestination struct {
 	Entry           sources.CompanyEntry
 	Job             sources.Job
@@ -34,16 +36,23 @@ func (c destinationCatalog) storedEntry(ctx context.Context, source, board strin
 	if c.stored == nil {
 		return sources.CompanyEntry{}, false, nil
 	}
-	if source == "lever" {
+	if source == "lever" || source == "mokahr" {
 		if regional, ok := c.stored.(interface {
 			EntryForRegion(context.Context, string, string, string) (sources.CompanyEntry, bool, error)
 		}); ok {
-			return regional.EntryForRegion(ctx, source, board, c.fallback.Region)
+			entry, found, err := regional.EntryForRegion(ctx, source, board, c.fallback.Region)
+			if source == "lever" && c.fallback.Region == "" && !found && err == nil {
+				return regional.EntryForRegion(ctx, source, board, "us")
+			}
+			return entry, found, err
 		}
 	}
 	e, found, err := c.stored.Entry(ctx, source, board)
-	if source == "lever" && (e.Region == "eu") != (c.fallback.Region == "eu") {
-		found = false
+	switch source {
+	case "lever":
+		found = found && (e.Region == "eu") == (c.fallback.Region == "eu")
+	case "mokahr":
+		found = found && e.Region == c.fallback.Region
 	}
 	return e, found, err
 }
@@ -65,7 +74,7 @@ func (im *Importer) ResolveNative(ctx context.Context, row db.Job, raw, employer
 		source, board, canonical, ok = im.boards.Resolve(ctx, raw)
 	}
 	if !ok || registry[source] == nil || sources.ProviderKind(registry, source) != "ats" {
-		return NativeDestination{}, fmt.Errorf("destination is not a recognized, crawlable ATS board")
+		return NativeDestination{}, ErrNativeATSUnrecognized
 	}
 	if im.q != nil {
 		cfg, err := im.q.GetIngestSchedule(ctx, source)

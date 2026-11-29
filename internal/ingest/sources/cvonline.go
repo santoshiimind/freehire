@@ -3,20 +3,18 @@ package sources
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"html"
 	"io"
 	"log"
-	"net/http"
 	"net/url"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/MoeForge/moego/regexp"
 	"golang.org/x/time/rate"
 )
 
@@ -193,7 +191,7 @@ func (s cvonline) list(ctx context.Context, site cvonlineSite) ([]cvonlinePostin
 		if len(body) > cvonlineMaxSitemapBytes {
 			return fmt.Errorf("sitemap exceeds %d bytes", cvonlineMaxSitemapBytes)
 		}
-		doc, err = decodeSitemapBody(body)
+		doc, err = decodeSitemapBody(body, sitemapMaxUncompressed)
 		return err
 	})
 	if err != nil {
@@ -228,8 +226,7 @@ func (s cvonline) detail(ctx context.Context, site cvonlineSite, p cvonlinePosti
 	}
 	page, err := s.http.GetText(ctx, p.url)
 	if err != nil {
-		var se *StatusError
-		if errors.As(err, &se) && (se.Code == http.StatusNotFound || se.Code == http.StatusGone) {
+		if isGone(err) {
 			return Job{}, false, nil
 		}
 		return Job{}, false, err
@@ -238,9 +235,9 @@ func (s cvonline) detail(ctx context.Context, site cvonlineSite, p cvonlinePosti
 	if err != nil {
 		return Job{}, false, err
 	}
-	v, ok := state.vacancy(p.id)
-	if !ok {
-		return Job{}, false, fmt.Errorf("page carries no posting %d", p.id)
+	v, err := state.vacancy(p.id)
+	if err != nil {
+		return Job{}, false, err
 	}
 	if v.Status != "PUBLISHED" {
 		return Job{}, false, nil
@@ -258,15 +255,23 @@ type cvonlineState struct {
 		PageProps struct {
 			Locations cvonlineLocations `json:"locations"`
 			State     struct {
-				Public map[string]cvonlineVacancy `json:"publicVacancies"`
+				Public map[string]json.RawMessage `json:"publicVacancies"`
 			} `json:"initialReduxState"`
 		} `json:"pageProps"`
 	} `json:"props"`
 }
 
-func (st cvonlineState) vacancy(id int64) (cvonlineVacancy, bool) {
-	v, ok := st.Props.PageProps.State.Public[strconv.FormatInt(id, 10)]
-	return v, ok
+func (st cvonlineState) vacancy(id int64) (cvonlineVacancy, error) {
+	var v cvonlineVacancy
+	// The Redux slice also contains metadata such as isLoading and error.
+	raw := st.Props.PageProps.State.Public[strconv.FormatInt(id, 10)]
+	if len(raw) == 0 || string(raw) == "null" {
+		return v, fmt.Errorf("page carries no posting %d", id)
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return v, fmt.Errorf("decode posting %d: %w", id, err)
+	}
+	return v, nil
 }
 
 // cvonlineLocations is the page's place dictionary for its own country; towns and counties are

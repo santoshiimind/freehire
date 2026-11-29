@@ -139,6 +139,10 @@ export class FilterStore {
     this.#url.setNow({ ...this.#url.value, watchlist: on });
   }
 
+  setNewHiring(on: boolean) {
+    this.#url.setNow({ ...this.#url.value, newHiring: on });
+  }
+
   setApplyQuestionsMax(n: number | null) {
     this.#url.setNow({ ...this.#url.value, applyQuestionsMax: n });
   }
@@ -168,6 +172,12 @@ export class FilterStore {
       workModeRemoteAnywhere: on,
       ...(on ? {} : { workModeRemoteRegions: [], workModeRemoteCountries: [] }),
     });
+  }
+
+  /** The country-only modifier. setNow: a discrete toggle that re-filters the whole feed,
+   *  like its sibling modifiers above. */
+  setCountriesOnly(on: boolean) {
+    this.#url.setNow({ ...this.#url.value, countriesOnly: on });
   }
 
   /** The summary chip's remove: one chip stands for the whole salary range, so it

@@ -16,6 +16,7 @@ Base URL: `https://freehire.me/api/v1`
 - [What is not here](#what-is-not-here)
 - [External vs internal endpoints](#external-vs-internal-endpoints)
 - [Filtering jobs](#filtering-jobs)
+- [Sponsored](#sponsored)
 - [Booking links](#booking-links)
 - [Jobs](#jobs)
 - [Company feedback](#company-feedback)
@@ -73,7 +74,7 @@ Single items are wrapped as `{ "data": ... }`. Collections add pagination metada
 
 List and search endpoints page with `limit` (default 20, max 100) and `offset` (default 0). `meta.total` reports the total matching the current filters, so you can compute the number of pages.
 
-Pagination is bounded on **every** list endpoint: `offset + limit` may not exceed 10000 (`pagination too deep` → 400). This is deep-paging protection, not a cap on the reported total — use filters to narrow rather than paging that far.
+Pagination is bounded on **every** list endpoint: `offset + limit` may not exceed 10000, or 2000 on `GET /companies/{slug}/closed-jobs` (`pagination too deep` → 400). This is deep-paging protection, not a cap on the reported total — use filters to narrow rather than paging that far.
 
 The bound is a refusal rather than a clamp, deliberately: a clamped page would answer 200 carrying rows you did not ask for, and a client walking pages would loop over the same page forever without being able to tell. A 400 means "there is no such page", which is the truth.
 
@@ -87,7 +88,16 @@ The public read endpoints answer without a key for personal and non-commercial u
 
 Send a full-access key as `Authorization: Bearer <token>`, or use the OAuth access token of a signed-in MCP or CLI connection.
 
-The API plan allows 1,200 requests per 60-second window. The Data plan allows 6,000. Neither paid API plan has a daily request cap. The account shares one budget across its full-access API keys and OAuth connections, including public REST reads and agent search. A browser session cookie does not select the paid API rate.
+| Tier | Key | Account | Commercial use | Requests per 60 s | Results per page | Price |
+| --- | --- | --- | --- | --- | --- | --- |
+| Guest | none | none | no | 300 per IP for ordinary reads (`/jobs/search`, `/jobs/{slug}` and the rest), plus a separate 300 per IP for `/agent/jobs/search` | 100 | free |
+| Free account | full-access key or OAuth (without one, the request is a guest's) | free sign-up | no | 300 per account, shared by ordinary reads and agent search | 100 | free |
+| API plan | full-access key or OAuth | any freehire account | yes, under the data licence | 1,200 per account, shared by ordinary reads and agent search; the original-link endpoints are counted apart, also at 1,200 | 100 | $29 / month ($39 from 1 December 2026) |
+| Data plan | full-access key or OAuth | any freehire account | yes, under the data licence | 6,000 per account on the original-link endpoints (`/data/jobs/search`, `/data/jobs/{slug}`), counted apart; the API plan's 1,200 everywhere else | 100 | $99 / month ($129 from 1 December 2026) |
+
+Pro and Ultra accounts (the AI job-search plans, which do not license the data) read at 800 and 1,000 requests per 60 seconds. Every tier gets the same filters, and no paid or free tier has a daily request cap. Prices are monthly, as of November 2026; [freehire.me/pricing](https://freehire.me/pricing) shows what is charged today.
+
+Job reads do not carry the employer's own links: `url` is empty and `source_url` absent wherever `apply_url`, the freehire redirect to the same page, is set. The `/data/jobs` endpoints serve both to either paid API plan. The account shares one budget across its full-access API keys and OAuth connections, including public REST reads and agent search. A browser session cookie does not select the paid API rate.
 
 The limit counts HTTP requests, not returned listings or unique vacancies. A page containing 100 listings costs one request. Re-fetching the same page or vacancy costs another request, including when the data has not changed. There is no separate cooldown for refreshing a vacancy.
 
@@ -96,6 +106,8 @@ Pagination returns 20 listings by default and up to 100 with `limit=100`. Reques
 The gateway returns `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (seconds until reset). A window starts with its first request. Exceeding a request limit returns HTTP 429. Gateway rejections include `Retry-After` in seconds; nginx rejections can omit these headers and return a non-JSON body. Pause for `Retry-After` when present; otherwise back off before retrying.
 
 ## Data freshness and closed jobs
+
+Freshness in one line: each posting is re-read on its source's crawl schedule (no fixed interval is promised), and a posting a complete crawl stops listing is closed after 48 hours unseen by default (some sources wait longer, up to 35 days, when the source itself keeps postings up that long).
 
 A posting is **open** until something closes it, and a closed posting carries `closed_at` and a `closed_reason`. Nothing is deleted. These are the closers, with the `closed_reason` each writes:
 
@@ -106,12 +118,13 @@ A posting is **open** until something closes it, and a closed posting carries `c
 - A board whose crawl has failed for a long time (`board_unreachable`, `board_gone`) or has listed nothing for a long time (`feed_empty`), or a board that was retired (`board_retired`).
 - An aggregator's copy of a posting whose employer's own board freehire already crawls closes in favour of that copy (`ats_covered`).
 - A moderator (`moderated`), or the employer on a posting they published themselves (`employer_closed`).
+- The employer deleting a posting they published themselves (`employer_deleted`). Unlike every other closer this is final: the posting leaves every list and `GET /jobs/{slug}` answers 404. The row is kept for the applications that reference it.
 
 Postings closed before the reason was recorded carry an empty `closed_reason`. A closed posting can **reopen**: when its source lists it again, or a moderator reopens it, `closed_at` is cleared.
 
-How often a posting is re-checked is set by each source's crawl schedule, and it differs by source; this API does not promise a figure. Search also withholds an open posting its source has not shown for 14 days, but only for sources where a missing listing is evidence: some sources have a longer window of their own, and self-closing, liveness-probed and manually added sources are excluded. An old `last_seen_at` alone does not prove a posting is out of search. Such a posting stays open and `GET /jobs/{slug}` serves it.
+How often a posting is re-checked is set by each source's crawl schedule, and it differs by source; this API does not promise a figure. Every posting states its own age: `last_seen_at` is when a crawl last confirmed it live (an unchanged posting still gets it stamped; a posting no crawl has seen, such as a manually added one, carries the time freehire created it), `updated_at` is when the record last changed (content, or opening or closing) and `created_at` is when freehire first saw it. `GET /jobs/{slug}` serves the current `last_seen_at`; a search hit carries the value from when its document was last written, which a crawl that changed nothing does not rewrite, so it can be older. Search also withholds an open posting its source has not shown for 14 days, but only for sources where a missing listing is evidence: some sources have a longer window of their own, and self-closing, liveness-probed and manually added sources are excluded. An old `last_seen_at` alone does not prove a posting is out of search. Such a posting stays open and `GET /jobs/{slug}` serves it.
 
-Closed postings never appear in `GET /jobs`, in search or in a company's open postings. `GET /jobs/{slug}` keeps serving them, with `closed_at` set, so a link you stored still resolves. A company's recent closed postings are at `GET /companies/{slug}/closed-jobs`.
+Closed postings never appear in `GET /jobs`, in search or in a company's open postings. `GET /jobs/{slug}` keeps serving them, with `closed_at` set, so a link you stored still resolves. A company's recent closed postings are at `GET /companies/{slug}/closed-jobs`. Interview prep also serves a closed public posting when the caller has a signed-in session and an application at the interview stage.
 
 ### Finding companies by domain
 
@@ -180,8 +193,6 @@ Endpoints marked “Session or API key” accept either; endpoints marked “Ses
 This reference covers every endpoint you can call. A handful are deliberately left out because calling them directly is meaningless: the Gmail and calendar consent redirects (`/me/gmail/connect`, `/me/calendar/connect`, and their callbacks), which only a browser can complete; the Telegram bot webhook; the browser-tool websocket relay; the sitemap-cursor helpers behind `/sitemap.xml`; and the `/og/*.png` social-preview cards, which render an image rather than answer with JSON.
 
 Managing API keys (`POST`, `GET` and `DELETE` on `/me/api-keys`) is not documented here, because no API client can call it. Those endpoints accept only the browser session cookie, and additionally require a freshly proven identity — a password re-entry or a sign-in-provider check — that a script has no way to supply. Create and revoke keys in your account instead, at [freehire.me/my/integrations/api-keys](https://freehire.me/my/integrations/api-keys); the plaintext token is shown exactly once, at creation, so store it then.
-
-The `/jobs/{slug}/fit` endpoints are pre-rename aliases of `/jobs/{slug}/match-analysis` and hit the same handlers. They still work, so existing clients do not break — use the match-analysis paths in new code.
 
 Most of this API is also a CLI. If you are writing an agent rather than an integration, `freehire` covers the same surface with less ceremony — search, tracking, the inbox and CV tailoring — over one API key.
 
@@ -291,6 +302,8 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 
 | `watchlist` | Your watchlist: companies you follow | true — signed in only; an empty watchlist matches nothing. Anonymous, it is reported in meta.ignored_params. Kept in a saved search, so `watchlist=true` is the alert for new postings at the companies you follow. `/jobs/facets` never applies this filter, so its counts ignore it |
 
+| `new_hiring` | Just started hiring: companies that began hiring this month | true — companies with nothing open for the 90 days before the last 30 that then posted, recomputed daily (the companies `/insights/companies?sort=new` lists, without its `min_open` floor); empty until the first daily run. Not applied by alerts or by `/jobs/facets`, so its counts ignore it |
+
 | `salary_min` | Minimum salary | integer — jobs whose minimum salary is at least this (pair with salary_currency) |
 
 | `salary_max` | Maximum salary | integer — jobs whose maximum salary is at most this (pair with salary_currency) |
@@ -319,6 +332,8 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 
 | `work_mode_remote_countries` | Remote arm: countries | ISO 3166-1 alpha-2 codes, as countries — bound the remote arm of work_mode_remote_anywhere, ORed with work_mode_remote_regions. Read only while it is in force |
 
+| `countries_only` | Hide remote jobs open to many countries | true — drops postings open to more than one country unless they are hybrid or onsite, so a worldwide remote role that merely lists the selected country among many disappears while offices in several countries stay. Read only beside an included `countries` value; alone it changes nothing |
+
 ### Recipes
 
 - **Senior Go, remote, in the CIS region** — `q=go&seniority=senior&work_mode=remote&regions=cis`
@@ -338,6 +353,193 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 - **Jobs stating Secret or Top Secret clearance** — `clearance_levels=secret,top_secret`
 
 - **Only jobs that need a security clearance** — `requires_clearance=true`
+
+## Sponsored
+
+### `GET /sponsored/campaigns`
+
+**Auth:** Session only
+
+List your sponsored campaigns.
+
+The caller's campaigns, newest first.
+
+```bash
+curl "https://freehire.me/api/v1/sponsored/campaigns" -b cookies.txt
+```
+
+### `POST /sponsored/campaigns`
+
+**Auth:** Session only
+
+Create a sponsored campaign.
+
+Opens a draft campaign for an open, public job. 422 for a cost per click under the
+minimum (`SPONSORED_MIN_CPC_CENTS`, 10 by default), a daily cap under the click cost, or a
+job that is closed, private or unknown.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `job_slug` | string | no | The job's public slug (the one in its page URL). |
+| `cpc_cents` | integer (int64) | no |  |
+| `daily_cap_cents` | integer (int64) | no | Optional; at least `cpc_cents` when set. |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/campaigns" -b cookies.txt
+```
+
+### `GET /sponsored/campaigns/{id}`
+
+**Auth:** Session only
+
+Read a sponsored campaign and its stats.
+
+One of the caller's campaigns with its delivery and spend. Another user's id answers 404.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+```bash
+curl "https://freehire.me/api/v1/sponsored/campaigns/<id>" -b cookies.txt
+```
+
+### `POST /sponsored/campaigns/{id}/end`
+
+**Auth:** Session only
+
+End a sponsored campaign.
+
+Ends the campaign for good; unused budget stays recorded. 409 when it is already over.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/campaigns/<id>/end" -b cookies.txt
+```
+
+### `POST /sponsored/campaigns/{id}/pause`
+
+**Auth:** Session only
+
+Pause a sponsored campaign.
+
+`active` to `paused`. 409 when the campaign is in another state.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/campaigns/<id>/pause" -b cookies.txt
+```
+
+### `POST /sponsored/campaigns/{id}/resume`
+
+**Auth:** Session only
+
+Resume a sponsored campaign.
+
+`paused` to `active`. 409 when the campaign is in another state.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/campaigns/<id>/resume" -b cookies.txt
+```
+
+### `POST /sponsored/campaigns/{id}/topup`
+
+**Auth:** Session only
+
+Start a sponsored campaign top-up.
+
+Returns a Stripe Checkout URL that pays `amount_cents` into the campaign. 422 under the
+minimum top-up, 409 for a rejected or ended campaign, 404 when payments are not configured.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `amount_cents` | integer (int64) | no |  |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/campaigns/<id>/topup" -b cookies.txt
+```
+
+### `GET /sponsored/review`
+
+**Auth:** Moderator
+
+List sponsored campaigns waiting for review.
+
+Moderators only, oldest first.
+
+```bash
+curl "https://freehire.me/api/v1/sponsored/review" -b cookies.txt
+```
+
+### `POST /sponsored/review/{id}/approve`
+
+**Auth:** Moderator
+
+Approve a sponsored campaign.
+
+Moderators only. 409 when the campaign is not in review.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/review/<id>/approve" -b cookies.txt
+```
+
+### `POST /sponsored/review/{id}/reject`
+
+**Auth:** Moderator
+
+Reject a sponsored campaign.
+
+Moderators only. Refunds what was paid; answers 200 with `refund_pending` when the refund is still to retry.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `reason` | string | no | Required and non-empty; shown to the buyer. |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/sponsored/review/<id>/reject" -b cookies.txt
+```
 
 ## Booking links
 
@@ -367,7 +569,7 @@ curl -X POST "https://freehire.me/api/v1/me/applications/<id>/booking-link" -b c
 
 ## Jobs
 
-Public, unauthenticated reads. Jobs are returned in one wire shape (addressed by `public_slug`, never an internal id) shared by the list, detail, company, and search responses. Closed postings are excluded from lists and search and served only by the detail endpoint.
+Public, unauthenticated reads. Jobs are returned in one wire shape (addressed by `public_slug`, never an internal id) shared by the list, detail, company, and search responses. Closed postings are excluded from open lists and search. The detail endpoint keeps serving them. Interview prep can serve a closed posting to the account tracking it at the interview stage.
 
 ### `POST /jobs`
 
@@ -409,6 +611,8 @@ curl -X POST "https://freehire.me/api/v1/jobs" -b cookies.txt -H 'Content-Type: 
   "data": {
     "public_slug": "senior-go-engineer-acme-1a2b",
     "title": "Senior Go Engineer",
+    "company": "Acme",
+    "source": "manual",
     "manually_added": true
   }
 }
@@ -446,8 +650,9 @@ curl -X PATCH "https://freehire.me/api/v1/jobs/<slug>" -b cookies.txt -H 'Conten
 ```json
 {
   "data": {
-    "public_slug": "...",
-    "title": "Staff Go Engineer"
+    "public_slug": "senior-go-engineer-acme-1a2b",
+    "title": "Staff Go Engineer",
+    "company": "Acme"
   }
 }
 ```
@@ -1838,7 +2043,7 @@ category), empty skills, or an out-of-vocabulary location value is a `400`.
 | `excluded_skills` | string[] \| null | no |  |
 | `excluded_sources` | string[] \| null | no |  |
 | `job_languages` | string[] \| null | no | Preferred vacancy languages as two-letter codes (max 200); empty or omitted means any language. (e.g. `["en","ru"]`) |
-| `excluded_companies` | string[] \| null | no |  |
+| `excluded_companies` | string[] \| null | no | Deprecated and ignored: the list changes only through `/me/profile/excluded-companies`, so a save from a stale page cannot erase a hidden company. Still accepted, and named in `meta.ignored_fields` when sent. |
 | `location_preferences` | any | no | Shaped like LocationPreferences; null or absent keeps none. |
 
 ```bash
@@ -1879,6 +2084,45 @@ Returns `204 No Content`.
 
 ```bash
 curl -X DELETE "https://freehire.me/api/v1/me/profile" -b cookies.txt
+```
+
+### `POST /me/profile/excluded-companies`
+
+**Auth:** Session only
+
+Hide a company from your matches.
+
+Adds the company to `excluded_companies`, creating a minimal profile when there is none.
+Repeating it is safe and changes nothing. `400` for a blank or over-long slug, `409` when
+the list already holds 200 other companies. Cookie-only.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `company_slug` | string | yes | The company's slug. (e.g. `acme`) |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/me/profile/excluded-companies" -b cookies.txt -H 'Content-Type: application/json' -d '{"company_slug":"acme"}'
+```
+
+### `DELETE /me/profile/excluded-companies/{company_slug}`
+
+**Auth:** Session only
+
+Restore a hidden company.
+
+Removes the company from `excluded_companies`. Idempotent; `data` is null when the caller
+has no profile. Cookie-only.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `company_slug` | string | yes |  |
+
+```bash
+curl -X DELETE "https://freehire.me/api/v1/me/profile/excluded-companies/<company_slug>" -b cookies.txt
 ```
 
 ### `GET /me/push-tokens`
@@ -4451,6 +4695,79 @@ The CV file the application sent, exactly as it was emailed to you: a PDF, or th
 curl "https://freehire.me/api/v1/employer/applications/<id>/cv" -b cookies.txt
 ```
 
+### `GET /employer/applications/{id}/messages`
+
+**Auth:** Session only
+
+Read an application conversation
+
+Read the private email conversation for a delivered application in your company.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | The application's ID. |
+
+**Query parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `before` | integer (int64) | no | Fetch messages older than this message ID. |
+
+```bash
+curl "https://freehire.me/api/v1/employer/applications/<id>/messages" -b cookies.txt
+```
+
+### `POST /employer/applications/{id}/messages`
+
+**Auth:** Session only
+
+Email a candidate
+
+Send a plain-text email to the candidate without changing their application stage.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | The application's ID. |
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `body` | string | yes | The plain-text email to the candidate. |
+| `request_key` | string | yes | A UUID generated once per outgoing message. Reuse it on retry. |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/employer/applications/<id>/messages" -b cookies.txt -H 'Content-Type: application/json' -d '{"body":"Are you available next Tuesday?","request_key":"00000000-0000-4000-8000-000000000001"}'
+```
+
+### `POST /employer/applications/{id}/messages/read`
+
+**Auth:** Session only
+
+Mark candidate replies as read
+
+Acknowledge the candidate replies the company team has seen up through this message.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | The application's ID. |
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `through_id` | integer (int64) | yes | The newest message ID the team has seen in this application. |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/employer/applications/<id>/messages/read" -b cookies.txt -H 'Content-Type: application/json' -d '{"through_id":17}'
+```
+
 ### `POST /employer/applications/{id}/stage`
 
 **Auth:** Session only
@@ -4532,7 +4849,8 @@ Starts a claim: reserves the company and mails a code to the work email.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `company_name` | string | no |  |
+| `company_name` | string | no | The company's name, for one the catalogue may not list yet. Ignored when `company_slug` is set. |
+| `company_slug` | string | no | The slug of a company the catalogue lists (`company_slug` of a job or company page). |
 | `work_email` | string | no |  |
 
 ```bash
@@ -4658,7 +4976,9 @@ curl -X PATCH "https://freehire.me/api/v1/employer/company" -b cookies.txt
 
 **Auth:** Session only
 
-Every vacancy the caller published, newest first.
+The caller's dashboard list, open first: the vacancies its team published (`source` is
+`employer`, editable; at most 200) and the open ones of its company collected from other
+sources (read-only; at most 200).
 
 ```bash
 curl "https://freehire.me/api/v1/employer/jobs" -b cookies.txt
@@ -4697,6 +5017,22 @@ Publishes, or idempotently updates the caller's own vacancy at the same URL.
 curl -X POST "https://freehire.me/api/v1/employer/jobs" -b cookies.txt
 ```
 
+### `POST /employer/jobs/prefill`
+
+**Auth:** Session only
+
+Reads a vacancy link into draft values for the publish form; writes nothing. A vacancy already in the catalogue returns its stored fields.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `url` | string | no | The job posting URL to parse. |
+
+```bash
+curl -X POST "https://freehire.me/api/v1/employer/jobs/prefill" -b cookies.txt -H 'Content-Type: application/json' -d '{"url":"https://example.com/jobs/123"}'
+```
+
 ### `PATCH /employer/jobs/{slug}`
 
 **Auth:** Session only
@@ -4723,6 +5059,50 @@ curl -X POST "https://freehire.me/api/v1/employer/jobs" -b cookies.txt
 curl -X PATCH "https://freehire.me/api/v1/employer/jobs/<slug>" -b cookies.txt
 ```
 
+### `DELETE /employer/jobs/{slug}`
+
+**Auth:** Session only
+
+Deletes a vacancy the caller's team published; collected vacancies cannot be deleted. Final: reopen does not bring it back.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes |  |
+
+```bash
+curl -X DELETE "https://freehire.me/api/v1/employer/jobs/<slug>" -b cookies.txt
+```
+
+### `GET /employer/jobs/{slug}/analytics`
+
+**Auth:** Session only
+
+Read a vacancy's last 30 completed days of engagement.
+
+Analytics for an active company team's own vacancy, including closed vacancies.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes | The employer-authored vacancy's public slug. |
+
+```bash
+curl "https://freehire.me/api/v1/employer/jobs/<slug>/analytics" -b cookies.txt
+```
+
+```json
+{
+  "data": {
+    "views": 40,
+    "apply_clicks": 10,
+    "applications": 3
+  }
+}
+```
+
 ### `POST /employer/jobs/{slug}/close`
 
 **Auth:** Session only
@@ -4735,6 +5115,59 @@ curl -X PATCH "https://freehire.me/api/v1/employer/jobs/<slug>" -b cookies.txt
 
 ```bash
 curl -X POST "https://freehire.me/api/v1/employer/jobs/<slug>/close" -b cookies.txt
+```
+
+### `GET /employer/jobs/{slug}/outbound-clicks`
+
+**Auth:** Session only
+
+Read a vacancy's outbound clicks by day, country and source.
+
+Human clicks that freehire sent to the employer's site for the team's own vacancy; bots are excluded.
+
+**Path parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes | The employer-authored vacancy's public slug. |
+
+**Query parameters**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `from` | string | no | First UTC day, inclusive. Defaults to 29 days before `to`. (e.g. `2026-11-01`) |
+| `to` | string | no | Last UTC day, inclusive. Defaults to today. At most 366 days after `from`. (e.g. `2026-11-30`) |
+
+```bash
+curl "https://freehire.me/api/v1/employer/jobs/<slug>/outbound-clicks" -b cookies.txt
+```
+
+```json
+{
+  "data": {
+    "days": [
+      {
+        "day": "2026-11-20",
+        "clicks": 12,
+        "visitors": 9
+      }
+    ],
+    "countries": [
+      {
+        "key": "DE",
+        "clicks": 12
+      }
+    ],
+    "sources": [
+      {
+        "key": "web",
+        "clicks": 12
+      }
+    ],
+    "clicks": 12,
+    "visitors": 9
+  }
+}
 ```
 
 ### `POST /employer/jobs/{slug}/reopen`

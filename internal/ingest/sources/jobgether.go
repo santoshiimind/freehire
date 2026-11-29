@@ -9,11 +9,11 @@ import (
 	"log"
 	"math/rand/v2"
 	"net/url"
-	"regexp"
 	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/MoeForge/moego/regexp"
 	xhtml "golang.org/x/net/html"
 	"golang.org/x/time/rate"
 )
@@ -190,7 +190,7 @@ func (s jobgether) detail(ctx context.Context, loc string) (Job, bool, error) {
 	}
 	var p jobgetherPosting
 	if !ldJobPosting(root, &p) {
-		return Job{}, false, errors.New("page carries no JobPosting")
+		return Job{}, false, errNoPosting
 	}
 	title := strings.TrimSpace(p.Title)
 	company := strings.TrimSpace(p.HiringOrganization.Name)

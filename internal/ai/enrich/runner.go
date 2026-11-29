@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/strelov1/freehire/internal/platform/llm"
 	"github.com/strelov1/freehire/internal/platform/outbox"
 	"github.com/strelov1/freehire/internal/platform/pgerr"
 )
@@ -33,21 +34,13 @@ type Store interface {
 	// Complete writes the enrichment payload + provenance stamp to the entry's job
 	// and deletes the outbox entry, atomically.
 	Complete(ctx context.Context, entry Claimed, payload json.RawMessage) error
-	// Fail records a failed attempt under the given policy; it returns whether the
-	// entry was dead-lettered.
-	Fail(ctx context.Context, outboxID int64, errMsg string, policy FailurePolicy) (deadLettered bool, err error)
+	// Fail records a failed attempt under the given policy and returns whether the entry
+	// was dead-lettered. AtFault is postingAtFault's verdict: the posting's own fault spends
+	// the attempt budget, anything else is bounded by queue age (RecordEnrichmentFailure).
+	Fail(ctx context.Context, outboxID int64, errMsg string, policy outbox.FailurePolicy) (deadLettered bool, err error)
 	// Reap deletes up to maxRows live entries Claim can never take (their job closed,
 	// became a non-canonical repost, or is gone), returning how many it removed.
 	Reap(ctx context.Context, maxRows int) (int64, error)
-}
-
-// FailurePolicy is how one failure is bounded, decided by PostingAtFault. MaxAttempts counts
-// tries at a possibly impossible task; UpstreamGraceDays waits out a dependency expected
-// back. See postingAtFault and RecordEnrichmentFailure.
-type FailurePolicy struct {
-	PostingAtFault    bool
-	MaxAttempts       int
-	UpstreamGraceDays int
 }
 
 // RunOptions are the per-run knobs.
@@ -141,29 +134,32 @@ func sleepCtx(ctx context.Context, d time.Duration) {
 // Run enqueues pending jobs and drains the queue until no claimable entries remain.
 // A failure on a single entry is recorded and never aborts the run.
 //
-// The enqueue runs alongside the drain, not before it: a whole-catalogue pass takes longer
-// than the gap between deploys, and every deploy restarts the run, so a drain that waited
-// for it never started. While the enqueue runs, an idle drain retries each enqueuePoll.
+// The reap and the enqueue run alongside the drain, not before it: a whole-catalogue pass
+// takes longer than the gap between deploys, and on a large queue so does the reap's scan,
+// and every deploy restarts the run, so a drain that waited for either never started.
+// While they run, an idle drain retries each enqueuePoll.
 func (r Runner) Run(ctx context.Context, opt RunOptions) (Stats, error) {
-	// Reap first so the reported depth is work, not residue. Best-effort: housekeeping must
-	// never stop enrichment.
-	reaped, err := r.Store.Reap(ctx, reapLimit)
-	if err != nil {
-		log.Printf("enrich: reap ineligible entries (continuing): %v", err)
-	} else if reaped > 0 {
-		log.Printf("enrich: reaped %d entries whose job closed or became a repost", reaped)
-	}
-
 	enqCtx, stopEnqueue := context.WithCancel(ctx)
 	defer stopEnqueue()
 	type enqueueResult struct {
-		n   int64
-		err error
+		n      int64
+		reaped int64
+		err    error
 	}
 	enq := make(chan enqueueResult, 1)
 	go func() {
+		// Reap before the enqueue, so EnqueuePendingJobs re-adds anything the reap raced
+		// with (see DeleteIneligibleEnrichmentOutbox). Best-effort: housekeeping must never
+		// stop enrichment.
+		reaped, err := r.Store.Reap(enqCtx, reapLimit)
+		if err != nil {
+			log.Printf("enrich: reap ineligible entries (continuing): %v", err)
+			reaped = 0
+		} else if reaped > 0 {
+			log.Printf("enrich: reaped %d entries whose job closed or became a repost", reaped)
+		}
 		n, err := r.Store.Enqueue(enqCtx, opt.TargetVersion)
-		enq <- enqueueResult{n, err}
+		enq <- enqueueResult{n, reaped, err}
 	}()
 	log.Printf("enrich: draining (concurrency=%d) while pending jobs are enqueued", opt.Concurrency)
 
@@ -172,7 +168,7 @@ func (r Runner) Run(ctx context.Context, opt RunOptions) (Stats, error) {
 	if wait == nil {
 		wait = sleepCtx
 	}
-	stats := Stats{Reaped: int(reaped)}
+	var stats Stats
 	// One backoff for the whole run, fed run-wide counts, so an outage keeps growing the
 	// pause across the drain passes below.
 	var backoff upstreamBackoff
@@ -218,6 +214,7 @@ func (r Runner) Run(ctx context.Context, opt RunOptions) (Stats, error) {
 		select {
 		case res := <-enq:
 			enqueueDone = true
+			stats.Reaped = int(res.reaped)
 			if res.err != nil {
 				return stats, fmt.Errorf("enqueue: %w", res.err)
 			}
@@ -288,15 +285,15 @@ func (rn *run) process(ctx context.Context, entry Claimed) outbox.Outcome {
 }
 
 // enrich asks the provider for a payload and validates it, retrying once on a transient
-// transport failure. Deterministic failures (unparseable response, payload invalid after
-// sanitizing) are not retried in-process; the outbox re-tries them next cron run.
+// transport failure. Deterministic failures (unparseable response, content refusal, payload
+// invalid after sanitizing) are not retried in-process; the outbox re-tries them next cron run.
 func (rn *run) enrich(ctx context.Context, job JobInput) (Enrichment, error) {
 	var lastErr error
 	for range 2 {
 		enr, err := rn.provider.Enrich(ctx, job)
 		if err != nil {
 			lastErr = err
-			if errors.Is(err, errUnparseableResponse) {
+			if errors.Is(err, errUnparseableResponse) || errors.Is(err, llm.ErrContentRefused) {
 				break
 			}
 			continue
@@ -321,15 +318,15 @@ func (rn *run) fail(ctx context.Context, entry Claimed, cause error) outbox.Outc
 // to dead-letter at once. The ceiling applies only when postingAtFault says the posting is
 // at fault; everything else is bounded by queue age, so an outage costs nothing permanently.
 func (rn *run) failN(ctx context.Context, entry Claimed, cause error, maxAttempts int) outbox.Outcome {
-	policy := FailurePolicy{
-		PostingAtFault:    postingAtFault(cause),
-		MaxAttempts:       maxAttempts,
-		UpstreamGraceDays: rn.opt.UpstreamGraceDays,
-	}
-	if !policy.PostingAtFault {
+	atFault := postingAtFault(cause)
+	if !atFault {
 		rn.upstreamFailed.Add(1)
 	}
-	dead, err := rn.store.Fail(ctx, entry.OutboxID, cause.Error(), policy)
+	dead, err := rn.store.Fail(ctx, entry.OutboxID, cause.Error(), outbox.FailurePolicy{
+		AtFault:           atFault,
+		MaxAttempts:       maxAttempts,
+		UpstreamGraceDays: rn.opt.UpstreamGraceDays,
+	})
 	if err != nil {
 		// Log the cause so a bookkeeping outage doesn't hide behind a bare Failed tally.
 		log.Printf("enrich: outbox=%d fail-bookkeeping error: %v", entry.OutboxID, err)

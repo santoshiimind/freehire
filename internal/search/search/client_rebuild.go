@@ -46,15 +46,13 @@ func (r *Rebuild) Prepare(ctx context.Context) error {
 
 // Push enqueues a batch without waiting; Promote awaits the kept task uids.
 func (r *Rebuild) Push(ctx context.Context, docs []JobDocument) error {
-	// NDJSON, not one JSON array: the array marshaller rejects a 2000-document batch with
-	// "exceeded max depth", so a full reindex never reached Meilisearch.
 	parts, err := ndjsonParts(docs, maxPushBytes)
 	if err != nil {
 		return err
 	}
 	pk := primaryKey
 	for _, part := range parts {
-		task, err := r.rebuild.AddDocumentsNdjsonWithContext(ctx, part, &meilisearch.DocumentOptions{PrimaryKey: &pk})
+		task, err := r.rebuild.AddDocumentsNdjson(ctx, part, &meilisearch.DocumentOptions{PrimaryKey: &pk})
 		if err != nil {
 			return fmt.Errorf("search: rebuild push: %w", err)
 		}

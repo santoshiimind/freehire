@@ -11,6 +11,7 @@ import (
 
 	"github.com/strelov1/freehire/internal/ai/enrich"
 	"github.com/strelov1/freehire/internal/platform/db"
+	"github.com/strelov1/freehire/internal/platform/outbox"
 	"github.com/strelov1/freehire/internal/platform/pgconv"
 )
 
@@ -74,8 +75,29 @@ func (s *dbStore) Claim(ctx context.Context, batch, leaseSeconds int) ([]enrich.
 	return out, nil
 }
 
+// reapChunk is how many queue entries one DeleteIneligibleEnrichmentOutbox call reads, so each
+// statement stays short however long the queue grows.
+const reapChunk = 100_000
+
+// Reap walks the queue in job_id chunks until it has deleted maxRows entries or read them all.
 func (s *dbStore) Reap(ctx context.Context, maxRows int) (int64, error) {
-	return s.q.DeleteIneligibleEnrichmentOutbox(ctx, int32(maxRows))
+	var reaped int64
+	for after := int64(0); reaped < int64(maxRows); {
+		r, err := s.q.DeleteIneligibleEnrichmentOutbox(ctx, db.DeleteIneligibleEnrichmentOutboxParams{
+			AfterJobID: after,
+			ChunkSize:  reapChunk,
+			MaxRows:    int32(int64(maxRows) - reaped), //nolint:gosec // bounded by maxRows, an int32-sized limit
+		})
+		if err != nil {
+			return reaped, err
+		}
+		reaped += r.Deleted
+		if r.LastJobID == 0 {
+			break
+		}
+		after = r.LastJobID
+	}
+	return reaped, nil
 }
 
 func (s *dbStore) Job(ctx context.Context, id int64) (enrich.JobInput, error) {
@@ -141,10 +163,10 @@ func (s *dbStore) Complete(ctx context.Context, entry enrich.Claimed, payload js
 	return tx.Commit(ctx)
 }
 
-func (s *dbStore) Fail(ctx context.Context, outboxID int64, errMsg string, policy enrich.FailurePolicy) (bool, error) {
+func (s *dbStore) Fail(ctx context.Context, outboxID int64, errMsg string, policy outbox.FailurePolicy) (bool, error) {
 	row, err := s.q.RecordEnrichmentFailure(ctx, db.RecordEnrichmentFailureParams{
 		LastError:         errMsg,
-		PostingAtFault:    policy.PostingAtFault,
+		PostingAtFault:    policy.AtFault,
 		MaxAttempts:       int32(policy.MaxAttempts),
 		UpstreamGraceDays: int32(policy.UpstreamGraceDays),
 		ID:                outboxID,

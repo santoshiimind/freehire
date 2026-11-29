@@ -8,7 +8,7 @@
 -- name). Each facet param is a text[] filtered by array overlap (&&): an empty
 -- array short-circuits to no constraint, non-empty values are OR-ed within the
 -- facet, and the facets AND together (and with the name search). `remote_regions`
--- is the job-derived facet scoped to remote jobs (see RefreshCompanyFacets), a
+-- is the job-derived facet scoped to remote jobs (see the facet recount in company_facets.sql), a
 -- subset of `regions`. The name search also matches the slug, so a hyphenated slug
 -- query ("ge-vernova") finds the company even though its name has a space ("GE
 -- Vernova"). CountCompanies MUST keep an identical WHERE so the filtered total
@@ -16,11 +16,17 @@
 -- actually hiring, excluding the ~92k job-less reference rows imported by the YC
 -- and company-info backfills; it also lets both reads ride companies_hiring_job_count_idx
 -- (partial index) instead of scanning the full 2.3 GB heap. job_count counts the
--- postings the JOB SEARCH INDEX holds (see RefreshCompanyFacets), so the number here
+-- postings the JOB SEARCH INDEX holds (see the facet recount in company_facets.sql), so the number here
 -- is the number the company's own page shows — the two used to disagree, listing
 -- Stripe at 570 against 444 on its page.
+--
+-- website and linkedin are how a caller outside freehire recognises the company: the site
+-- (company_info website, else homepage, trimmed the way ListCompaniesBySiteHost trims it)
+-- and the LinkedIn page. '' when unknown; the handler serves that as null.
 SELECT slug, name, job_count, tagline, industries, hq_country, collections,
-       feedback_count, feedback_rating_avg, ai_interview_reports
+       feedback_count, feedback_rating_avg, ai_interview_reports, employee_count,
+       COALESCE(NULLIF(regexp_replace(company_info ->> 'website', '^[ \t\n\v\f\r]+|[ \t\n\v\f\r]+$', '', 'g'), ''), NULLIF(regexp_replace(company_info ->> 'homepage', '^[ \t\n\v\f\r]+|[ \t\n\v\f\r]+$', '', 'g'), ''), '')::text AS website,
+       COALESCE(regexp_replace(company_info ->> 'linkedin', '^[ \t\n\v\f\r]+|[ \t\n\v\f\r]+$', '', 'g'), '')::text AS linkedin
 FROM companies
 WHERE job_count > 0
   AND (sqlc.arg('search')::text = '' OR name ILIKE '%' || sqlc.arg('search') || '%' OR slug ILIKE '%' || sqlc.arg('search') || '%')
@@ -29,7 +35,7 @@ WHERE job_count > 0
   AND (coalesce(cardinality(sqlc.arg('countries')::text[]), 0) = 0 OR countries && sqlc.arg('countries')::text[])
   AND (coalesce(cardinality(sqlc.arg('domains')::text[]), 0) = 0 OR domains && sqlc.arg('domains')::text[])
   -- industries answers from EITHER source: `industries` is what an importer wrote,
-  -- `industries_derived` is RefreshCompanyFacets' materialized translation of the
+  -- `industries_derived` is the facet recount's materialized translation of the
   -- company's own domains — already empty for a company with a curated industry, or
   -- with more than two domains (a domains union that wide describes hiring range, not
   -- business; see the change design). Precedence and the domain-count threshold are
@@ -53,6 +59,14 @@ WHERE job_count > 0
   AND (coalesce(cardinality(sqlc.arg('maturity')::text[]), 0) = 0 OR maturity = ANY(sqlc.arg('maturity')::text[]))
   -- subindustry is likewise a NULLABLE SCALAR: membership, not overlap; NULL matches none.
   AND (coalesce(cardinality(sqlc.arg('subindustries')::text[]), 0) = 0 OR subindustry = ANY(sqlc.arg('subindustries')::text[]))
+  -- hq_country is where the company is headquartered (`countries` is where its open jobs
+  -- are). A NULLABLE SCALAR stored in mixed case ("US", "us"): the handler lowercases the
+  -- requested codes and the column is lowered here; NULL matches none.
+  AND (coalesce(cardinality(sqlc.arg('hq_countries')::text[]), 0) = 0 OR lower(hq_country) = ANY(sqlc.arg('hq_countries')::text[]))
+  -- employee_count is the company's own headcount (`company_size` is the size bands of its
+  -- postings). Both bounds are inclusive; a NULL headcount matches no range.
+  AND (sqlc.narg('employee_count_min')::int IS NULL OR employee_count >= sqlc.narg('employee_count_min')::int)
+  AND (sqlc.narg('employee_count_max')::int IS NULL OR employee_count <= sqlc.narg('employee_count_max')::int)
 -- `sort = 'rating'` orders by the materialized feedback_rating_avg (unrated
 -- companies sort last), falling through to the default job_count DESC, name
 -- for the tiebreak. Any other value (including '', the default) leaves the
@@ -79,7 +93,7 @@ WHERE job_count > 0
   AND (coalesce(cardinality(sqlc.arg('countries')::text[]), 0) = 0 OR countries && sqlc.arg('countries')::text[])
   AND (coalesce(cardinality(sqlc.arg('domains')::text[]), 0) = 0 OR domains && sqlc.arg('domains')::text[])
   -- industries answers from EITHER source: `industries` is what an importer wrote,
-  -- `industries_derived` is RefreshCompanyFacets' materialized translation of the
+  -- `industries_derived` is the facet recount's materialized translation of the
   -- company's own domains — already empty for a company with a curated industry, or
   -- with more than two domains (a domains union that wide describes hiring range, not
   -- business; see the change design). Precedence and the domain-count threshold are
@@ -99,7 +113,10 @@ WHERE job_count > 0
   AND (coalesce(cardinality(sqlc.arg('yc_stage')::text[]), 0) = 0 OR yc_stage && sqlc.arg('yc_stage')::text[])
   AND (coalesce(cardinality(sqlc.arg('yc_flags')::text[]), 0) = 0 OR yc_flags && sqlc.arg('yc_flags')::text[])
   AND (coalesce(cardinality(sqlc.arg('maturity')::text[]), 0) = 0 OR maturity = ANY(sqlc.arg('maturity')::text[]))
-  AND (coalesce(cardinality(sqlc.arg('subindustries')::text[]), 0) = 0 OR subindustry = ANY(sqlc.arg('subindustries')::text[]));
+  AND (coalesce(cardinality(sqlc.arg('subindustries')::text[]), 0) = 0 OR subindustry = ANY(sqlc.arg('subindustries')::text[]))
+  AND (coalesce(cardinality(sqlc.arg('hq_countries')::text[]), 0) = 0 OR lower(hq_country) = ANY(sqlc.arg('hq_countries')::text[]))
+  AND (sqlc.narg('employee_count_min')::int IS NULL OR employee_count >= sqlc.narg('employee_count_min')::int)
+  AND (sqlc.narg('employee_count_max')::int IS NULL OR employee_count <= sqlc.narg('employee_count_max')::int);
 
 -- name: EstimateHiringCompanies :one
 -- Fast approximate hiring-company total (job_count > 0) for the UNFILTERED /companies
@@ -132,6 +149,15 @@ WHERE slug > sqlc.arg(after_slug) AND job_count > 0
 ORDER BY slug
 LIMIT sqlc.arg(batch_size);
 
+-- name: GetCompanySite :one
+-- A company's site as recorded (company_info website, else homepage, trimmed the way
+-- ListCompaniesBySiteHost trims it) and that site's bare host; '' for either when none.
+-- The job detail names the employer's site and logo from it.
+SELECT COALESCE(NULLIF(regexp_replace(company_info ->> 'website', '^[ \t\n\v\f\r]+|[ \t\n\v\f\r]+$', '', 'g'), ''), NULLIF(regexp_replace(company_info ->> 'homepage', '^[ \t\n\v\f\r]+|[ \t\n\v\f\r]+$', '', 'g'), ''), '')::text AS website,
+       COALESCE(company_site_host(company_info), '')::text AS host
+FROM companies
+WHERE slug = $1;
+
 -- name: GetCompany :one
 -- SELECT * (not an explicit column list) so the generated row stays db.Company as
 -- the table grows columns (e.g. collections); an explicit subset makes sqlc emit a
@@ -149,7 +175,7 @@ WHERE slug = $1;
 -- countries and hq_country ride along for the credential gates: a register entry is
 -- only granted to a company demonstrably present in that register's country, and a
 -- single-token name additionally needs its headquarters there. Both are already
--- maintained (countries by RefreshCompanyFacets, hq_country by cmd/import-yc), so
+-- maintained (countries by the facet recount in company_facets.sql, hq_country by cmd/import-yc), so
 -- this widens the read rather than adding a source of truth.
 --
 -- website rides along for the same reason: a portfolio that publishes its members'

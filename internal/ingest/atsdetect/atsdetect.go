@@ -6,8 +6,9 @@ package atsdetect
 
 import (
 	"net/url"
-	"regexp"
 	"strings"
+
+	"github.com/MoeForge/moego/regexp"
 )
 
 // matchers are tried in order, so the first provider listed wins when a page links
@@ -72,6 +73,8 @@ var vendorDomains = []string{
 	"phenom.com", "phenompeople.com",
 	"jibe.com", "jibeapply.com",
 	"teamtailor.com",
+	// Recruitee's own site names Teamtailor, and a dead tenant on a custom domain is sent there.
+	"recruitee.com",
 	"bizneo.com", "bizneo.cloud",
 	"eightfold.ai",
 }

@@ -23,6 +23,7 @@ import (
 	"github.com/strelov1/freehire/internal/engage/inboxdigest"
 	"github.com/strelov1/freehire/internal/engage/notify"
 	"github.com/strelov1/freehire/internal/engage/pushnotify"
+	"github.com/strelov1/freehire/internal/engage/sponsored"
 	"github.com/strelov1/freehire/internal/engage/telegramnotify"
 	"github.com/strelov1/freehire/internal/engage/webhooknotify"
 	"github.com/strelov1/freehire/internal/platform/db"
@@ -49,7 +50,7 @@ func run() int {
 	// Push and webhook need no server credential, so they are always registered; their
 	// per-recipient soft-skips are handled inside recipient().
 	pushStore := pushnotify.NewQueriesStore(queries)
-	router := notify.Router{
+	router := notify.Router[notify.Message]{
 		notify.ChannelPush:    notify.NewPushNotifier(queries, pushnotify.NewExpoNotifier(pushStore, pushStore, pushStore)),
 		notify.ChannelWebhook: webhooknotify.NewNotifier(),
 	}
@@ -101,9 +102,16 @@ func run() int {
 		return worker.ExitCode(inboxFailures, 0)
 	}
 	searcher := search.NewClient(cfg.MeiliURL, cfg.MeiliKey)
-	runner := notify.New(queries, searcher, router, notify.DefaultConfig())
+	// Paid jobs in email digests; off unless SPONSORED_CLICK_KEY is set. Impressions are
+	// buffered and written once the pass is over.
+	impressions := sponsored.NewImpressions(queries)
+	runner := notify.New(queries, searcher, router, notify.DefaultConfig()).
+		WithSponsored(queries, sponsored.ClickKeyFromEnv(), impressions)
 
 	stats, err := runner.Run(ctx)
+	if ferr := impressions.Flush(context.WithoutCancel(ctx)); ferr != nil {
+		log.Printf("notify: flush sponsored impressions: %v", ferr)
+	}
 	if err != nil {
 		log.Printf("notify: %v", err)
 		return 1

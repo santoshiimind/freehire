@@ -15,7 +15,6 @@ import (
 	"github.com/strelov1/freehire/internal/dict/location"
 	"github.com/strelov1/freehire/internal/dict/vocab"
 	"github.com/strelov1/freehire/internal/job/job"
-	"github.com/strelov1/freehire/internal/job/outboundurl"
 	"github.com/strelov1/freehire/internal/job/salaryextract"
 	"github.com/strelov1/freehire/internal/platform/db"
 	"github.com/strelov1/freehire/internal/platform/pgconv"
@@ -33,7 +32,14 @@ type Job struct {
 	// decoupled from Source. The authoring user id is never exposed.
 	ManuallyAdded bool   `json:"manually_added"`
 	ExternalID    string `json:"external_id"`
-	URL           string `json:"url"`
+	// URL is the employer's own application URL, as stored: the canonical address the
+	// extension matches pages against. Served to the public only on the paid API plans' /data/jobs
+	// endpoints; every other surface drops it with HideOrigin.
+	URL string `json:"url"`
+	// ApplyURL is the freehire redirect to URL (outboundurl.ApplyURL, src=web), which counts
+	// the click. Every link a person is sent out by uses it; URL is for matching, not clicking.
+	// Another surface rewrites src with outboundurl.ApplyURL(PublicSlug, src). Empty with URL.
+	ApplyURL string `json:"apply_url,omitempty"`
 	// SourceURL is the original posting when URL points to a separately verified
 	// application destination. Omitted when both links are the same.
 	SourceURL   string `json:"source_url,omitempty"`
@@ -115,7 +121,7 @@ type Job struct {
 	// ApplicationDeadline is the source-stated last application day (YYYY-MM-DD), inclusive.
 	ApplicationDeadline *string `json:"application_deadline,omitempty"`
 	// Team is the department or team the source ATS files the posting under (Greenhouse,
-	// Lever and Ashby state one), verbatim. Omitted when the source states none.
+	// Lever, Ashby, Gem, Recruitee and Employment Hero state one), verbatim. Omitted when the source states none.
 	Team string `json:"team,omitempty"`
 	// ApplyQuestions is how many questions the application form REQUIRES beyond the
 	// standard fields (name, contact details, CV), counted from the captured form
@@ -124,10 +130,24 @@ type Job struct {
 	// nil and omitted when no form was captured (most postings). 0 is a real answer and is
 	// serialized; the two must never read alike. Not set by FromRow, which sees only the
 	// jobs row: the search-index writers and the detail endpoint attach it from apply_forms.
-	ApplyQuestions *int    `json:"apply_questions,omitempty"`
-	PostedAt       *string `json:"posted_at"`
-	CreatedAt      *string `json:"created_at"`
-	UpdatedAt      *string `json:"updated_at"`
+	ApplyQuestions *int `json:"apply_questions,omitempty"`
+	// ExperienceLevel, Category, EducationLevel and Remote are top-level mirrors of facts
+	// already served (enrichment.seniority, .category, .education_level, and work_mode), for
+	// consumers that read a flat posting; EmploymentType below is the fourth. Remote is a
+	// pointer: false ("hybrid"/"onsite") is an answer, absent means work_mode is unknown.
+	ExperienceLevel string `json:"experience_level,omitempty"`
+	Category        string `json:"category,omitempty"`
+	EducationLevel  string `json:"education_level,omitempty"`
+	Remote          *bool  `json:"remote,omitempty"`
+	// Sponsored marks a search hit placed as a paid slot (never an organic one), and
+	// SponsoredURL is the click-tracking redirect the "Sponsored" card must link to
+	// (/api/v1/sponsored/go/<token>); URL stays the organic link for crawlers. Both are set
+	// by the search handler only, never by FromRow or the index.
+	Sponsored    bool    `json:"sponsored,omitempty"`
+	SponsoredURL string  `json:"sponsored_url,omitempty"`
+	PostedAt     *string `json:"posted_at"`
+	CreatedAt    *string `json:"created_at"`
+	UpdatedAt    *string `json:"updated_at"`
 	// LastSeenAt is when a re-crawl last confirmed the posting live (see
 	// docs/agents/job-lifecycle.md). The SPA uses it to estimate a rolling
 	// JobPosting.validThrough (seo.ts) for sources with no expiry date.
@@ -161,11 +181,21 @@ type Job struct {
 	// RecruiterContactsAvailable is true when recruiter contacts can be looked up for the job:
 	// the feature is configured and its company has a website on record. Detail handler only.
 	RecruiterContactsAvailable bool `json:"recruiter_contacts_available,omitempty"`
-	// AutoApplyStatus is the caller's own auto-apply status for this job: "queued" or
-	// "declined" (the candidate's permanent decision), nil for no attempt or an anonymous
-	// caller. Caller-scoped like MyVote: only the detail handler overlays it, keyed by
-	// (caller_id, job_id), so the shared job query stays free of it.
+	// AutoApplyStatus is the caller's own auto-apply status for this job: "queued", "failed"
+	// or "declined" (see autoapply.EntryStatus), nil for no attempt or
+	// an anonymous caller. Caller-scoped like MyVote: only the detail handler overlays it,
+	// keyed by (caller_id, job_id), so the shared job query stays free of it.
 	AutoApplyStatus *string `json:"auto_apply_status,omitempty"`
+	// EmploymentType repeats enrichment.employment_type at the top level of every row
+	// (FromDomain). Salary repeats enrichment.salary_* on the detail only (DetailFacts);
+	// list rows and search documents keep the nested pay range.
+	EmploymentType string  `json:"employment_type,omitempty"`
+	Salary         *Salary `json:"salary,omitempty"`
+	// CompanyWebsite is the employer's site as its company record states it, and CompanyLogo
+	// that employer's mark through the logo proxy, resolved by the site's domain. Detail
+	// handler only; both omitted when the company has no site on record.
+	CompanyWebsite string `json:"company_website,omitempty"`
+	CompanyLogo    string `json:"company_logo,omitempty"`
 }
 
 // FromRow maps a database job row to the public wire shape. It hydrates the row into
@@ -268,12 +298,23 @@ func FromDomain(j job.Job, x job.Extras) (Job, error) {
 	e.Skills = nil
 	e.Cities = nil
 
+	var remote *bool
+	if workMode != "" {
+		r := workMode == "remote"
+		remote = &r
+	}
 	return Job{
+		EmploymentType:      e.EmploymentType,
+		ExperienceLevel:     e.Seniority,
+		Category:            e.Category,
+		EducationLevel:      e.EducationLevel,
+		Remote:              remote,
 		PublicSlug:          f.PublicSlug,
 		Source:              f.Source,
 		ManuallyAdded:       f.ManuallyAdded,
 		ExternalID:          f.ExternalID,
-		URL:                 outboundurl.Tag(applicationDestination(f)),
+		URL:                 applicationDestination(f),
+		ApplyURL:            applyURL(f),
 		SourceURL:           originalPosting(f),
 		DirectApply:         job.IsDirectApply(f.Source, f.ExternalID),
 		Title:               f.Title,
@@ -353,96 +394,6 @@ func normalizeSet(a []string) []string {
 	}
 	out := make([]string, 0, len(set))
 	for v := range set {
-		out = append(out, v)
-	}
-	sort.Strings(out)
-	return out
-}
-
-// nonCityFallback are LLM-emitted "city" values that are really work-mode or
-// open-anywhere markers. The dictionary never produces them; they leak in only through
-// the enrichment.cities fallback and are dropped there. Bare-remote geography is
-// carried by regions=global (see location.Parse).
-var nonCityFallback = map[string]struct{}{
-	"remote": {}, "remote-first": {}, "fully remote": {}, "worldwide": {},
-	"anywhere": {}, "global": {}, "distributed": {}, "hybrid": {},
-	"onsite": {}, "on-site": {}, "work from home": {}, "wfh": {},
-}
-
-// geoFacet builds the served country/region facets. The dictionary columns win
-// whenever they pinned a place (a country, or a region more specific than "global").
-// Only when geography is unpinned does it fall back wholesale to the LLM's
-// enrichment.countries/regions, which catch restrictions stated only in prose
-// ("Remote (SPAIN only)"). A pinned dictionary place is never overridden. Both outputs
-// are lowercased, sorted, deduped and non-nil.
-func geoFacet(dictCountries, dictRegions, llmCountries, llmRegions []string) (countries, regions []string) {
-	countries = normalizeSet(dictCountries)
-	regions = normalizeSet(dictRegions)
-	if geoPinned(countries, regions) {
-		return countries, regions
-	}
-	// The LLM writes regions as free text ("us", "emea", "gmt+1 to gmt+5"), so they
-	// are folded into the region vocabulary before they can reach the facet.
-	llmC := normalizeSet(llmCountries)
-	llmR := location.NormalizeRegions(llmRegions)
-	if llmR == nil {
-		llmR = []string{}
-	}
-	if len(llmC) == 0 && len(llmR) == 0 {
-		return countries, regions // the LLM knows no more than the dict — keep it
-	}
-	return llmC, llmR
-}
-
-// geoPinned reports whether the dictionary resolved a concrete place: a country, or a
-// region more specific than the open-anywhere "global" bucket.
-func geoPinned(countries, regions []string) bool {
-	if len(countries) > 0 {
-		return true
-	}
-	for _, r := range regions {
-		if r != "global" {
-			return true
-		}
-	}
-	return false
-}
-
-// cityFacet builds the served city facet: the dictionary cities when present,
-// otherwise a normalized fallback to the LLM's enrichment.cities (trimmed, ", Country"
-// suffix dropped, deduped). Case is preserved: the value is its own display label.
-func cityFacet(dict, llm []string) []string {
-	if len(dict) > 0 {
-		return dedupeSortedPreserveCase(dict)
-	}
-	cleaned := make([]string, 0, len(llm))
-	for _, c := range llm {
-		c = strings.TrimSpace(c)
-		if i := strings.IndexByte(c, ','); i >= 0 {
-			c = strings.TrimSpace(c[:i])
-		}
-		if c == "" {
-			continue
-		}
-		if _, bad := nonCityFallback[strings.ToLower(c)]; bad {
-			continue
-		}
-		cleaned = append(cleaned, c)
-	}
-	return dedupeSortedPreserveCase(cleaned)
-}
-
-// dedupeSortedPreserveCase sorts and dedupes case-insensitively, keeping the first-seen
-// spelling. Non-nil so the facet serializes as [] not null; used for display-name cities.
-func dedupeSortedPreserveCase(a []string) []string {
-	seen := make(map[string]struct{}, len(a))
-	out := make([]string, 0, len(a))
-	for _, v := range a {
-		k := strings.ToLower(v)
-		if _, ok := seen[k]; ok {
-			continue
-		}
-		seen[k] = struct{}{}
 		out = append(out, v)
 	}
 	sort.Strings(out)

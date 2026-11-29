@@ -14,6 +14,7 @@ import type {
   EmployerVacancyInput,
   EmployerVacancyPatch,
   Job,
+  PrefillResult,
 } from '../types';
 import type { Slice } from '../api-types';
 import type { components } from '#lib/generated/api.js';
@@ -22,12 +23,35 @@ import { ApiError, jsonBody, toSlice } from '../api-core';
 export function employerApi({ call, request, requestData, baseUrl }: Http) {
   // ── Verified employer accounts ────────────────────────────────────────────
 
-  /** Claim a company: resolves the name to a slug, refuses a public-webmail work email,
-   *  reserves the slug, and mails a verification code. Returns the pending account. */
-  async function claimCompany(companyName: string, workEmail: string): Promise<EmployerAccount> {
+  async function getEmployerVacancyAnalytics(slug: string): Promise<components['schemas']['EmployerVacancyAnalytics']> {
+    return requestData(`/api/v1/employer/jobs/${encodeURIComponent(slug)}/analytics`);
+  }
+
+  async function getEmployerVacancyOutboundClicks(
+    slug: string,
+  ): Promise<components['schemas']['EmployerOutboundClicks']> {
+    return requestData(`/api/v1/employer/jobs/${encodeURIComponent(slug)}/outbound-clicks`);
+  }
+
+  async function recordEmployerVacancyApplyClick(slug: string): Promise<void> {
+    await call(`/api/v1/jobs/${encodeURIComponent(slug)}/apply-click`, {
+      method: 'POST',
+      credentials: 'omit',
+      keepalive: true,
+    });
+  }
+
+  /** Claim a company, by the slug of one the catalogue lists or by a typed name: refuses a
+   *  public-webmail work email, reserves the company, and mails a verification code.
+   *  Returns the pending account. */
+  async function claimCompany(
+    company: { slug: string } | { name: string },
+    workEmail: string,
+  ): Promise<EmployerAccount> {
+    const target = 'slug' in company ? { company_slug: company.slug } : { company_name: company.name };
     return requestData<EmployerAccount>(
       '/api/v1/employer/claim',
-      jsonBody('POST', { company_name: companyName, work_email: workEmail }),
+      jsonBody('POST', { ...target, work_email: workEmail } satisfies components['schemas']['EmployerClaim']),
     );
   }
 
@@ -82,6 +106,13 @@ export function employerApi({ call, request, requestData, baseUrl }: Http) {
     );
   }
 
+  /** Read a vacancy link into draft field values for the publish form; nothing is saved.
+   *  A vacancy the catalogue already carries comes back with its stored fields and
+   *  `existing_job_slug` set; an unrecognized URL comes back empty, not an error. */
+  async function prefillEmployerVacancy(url: string): Promise<PrefillResult> {
+    return requestData<PrefillResult>('/api/v1/employer/jobs/prefill', jsonBody('POST', { url }));
+  }
+
   /** Edit a vacancy the caller's own account owns, addressed by public slug. Any other
    *  slug (missing, another owner's) is a 404. */
   async function updateEmployerVacancy(slug: string, input: EmployerVacancyPatch): Promise<Job> {
@@ -94,6 +125,11 @@ export function employerApi({ call, request, requestData, baseUrl }: Http) {
   /** Soft-close a vacancy the caller's own account owns. */
   async function closeEmployerVacancy(slug: string): Promise<void> {
     await call(`/api/v1/employer/jobs/${encodeURIComponent(slug)}/close`, { method: 'POST' });
+  }
+
+  /** Delete a vacancy the caller's team published. Final; a collected vacancy is a 404. */
+  async function deleteEmployerVacancy(slug: string): Promise<void> {
+    await call(`/api/v1/employer/jobs/${encodeURIComponent(slug)}`, { method: 'DELETE' });
   }
 
   /** Undo the caller's own close of their vacancy. A close someone else made is a 400. */
@@ -149,6 +185,29 @@ export function employerApi({ call, request, requestData, baseUrl }: Http) {
     patch: components['schemas']['EmployerApplicationWorkspace'],
   ): Promise<EmployerApplication> {
     return requestData<EmployerApplication>(`/api/v1/employer/applications/${id}/workspace`, jsonBody('PATCH', patch));
+  }
+
+  async function getEmployerApplicationConversation(id: number, before?: number) {
+    return requestData<components['schemas']['EmployerApplicationConversation']>(
+      `/api/v1/employer/applications/${id}/messages${before ? `?before=${before}` : ''}`,
+    );
+  }
+
+  async function sendEmployerApplicationMessage(id: number, body: string, requestKey: string) {
+    return requestData<components['schemas']['EmployerApplicationMessage']>(
+      `/api/v1/employer/applications/${id}/messages`,
+      jsonBody('POST', {
+        body,
+        request_key: requestKey,
+      } satisfies components['schemas']['EmployerApplicationMessageSend']),
+    );
+  }
+
+  async function markEmployerApplicationRepliesRead(id: number, throughId: number) {
+    return requestData<components['schemas']['EmployerApplicationReplyReadState']>(
+      `/api/v1/employer/applications/${id}/messages/read`,
+      jsonBody('POST', { through_id: throughId } satisfies components['schemas']['EmployerApplicationRepliesRead']),
+    );
   }
 
   async function listEmployerActivity(before?: number): Promise<components['schemas']['EmployerActivity'][]> {
@@ -216,6 +275,9 @@ export function employerApi({ call, request, requestData, baseUrl }: Http) {
   }
 
   return {
+    getEmployerVacancyAnalytics,
+    getEmployerVacancyOutboundClicks,
+    recordEmployerVacancyApplyClick,
     claimCompany,
     confirmEmployerClaim,
     resendEmployerClaimCode,
@@ -223,13 +285,18 @@ export function employerApi({ call, request, requestData, baseUrl }: Http) {
     updateEmployerCompany,
     listEmployerVacancies,
     createEmployerVacancy,
+    prefillEmployerVacancy,
     updateEmployerVacancy,
     closeEmployerVacancy,
+    deleteEmployerVacancy,
     reopenEmployerVacancy,
     listEmployerApplications,
     employerApplicationCVUrl,
     moveEmployerApplication,
     updateEmployerApplicationWorkspace,
+    getEmployerApplicationConversation,
+    sendEmployerApplicationMessage,
+    markEmployerApplicationRepliesRead,
     listEmployerActivity,
     getEmployerTeam,
     inviteEmployerTeamMember,

@@ -40,8 +40,9 @@ LIMIT sqlc.arg(batch_size);
 -- Targeted description rewrite shared by the per-source description-repair workers (e.g.
 -- cmd/backfill-echojobs, cmd/backfill-descriptions): sets the description and the refreshed
 -- content_hash (recomputed in Go from the row's indexed fields with the new description) so the
--- row re-indexes. Stamps updated_at so `reindex --since` also captures it. Only the description
--- and hash move; the deterministic facets are re-derived separately by cmd/backfill-derive.
+-- row re-indexes. Stamps updated_at, which keeps the row in ListJobsUpdatedAfter's window.
+-- Only the description and hash move; the deterministic facets are re-derived separately by
+-- cmd/backfill-derive.
 UPDATE jobs
 SET description  = sqlc.arg(description),
     content_hash = sqlc.arg(content_hash),
@@ -49,13 +50,13 @@ SET description  = sqlc.arg(description),
 WHERE id = sqlc.arg(id);
 
 -- name: ListJobsUpdatedAfter :many
--- Incremental keyset scan for `reindex --since`: like ListJobsByIDAfter but only
--- rows changed at or after the cutoff. Every write path (UpsertJob, the close
--- sweeps, SetJobEnrichment, UpdateJobDerived on a fingerprint move) stamps
--- updated_at = now(), so this
--- captures new, re-crawled, closed, and re-enriched jobs — enough to bring an
--- index current without re-pushing the whole table. Returns closed rows too, so
--- the caller deletes a freshly-closed job from the index.
+-- Incremental keyset scan: like ListJobsByIDAfter but only rows changed at or after
+-- the cutoff. Currently dormant: cmd/reindex has no --since flag, so nothing outside
+-- tests calls it. Every write path (UpsertJob, the close sweeps, SetJobEnrichment,
+-- UpdateJobDerived on a fingerprint move) stamps updated_at = now(), so this captures
+-- new, re-crawled, closed, and re-enriched jobs — enough to bring an index current
+-- without re-pushing the whole table. Returns closed rows too, so the caller deletes
+-- a freshly-closed job from the index.
 SELECT *
 FROM jobs_read
 WHERE id > sqlc.arg(after_id) AND updated_at >= sqlc.arg(since)
@@ -152,6 +153,15 @@ WHERE id = $1;
 -- name: GetJobBySlug :one
 SELECT *
 FROM jobs_read
+WHERE public_slug = $1;
+
+-- name: GetJobBySlugForApplicant :one
+-- GetJobBySlug that also finds a vacancy its employer deleted (jobs_read hides it, migration
+-- 0320), for the candidate's own application history: an application that was sent stays
+-- readable after the employer removes the posting. Only for a read gated on the caller's own
+-- application; never a public one.
+SELECT *
+FROM jobs_read_all
 WHERE public_slug = $1;
 
 -- name: ListJobsBySlugCode :many
@@ -297,7 +307,7 @@ SELECT estimate_open_jobs()::bigint;
 -- list — full pasted text, and first, since this orders by created_at DESC. The route is
 -- anonymous (GET /api/v1/companies/:slug/jobs, mounted under mw.optional), so the leak
 -- needs no account at all, and the same query backs the assistant's company-jobs tool.
--- RefreshCompanyFacets already excludes private rows from companies.job_count, so before
+-- the facet recount in company_facets.sql already excludes private rows from companies.job_count, so before
 -- this clause the page contradicted its own counter.
 SELECT *
 FROM jobs_read

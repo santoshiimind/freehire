@@ -148,8 +148,8 @@ var blocks = map[string][]string{
 	},
 	"application": {
 		"agentview", "appevent", "apptimeline", "autoapply", "autoapplyorchestrate", "calmatch", "calsync",
-		"deliverywindow", "followup", "gmailsync", "ical", "inbox", "jobtracking",
-		"mailbox", "mailclassify", "mailingest", "maillink", "mailmatch", "mailrecall", "mailreply", "mailtpl",
+		"followup", "gmailsync", "ical", "inbox", "jobtracking",
+		"mailbox", "mailclassify", "mailingest", "maillink", "mailmatch", "mailrecall", "mailreply",
 		"userjob", "viewlog",
 	},
 	"search": {
@@ -166,22 +166,36 @@ var blocks = map[string][]string{
 		"linksource", "moderation", "pipeline", "rederive", "screeninganswers", "sources", "sources/aggregators", "sources/ats", "sources/kit", "sourcestats",
 		"submission", "sweep", "telegram",
 	},
+	// availability is the one calendar mentorship, buddy mocks and booking links share.
 	// socialdigest is outbound engagement like broadcast and notify, with a public audience.
 	// It reads the catalogue (job) and the view rollup (application).
 	"engage": {
-		"bookinglink", "broadcast", "buddy", "changehook", "community", "companyfeedback", "companywatch", "emailevents", "emailnotify", "emailprefs",
+		"availability", "bookinglink", "broadcast", "buddy", "changehook", "community", "companyfeedback", "companywatch", "emailevents", "emailnotify", "emailprefs",
 		// limitnudge is outbound engagement like prowelcome. The trigger (a free-tier ceiling
 		// refusal) is written by ai/plan.Store into plan_limit_hits, so it never imports ai/plan.
 		"limitnudge",
 		// maildaily is the one-optional-letter-a-day claim shared by the four optional senders
 		// (onboarding, limitnudge, broadcast, cvlifecycle); cvlifecycle is the CV letters
 		// sequence. Both exist to reach the user.
-		"maildaily", "cvlifecycle",
+		// deliverywindow is the quiet-hours and digest-time clock the notify, reminder and
+		// nudge engines share; mailtpl is the shell every outgoing mail is rendered into.
+		// foundermail is the envelope (human sender, Reply-To, news group and unsubscribe link)
+		// shared by the five first-person founder-letter senders: onboarding, limitnudge,
+		// broadcast, cvlifecycle and prowelcome. Each still owns its copy.
+		// Standard library only, and only engage imports them.
+		"maildaily", "cvlifecycle", "deliverywindow", "mailtpl", "foundermail",
+		// digest is the snapshot → render → claim → send → record loop the inbox and application
+		// digests share; each keeps its own query and mail.
+		"digest",
 		"linkedinauth", "mailpreview", "mentorship", "messaging",
 		// mentorship/busysync is named in full, per the auth/oauth convention; its sync worker
 		// reaches into application (gmailsync) as mentorship does for calendar-write consent.
 		"mentorship/busysync",
-		"applicationdigest", "inboxdigest", "notify", "nudge", "onboarding", "problemreport",
+		// batchnotify is the Telegram and email wrapper the nudge and reminder engines share.
+		// It sits above telegramnotify/emailnotify (which implement notify.Notifier) and so
+		// cannot live in notify itself, which they import.
+		"batchnotify",
+		"applicationdigest", "inboxdigest", "interviewscheduling", "notify", "nudge", "onboarding", "problemreport",
 		// ga4mp sends one sign-up event to Google Analytics, imports only the standard library,
 		// and is called by the auth handlers; a growth measurement, so engage.
 		"ga4mp",
@@ -196,7 +210,7 @@ var blocks = map[string][]string{
 		// slots is the pure availability engine (rules, expansion, slicing) shared by mentorship
 		// and buddy mock interviews; standard library only.
 		"slots",
-		"socialdigest", "subscription",
+		"socialdigest", "sponsored", "subscription",
 		"telegramnotify", "vote", "webhooknotify",
 	},
 	// atsapply and candidateprofile sit here because both reach ingest (applyform,

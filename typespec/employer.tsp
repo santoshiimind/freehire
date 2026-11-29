@@ -8,8 +8,8 @@ namespace Freehire;
 
 // The verified-employer surface (session cookie only): claiming a company, editing its
 // curated profile, publishing and closing its own vacancies, and the moderator/admin
-// review of a claim. A vacancy is the shared job view (internal/job/jobview), whose wide
-// shape belongs to search too, so it travels as an opaque value.
+// review of a claim. A vacancy is the `Job` model (job-wire.tsp, the jobview wire shape
+// shared with search).
 
 enum EmployerAccountStatus {
   pending,
@@ -68,7 +68,11 @@ model EmployerPendingClaim {
 }
 
 model EmployerClaim {
+  /** The company's name, for one the catalogue may not list yet. Ignored when `company_slug` is set. */
   company_name?: string;
+
+  /** The slug of a company the catalogue lists (`company_slug` of a job or company page). */
+  company_slug?: string;
   work_email?: string;
 }
 
@@ -86,47 +90,6 @@ model EmployerCompanyPatch {
   employee_count?: int64 | null;
   hq_country?: string | null;
   subindustry?: string | null;
-}
-
-/** `type` is "text", "boolean" or "select"; `options` are a select's choices. */
-model EmployerQuestion {
-  label?: string;
-  type?: string;
-  required?: boolean;
-  options?: string[];
-}
-
-/** `title` is required, and `url` too unless `apply_mode` is "freehire". */
-model EmployerVacancyCreate {
-  apply_mode?: string;
-  questions?: EmployerQuestion[];
-  url?: string;
-  title?: string;
-  location?: string;
-  remote?: boolean;
-  description?: string;
-  posted_at?: utcDateTime | null;
-  skills?: string[];
-  regions?: string[];
-  cities?: string[];
-  work_mode?: string;
-  employment_type?: string;
-  seniority?: string;
-  salary_min?: int64 | null;
-  salary_max?: int64 | null;
-  salary_currency?: string;
-  salary_period?: string;
-}
-
-/** An absent or null field is kept. */
-model EmployerVacancyPatch {
-  apply_mode?: string | null;
-  questions?: EmployerQuestion[] | null;
-  title?: string | null;
-  location?: string | null;
-  remote?: boolean | null;
-  description?: string | null;
-  posted_at?: utcDateTime | null;
 }
 
 model EmployerClosed {
@@ -169,11 +132,15 @@ op getEmployerCompany(): Data<EmployerCompany> | Problem;
 @patch
 op updateEmployerCompany(@body body: EmployerCompanyPatch): Data<EmployerCompany> | Problem;
 
-/** Every vacancy the caller published, newest first. */
+/**
+ * The caller's dashboard list, open first: the vacancies its team published (`source` is
+ * `employer`, editable; at most 200) and the open ones of its company collected from other
+ * sources (read-only; at most 200).
+ */
 @tag("Employer")
 @route("/employer/jobs")
 @get
-op listEmployerVacancies(): Data<unknown[]> | Problem;
+op listEmployerVacancies(): Data<Job[]> | Problem;
 
 /** Publishes, or idempotently updates the caller's own vacancy at the same URL. */
 @tag("Employer")
@@ -181,18 +148,24 @@ op listEmployerVacancies(): Data<unknown[]> | Problem;
 @post
 op createEmployerVacancy(@body body: EmployerVacancyCreate): {
   @statusCode _: 201;
-  @body body: Data<unknown>;
+  @body body: Data<Job>;
 } | Problem;
 
 @tag("Employer")
 @route("/employer/jobs/{slug}")
 @patch
-op updateEmployerVacancy(@path slug: string, @body body: EmployerVacancyPatch): Data<unknown> | Problem;
+op updateEmployerVacancy(@path slug: string, @body body: EmployerVacancyPatch): Data<Job> | Problem;
 
 @tag("Employer")
 @route("/employer/jobs/{slug}/close")
 @post
 op closeEmployerVacancy(@path slug: string): Data<EmployerClosed> | Problem;
+
+/** Deletes a vacancy the caller's team published; collected vacancies cannot be deleted. Final: reopen does not bring it back. */
+@tag("Employer")
+@route("/employer/jobs/{slug}")
+@delete
+op deleteEmployerVacancy(@path slug: string): Data<EmployerRemoved> | Problem;
 
 @tag("Employer")
 @route("/employer/jobs/{slug}/reopen")
@@ -290,6 +263,9 @@ model EmployerApplication {
 
   /** Private notes shared within the employer team. */
   employer_notes?: string;
+
+  /** A candidate reply in this conversation has not yet been read by the team. */
+  has_unread_reply?: boolean;
 
   /** When the application reached you. */
   sent_at: utcDateTime;
@@ -565,3 +541,197 @@ op listEmployerActivity(
   /** Fetch older events by passing the last event id from the previous page. */
   @query before?: string,
 ): Data<EmployerActivity[]> | Problem;
+
+/** Counts for the last 30 completed UTC days. Apply clicks begin at rollout. */
+model EmployerVacancyAnalytics {
+  /** Daily unique visitors from the page-view rollup, summed across the window. */
+  views: int64;
+  /** Apply button clicks on the vacancy page. */
+  apply_clicks: int64;
+  /** Applications delivered through Freehire. */
+  applications: int64;
+}
+
+/** Analytics for an active company team's own vacancy, including closed vacancies. */
+@summary("Read a vacancy's last 30 completed days of engagement.")
+@opExample(#{
+  parameters: #{ slug: "platform-engineer-acme-9f3c" },
+  returnType: #{ data: #{ views: 40, apply_clicks: 10, applications: 3 } },
+})
+@tag("Employer")
+@route("/employer/jobs/{slug}/analytics")
+@get
+op getEmployerVacancyAnalytics(
+  /** The employer-authored vacancy's public slug. */
+  @path slug: string,
+): Data<EmployerVacancyAnalytics> | Problem;
+
+model EmployerOutboundDay {
+  /** UTC day, `YYYY-MM-DD`. */
+  day: string;
+
+  /** Human clicks through the freehire redirect to the employer's site that day. */
+  clicks: int64;
+
+  /** Distinct visitors that day. */
+  visitors: int64;
+}
+
+model EmployerOutboundCount {
+  /** The country code (`CF-IPCountry`) or the surface (`web`, `mcp`, `ojcp`, `assistant`, `email`, `telegram`, `api`, `other`). Empty when unknown. */
+  key: string;
+
+  clicks: int64;
+}
+
+model EmployerOutboundClicks {
+  /** Days with at least one click, oldest first. */
+  days: EmployerOutboundDay[];
+
+  /** Most clicks first. */
+  countries: EmployerOutboundCount[];
+
+  /** Most clicks first. */
+  sources: EmployerOutboundCount[];
+
+  /** Clicks in the range. */
+  clicks: int64;
+
+  /** Visitors in the range, one per visitor per day. */
+  visitors: int64;
+}
+
+/** Human clicks that freehire sent to the employer's site for the team's own vacancy; bots are excluded. */
+@summary("Read a vacancy's outbound clicks by day, country and source.")
+@opExample(#{
+  parameters: #{ slug: "platform-engineer-acme-9f3c", from: "2026-11-01", to: "2026-11-30" },
+  returnType: #{
+    data: #{
+      days: #[#{ day: "2026-11-20", clicks: 12, visitors: 9 }],
+      countries: #[#{ key: "DE", clicks: 12 }],
+      sources: #[#{ key: "web", clicks: 12 }],
+      clicks: 12,
+      visitors: 9,
+    },
+  },
+})
+@tag("Employer")
+@route("/employer/jobs/{slug}/outbound-clicks")
+@get
+op getEmployerVacancyOutboundClicks(
+  /** The employer-authored vacancy's public slug. */
+  @path slug: string,
+  /** First UTC day, inclusive. Defaults to 29 days before `to`. (e.g. `2026-11-01`) */
+  @query from?: string,
+  /** Last UTC day, inclusive. Defaults to today. At most 366 days after `from`. (e.g. `2026-11-30`) */
+  @query to?: string,
+): Data<EmployerOutboundClicks> | Problem;
+
+/** Records an Apply button click on an open, public employer vacancy. */
+@summary("Record a vacancy Apply click.")
+@opExample(#{ parameters: #{ slug: "platform-engineer-acme-9f3c" } })
+@useAuth(NoAuth)
+@extension("x-audience", "hidden")
+@tag("Employer")
+@route("/jobs/{slug}/apply-click")
+@post
+op recordEmployerVacancyApplyClick(
+  /** The employer-authored vacancy's public slug. */
+  @path slug: string,
+): NoContentResponse | Problem;
+
+enum EmployerApplicationMessageStatus {
+  sending,
+  sent,
+  failed,
+  received,
+}
+
+/** One email in a delivered application's conversation. */
+model EmployerApplicationMessage {
+  id: int64;
+  body: string;
+  status: EmployerApplicationMessageStatus;
+
+  /** When this message first entered the conversation. */
+  created_at: utcDateTime;
+
+  /** Outgoing only. Use the same key and body to retry the same send. */
+  request_key?: string;
+}
+
+model EmployerApplicationConversation {
+  /** Most recent first. */
+  messages: EmployerApplicationMessage[];
+
+  /** Fetch older messages with the ID of the last message as before. */
+  has_more: boolean;
+
+  /** The candidate has a confirmed address and the mail transport is configured. */
+  can_send: boolean;
+}
+
+model EmployerApplicationMessageSend {
+  /** The plain-text email to the candidate. */
+  @minLength(1)
+  @maxLength(2000)
+  body: string;
+
+  /** A UUID generated once per outgoing message. Reuse it on retry. */
+  @minLength(36)
+  @maxLength(36)
+  request_key: string;
+}
+
+model EmployerApplicationRepliesRead {
+  /** The newest message ID the team has seen in this application. */
+  through_id: int64;
+}
+
+model EmployerApplicationReplyReadState {
+  /** True when a newer reply arrived after the messages the team has seen. */
+  has_unread_reply: boolean;
+}
+
+/** Read the private email conversation for a delivered application in your company. */
+@summary("Read an application conversation")
+@tag("Employer")
+@opExample(#{ parameters: #{ id: "42" } })
+@route("/employer/applications/{id}/messages")
+@get
+op getEmployerApplicationConversation(
+  /** The application's ID. */
+  @path id: string,
+  /** Fetch messages older than this message ID. */
+  @query before?: int64,
+): Data<EmployerApplicationConversation> | Problem;
+
+/** Send a plain-text email to the candidate without changing their application stage. */
+@summary("Email a candidate")
+@tag("Employer")
+@opExample(#{ parameters: #{
+  id: "42",
+  body: #{
+    body: "Are you available next Tuesday?",
+    request_key: "00000000-0000-4000-8000-000000000001",
+  },
+} })
+@route("/employer/applications/{id}/messages")
+@post
+op sendEmployerApplicationMessage(
+  /** The application's ID. */
+  @path id: string,
+  @body body: EmployerApplicationMessageSend,
+): Data<EmployerApplicationMessage> | Problem;
+
+/** Acknowledge the candidate replies the company team has seen up through this message. */
+@summary("Mark candidate replies as read")
+@tag("Employer")
+@opExample(#{ parameters: #{ id: "42", body: #{ through_id: 17 } } })
+@route("/employer/applications/{id}/messages/read")
+@post
+op markEmployerApplicationRepliesRead(
+  /** The application's ID. */
+  @path id: string,
+  @body body: EmployerApplicationRepliesRead,
+): Data<EmployerApplicationReplyReadState> | Problem;

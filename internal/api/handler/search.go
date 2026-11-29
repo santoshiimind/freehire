@@ -4,12 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"maps"
 	"net/url"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -18,6 +16,7 @@ import (
 	"github.com/strelov1/freehire/internal/application/agentview"
 	"github.com/strelov1/freehire/internal/dict/skillvec"
 	"github.com/strelov1/freehire/internal/engage/companywatch"
+	"github.com/strelov1/freehire/internal/engage/sponsored"
 	"github.com/strelov1/freehire/internal/identity/auth"
 	"github.com/strelov1/freehire/internal/identity/userprofile"
 	"github.com/strelov1/freehire/internal/job/formeremployer"
@@ -25,7 +24,6 @@ import (
 	"github.com/strelov1/freehire/internal/platform/cache"
 	"github.com/strelov1/freehire/internal/platform/db"
 	"github.com/strelov1/freehire/internal/search/search"
-	"github.com/strelov1/freehire/internal/search/suggest"
 )
 
 // searchHandlers serves the Meilisearch-backed job search surfaces: the keyword
@@ -64,12 +62,23 @@ type searchHandlers struct {
 	// watchlist reads a signed-in caller's company watchlist, which `watchlist=true`
 	// narrows to. Nil leaves the param unread, and reported in meta.ignored_params.
 	watchlist watchlistLookup
+	// newHiring reads the companies that just started hiring, which `new_hiring=true`
+	// narrows to. Nil leaves the param unread, and reported in meta.ignored_params.
+	newHiring newHiringLookup
 	// seen reads the jobs a signed-in caller has already opened, for /jobs/search's
 	// hide_seen. Nil leaves the param unhonoured, and reported as such.
 	seen seenJobs
 	// removals reads which of a page's jobs are already closed but still indexed. Nil
 	// skips the check, which is how a search without a database behind it runs.
 	removals pendingRemovals
+	// sponsoredKey signs the click tokens of paid placements; empty switches them off.
+	sponsoredKey []byte
+	// clicks serves the paid-click redirect; nil when paid placements are off.
+	clicks *sponsoredClicks
+	// serving resolves a sponsored hit to its campaign (and the index to what serves today).
+	serving search.ServingReader
+	// impressions counts the paid slots served; nil counts nothing.
+	impressions *sponsored.Impressions
 }
 
 // profileReader loads a caller's profile. *userprofile.Service satisfies it; tests
@@ -89,14 +98,10 @@ func newSearchHandlers(search searcher, facets facetCounter, queries *db.Queries
 		h.companyNames = queries
 		h.formerEmployers = formeremployer.NewStore(queries)
 		h.watchlist = companywatch.New(queries)
+		h.newHiring = queries
 	}
 	return h
 }
-
-// searchRecordTimeout bounds the fire-and-forget demand write. Short: it is one
-// upsert on a small table, and a write still running past this is a database in
-// trouble rather than a slow row.
-const searchRecordTimeout = 5 * time.Second
 
 func (h *searchHandlers) register(api fiber.Router, mw middleware, contract fiber.Handler) {
 	// Literal routes are registered before the /jobs/:slug param route (see
@@ -174,7 +179,8 @@ func (h *searchHandlers) SearchJobs(ctx context.Context, _ apigen.SearchJobsPara
 	private := match != nil ||
 		(userID != 0 && !seenIgnored && wantsParam(vals, hideSeenParam)) ||
 		(userID != 0 && !appliedIgnored && wantsParam(vals, hideAppliedCompaniesParam))
-	out, err := h.runJobSearch(ctx, vals, userID, seen, appliedFrag, match)
+	data := isDataPlanRequest(ctx)
+	out, err := h.runJobSearch(ctx, vals, userID, seen, appliedFrag, match, !data)
 	if errors.Is(err, context.DeadlineExceeded) {
 		return nil, fiber.NewError(fiber.StatusServiceUnavailable, "search temporarily unavailable")
 	}
@@ -197,7 +203,9 @@ func (h *searchHandlers) SearchJobs(ctx context.Context, _ apigen.SearchJobsPara
 		views[i] = hit.Job
 	}
 	h.attachGhost(ctx, res.Hits, views)
-	data, err := marshalRaws(views)
+	h.markSponsored(res.Hits, views, out.ads)
+	hideOrigins(ctx, views)
+	raws, err := marshalRaws(views)
 	if err != nil {
 		return nil, err
 	}
@@ -212,8 +220,8 @@ func (h *searchHandlers) SearchJobs(ctx context.Context, _ apigen.SearchJobsPara
 		meta.TotalIsLowerBound = apigen.NewOptBool(true)
 	}
 	return &apigen.JobSearchPageHeaders{
-		CacheControl: optString(privateCacheControl(private || out.private)),
-		Response:     apigen.JobSearchPage{Data: data, Meta: meta},
+		CacheControl: optString(privateCacheControl(data || private || out.private)),
+		Response:     apigen.JobSearchPage{Data: raws, Meta: meta},
 	}, nil
 }
 
@@ -245,9 +253,13 @@ type jobSearchOutcome struct {
 	formerEmployers bool
 	// watchlist is the same for `watchlist=true`.
 	watchlist bool
+	// newHiring is the same for `new_hiring=true`.
+	newHiring bool
 	// private is set by runJobSearch when either of those was applied: the answer is
 	// one person's own.
 	private bool
+	// ads names the paid hits placed in res.Hits; the zero value places none.
+	ads sponsoredAds
 }
 
 // own is the endpoint's own params for this request: base, plus former_employers and
@@ -262,6 +274,9 @@ func (o jobSearchOutcome) own(base []string) []string {
 	if o.watchlist {
 		out = append(out, search.WatchlistParam)
 	}
+	if o.newHiring {
+		out = append(out, newHiringParam)
+	}
 	return out
 }
 
@@ -275,7 +290,7 @@ func (o jobSearchOutcome) own(base []string) []string {
 // personal is the applied-company exclusion fragment; empty leaves the result unchanged.
 // match, when set, keeps only postings at or above the caller's minimum skill match (see
 // skillMatchFilter).
-func (h *searchHandlers) runJobSearch(ctx context.Context, vals url.Values, userID int64, exclude []int64, personal string, match *skillMatchFilter) (jobSearchOutcome, error) {
+func (h *searchHandlers) runJobSearch(ctx context.Context, vals url.Values, userID int64, exclude []int64, personal string, match *skillMatchFilter, withSponsored bool) (jobSearchOutcome, error) {
 	if h.search == nil {
 		return jobSearchOutcome{}, fiber.NewError(fiber.StatusServiceUnavailable, "search is not available")
 	}
@@ -300,7 +315,7 @@ func (h *searchHandlers) runJobSearch(ctx context.Context, vals url.Values, user
 	if err != nil {
 		return jobSearchOutcome{}, err
 	}
-	out, err := h.executeJobSearch(ctx, vals, jobSearchInput{limit: limit, offset: offset, former: former, hasFormer: formerApplied, watch: watch, hasWatch: watchApplied, vector: h.matchVectorFor(ctx, userID, vals), exclude: exclude, personal: personal, match: match})
+	out, err := h.executeJobSearch(ctx, vals, jobSearchInput{limit: limit, offset: offset, former: former, hasFormer: formerApplied, watch: watch, hasWatch: watchApplied, vector: h.matchVectorFor(ctx, userID, vals), exclude: exclude, personal: personal, match: match, sponsored: withSponsored})
 	// Both are one person's own sets; no shared cache may keep the answer.
 	out.private = formerApplied || watchApplied
 	return out, err
@@ -317,17 +332,25 @@ type jobSearchInput struct {
 	personal      string
 	strict        bool
 	match         *skillMatchFilter
+	// sponsored asks for the paid slots (see sponsoredPlacement); only the public job search does.
+	sponsored bool
 }
 
 func (h *searchHandlers) executeJobSearch(ctx context.Context, vals url.Values, in jobSearchInput) (jobSearchOutcome, error) {
 	limit, offset := in.limit, in.offset
 	vector, exclude, personal, strict := in.vector, in.exclude, in.personal, in.strict
 
+	newHiring, hasNewHiring, err := h.newHiringSlugsFor(ctx, vals)
+	if err != nil {
+		return jobSearchOutcome{}, err
+	}
 	companies, companiesApplied := personalCompanies(in.former, in.hasFormer, in.watch, in.hasWatch)
+	// The same intersection: a posting must be at a company in every set asked for.
+	companies, companiesApplied = personalCompanies(companies, companiesApplied, newHiring, hasNewHiring)
 	if companiesApplied && len(companies) == 0 {
 		// Narrow to nothing rather than drop the filter: the set the caller asked for is
 		// empty, and searching without it would answer with strangers.
-		return jobSearchOutcome{limit: limit, offset: offset, formerEmployers: in.hasFormer, watchlist: in.hasWatch}, nil
+		return jobSearchOutcome{limit: limit, offset: offset, formerEmployers: in.hasFormer, watchlist: in.hasWatch, newHiring: hasNewHiring}, nil
 	}
 
 	sort := searchSortValues(vals, vector != nil)
@@ -354,10 +377,17 @@ func (h *searchHandlers) executeJobSearch(ctx context.Context, vals url.Values, 
 		return jobSearchOutcome{}, fmt.Errorf("search fields cannot be enforced")
 	}
 	dropped := qFieldsIgnored
-	var (
-		res search.SearchResult
-		err error
-	)
+	// The paid twin runs alongside under its own short deadline. Never for a personal ranking
+	// (match sort or minimum skill match) nor for a page too small for the slots (company OG image).
+	var adCh <-chan []sponsored.Pick
+	adPlacement := ""
+	if in.sponsored && in.match == nil && vector == nil && limit >= sponsoredSlots && h.sponsoredEnabled() {
+		if adPlacement = sponsoredPlacement(vals, offset); adPlacement != "" {
+			adCh = h.startSponsored(ctx, params)
+		}
+	}
+	var res search.SearchResult
+	degraded := false
 	if in.match != nil {
 		res, err = in.match.scan(ctx, h.search, params)
 	} else {
@@ -387,52 +417,34 @@ func (h *searchHandlers) executeJobSearch(ctx context.Context, vals url.Values, 
 		// Which single param Meilisearch minded is not knowable from its own
 		// error, so every active filter param is reported rather than a guess.
 		dropped = append(dropped, search.ActiveFilterParams(vals)...)
+		degraded = true
 	}
 
 	res = h.dropPendingRemovals(ctx, res)
 	h.recordQuery(vals.Get("q"))
+	var ads sponsoredAds
+	if adCh != nil {
+		// A filter the retry above dropped made the paid search fail the same way: no ads then.
+		picks := <-adCh
+		if len(picks) > 0 && !degraded {
+			slots := sponsoredSearchSlots
+			if adPlacement == sponsored.PlacementCompany {
+				slots = sponsoredCompanySlots
+			}
+			res.Hits = placeSponsored(res.Hits, picks, slots)
+			ads = sponsoredAds{campaigns: make(map[int64]int64, len(picks)), placement: adPlacement}
+			for _, p := range picks {
+				ads.campaigns[p.Doc.ID] = p.CampaignID
+				h.impressions.Add(p.CampaignID, time.Now())
+			}
+		}
+	}
 	return jobSearchOutcome{
-		res: res, limit: limit, offset: offset, dropped: dropped,
+		res: res, limit: limit, offset: offset, dropped: dropped, ads: ads,
 		formerEmployers: in.hasFormer,
 		watchlist:       in.hasWatch,
+		newHiring:       hasNewHiring,
 	}, nil
-}
-
-// recordQuery notes what the catalogue was asked for, so the suggestion dictionary can
-// rank by demand rather than only by supply.
-//
-// Three properties, all deliberate:
-//
-//   - It CANNOT fail the search. A write error is logged and discarded: the result is
-//     what the visitor asked for and this is a by-product.
-//   - It CANNOT delay the response. It runs on its own goroutine with its own bounded
-//     context, because c.Context() is released when the handler returns.
-//   - It identifies nobody. The row is the phrase and a counter; no user, no session,
-//     no address — and `Recordable` refuses text that is not a search phrase at all,
-//     so a pasted email address or job description never reaches the table.
-//
-// The key is the same normalisation the builder applies to mined titles, so a typed
-// query and the title it names land on one row.
-func (h *searchHandlers) recordQuery(raw string) {
-	q := demandKey(raw)
-	if !suggest.Recordable(q) || h.queries == nil {
-		return
-	}
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), searchRecordTimeout)
-		defer cancel()
-		if err := h.queries.RecordSearchQuery(ctx, q); err != nil {
-			log.Printf("search: record query: %v", err)
-		}
-	}()
-}
-
-// demandKey normalises a raw `q` into the same key suggest.Title gives a mined posting title. A query wrapped in a matching pair of `"` (a title suggestion click) is unwrapped first, since that is Meilisearch quoting, not part of the phrase; any other quoting is left alone.
-func demandKey(raw string) string {
-	if len(raw) >= 2 && strings.HasPrefix(raw, `"`) && strings.HasSuffix(raw, `"`) {
-		raw = raw[1 : len(raw)-1]
-	}
-	return suggest.Title(raw)
 }
 
 // buildSearchFilter turns the request's facet query params into a Meilisearch

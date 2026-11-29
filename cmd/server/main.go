@@ -30,6 +30,7 @@ import (
 	"github.com/strelov1/freehire/internal/application/agentview"
 	"github.com/strelov1/freehire/internal/candidate/cv"
 	"github.com/strelov1/freehire/internal/candidate/matchanalysis"
+	"github.com/strelov1/freehire/internal/engage/sponsored"
 	"github.com/strelov1/freehire/internal/identity/apiusage"
 	appleauth "github.com/strelov1/freehire/internal/identity/auth/apple"
 	"github.com/strelov1/freehire/internal/identity/auth/oauth"
@@ -346,49 +347,63 @@ func runServer(cfg config.Settings) error {
 		apiUsage.Run(usageCtx, apiUsageFlushInterval)
 	}()
 
+	// Served paid slots, buffered like the API usage counts above and flushed on the same terms.
+	sponsoredImpressions := sponsored.NewImpressions(db.New(pool))
+	impressionsCtx, stopImpressions := context.WithCancel(context.Background())
+	defer stopImpressions()
+	impressionsDone := make(chan struct{})
+	go func() {
+		defer close(impressionsDone)
+		sponsoredImpressions.Run(impressionsCtx, apiUsageFlushInterval)
+	}()
+
 	handler.Register(app, handler.Config{
-		Pool:                        pool,
-		AgentViews:                  agentViews,
-		APIUsage:                    apiUsage,
-		Cache:                       cache.NewRedisCache(redisClient),
-		FrontendOrigin:              cfg.FrontendOrigin,
-		AuthIntrospectionSecret:     cfg.AuthIntrospectionSecret,
-		JWTSecret:                   cfg.JWTSecret,
-		JWTTTL:                      cfg.JWTTTL,
-		CookieSecure:                cfg.CookieSecure,
-		CookieDomains:               cfg.CookieDomains,
-		OAuthRegistry:               oauthRegistry,
-		AuthV2Enabled:               cfg.AuthV2Enabled,
-		MeFeedEnabled:               cfg.MeFeedEnabled,
-		MobileAuthCallbacks:         cfg.MobileAuthCallbacks,
-		RecentAuthTTL:               cfg.RecentAuthTTL,
-		AppleNative:                 appleNative,
-		AppleGrantKeys:              appleGrantKeys,
-		GmailConnector:              gmailConnector,
-		GmailCipher:                 gmailCipher,
-		OJCPSigner:                  ojcpSigner,
-		MailboxDomain:               cfg.MailboxDomain,
-		Search:                      searchClient,
-		Suggest:                     suggestSvc,
-		Blob:                        blobStore,
-		Export:                      exportBucket,
-		TypstBin:                    cfg.TypstBin,
-		DirectApplyDailyLimit:       directApplyLimit,
-		CVEditAllowBulletTruncation: cfg.CVEditAllowBulletTruncation,
-		TracerLinkSalt:              cfg.TracerLinkSalt,
-		LLM:                         llmClient,
-		AssistantLLM:                assistantLLM,
-		SearchIntentLLM:             intentLLM,
-		ResumeExtractLLM:            resumeExtractLLM,
-		SupportLLM:                  supportLLM,
-		SupportReplyTo:              cfg.OnboardingReplyTo,
-		TypesafeAPIKey:              cfg.TypesafeAPIKey,
-		AssistantMaxSteps:           cfg.AssistantMaxSteps,
-		AssistantMaxPrompt:          cfg.AssistantMaxPrompt,
-		LLMKeys:                     llmKeys,
-		Speech:                      speechClient,
-		Realtime:                    realtimeClient,
-		InterviewAudio:              interviewAudio,
+		SponsoredClickKey:              sponsored.ClickKeyFromEnv(),
+		SponsoredImpressions:           sponsoredImpressions,
+		Pool:                           pool,
+		AgentViews:                     agentViews,
+		APIUsage:                       apiUsage,
+		Cache:                          cache.NewRedisCache(redisClient),
+		FrontendOrigin:                 cfg.FrontendOrigin,
+		AuthIntrospectionSecret:        cfg.AuthIntrospectionSecret,
+		JWTSecret:                      cfg.JWTSecret,
+		JWTTTL:                         cfg.JWTTTL,
+		CookieSecure:                   cfg.CookieSecure,
+		CookieDomains:                  cfg.CookieDomains,
+		OAuthRegistry:                  oauthRegistry,
+		AuthV2Enabled:                  cfg.AuthV2Enabled,
+		MeFeedEnabled:                  cfg.MeFeedEnabled,
+		MobileAuthCallbacks:            cfg.MobileAuthCallbacks,
+		RecentAuthTTL:                  cfg.RecentAuthTTL,
+		AppleNative:                    appleNative,
+		AppleGrantKeys:                 appleGrantKeys,
+		GmailConnector:                 gmailConnector,
+		GmailCipher:                    gmailCipher,
+		InterviewSchedulingEnabled:     cfg.InterviewSchedulingEnabled,
+		InterviewSchedulingPilotUserID: cfg.InterviewSchedulingPilotUserID,
+		OJCPSigner:                     ojcpSigner,
+		MailboxDomain:                  cfg.MailboxDomain,
+		Search:                         searchClient,
+		Suggest:                        suggestSvc,
+		Blob:                           blobStore,
+		Export:                         exportBucket,
+		TypstBin:                       cfg.TypstBin,
+		DirectApplyDailyLimit:          directApplyLimit,
+		CVEditAllowBulletTruncation:    cfg.CVEditAllowBulletTruncation,
+		TracerLinkSalt:                 cfg.TracerLinkSalt,
+		LLM:                            llmClient,
+		AssistantLLM:                   assistantLLM,
+		SearchIntentLLM:                intentLLM,
+		ResumeExtractLLM:               resumeExtractLLM,
+		SupportLLM:                     supportLLM,
+		SupportReplyTo:                 cfg.OnboardingReplyTo,
+		TypesafeAPIKey:                 cfg.TypesafeAPIKey,
+		AssistantMaxSteps:              cfg.AssistantMaxSteps,
+		AssistantMaxPrompt:             cfg.AssistantMaxPrompt,
+		LLMKeys:                        llmKeys,
+		Speech:                         speechClient,
+		Realtime:                       realtimeClient,
+		InterviewAudio:                 interviewAudio,
 
 		TelegramBotToken:      cfg.TelegramBotToken,
 		TelegramBotUsername:   cfg.TelegramBotUsername,
@@ -451,6 +466,11 @@ func runServer(cfg config.Settings) error {
 	defer cancelFlush()
 	if err := apiUsage.Flush(flushCtx); err != nil {
 		log.Printf("apiusage: final flush: %v", err)
+	}
+	stopImpressions()
+	<-impressionsDone
+	if err := sponsoredImpressions.Flush(flushCtx); err != nil {
+		log.Printf("sponsored: final impressions flush: %v", err)
 	}
 	if shutdownErr != nil {
 		return fmt.Errorf("shutdown: %w", shutdownErr)

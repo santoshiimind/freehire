@@ -3,9 +3,12 @@
   import {
     type FilterStore,
     savedSearchQuery,
+    unsavableFilter,
     displayQuery,
     appliesWorkModeRemoteAnywhere,
     workModeRemoteLabel,
+    appliesCountriesOnly,
+    COUNTRIES_ONLY_LABEL,
   } from '#lib/filters.js';
   import { experienceLabel, freshnessLabel, salaryLabel } from '#lib/filterControls.js';
   import { unsummarized } from '#lib/filterSummary.js';
@@ -39,6 +42,7 @@
   // The current filters as the saved-search / alert target. The ordering is view-only
   // and savedSearchQuery drops it, so reordering the feed never marks this dirty.
   const current = $derived(savedSearchQuery(store.value));
+  const unsavable = $derived(unsavableFilter(store.value));
 
   function valueLabel(param: string, value: string): string {
     const def = FACETS.find((d) => d.param === param);
@@ -93,13 +97,22 @@
 
     facetGroup('category', 'Specialization');
     facetGroup('ai_archetype', 'AI Specialization');
-    // Location: regions + countries + metros + cities under one heading.
-    push('Location', [
+    // Location: regions + countries + metros + cities under one heading, plus the
+    // country-only modifier when it is actually narrowing.
+    const location = [
       ...facetChips('regions'),
       ...facetChips('countries'),
       ...facetChips('metros'),
       ...facetChips('cities'),
-    ]);
+    ];
+    if (appliesCountriesOnly(f))
+      location.push({
+        key: 'countries_only',
+        text: COUNTRIES_ONLY_LABEL,
+        exclude: false,
+        remove: () => store.setCountriesOnly(false),
+      });
+    push('Location', location);
 
     if (!exclude.includes('seniority')) {
       const seniority = facetChips('seniority');
@@ -150,6 +163,15 @@
           text: 'Your former employers',
           exclude: false,
           remove: () => store.setFormerEmployers(false),
+        },
+      ]);
+    if (f.newHiring)
+      push('Just started hiring', [
+        {
+          key: 'new_hiring',
+          text: 'Just started hiring',
+          exclude: false,
+          remove: () => store.setNewHiring(false),
         },
       ]);
     if (f.watchlist && isAuthenticated())
@@ -250,8 +272,8 @@
 
 <FilterSummaryShell {groups} active={store.active} onReset={() => store.clear()} {onOpen} {description}>
   {#snippet afterButton()}
-    {#if canSave && store.value.formerEmployers}
-      <p class="text-sm text-muted-foreground">Turn off Hiring again to save this search or set up alerts.</p>
+    {#if canSave && unsavable}
+      <p class="text-sm text-muted-foreground">Turn off {unsavable} to save this search or set up alerts.</p>
     {:else if canSave && store.active > 0}
       <!-- Only once a filter is set: on the bare feed the button saved nothing and was the
            heaviest control in an otherwise empty panel. Any active filter counts, a minimum

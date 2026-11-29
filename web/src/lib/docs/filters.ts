@@ -127,6 +127,13 @@ export const FILTER_EXTRAS: FilterRow[] = [
       'true — signed in only; an empty watchlist matches nothing. Anonymous, it is reported in meta.ignored_params. Kept in a saved search, so `watchlist=true` is the alert for new postings at the companies you follow. `/jobs/facets` never applies this filter, so its counts ignore it',
   },
   {
+    param: 'new_hiring',
+    type: 'boolean',
+    label: 'Just started hiring: companies that began hiring this month',
+    values:
+      'true — companies with nothing open for the 90 days before the last 30 that then posted, recomputed daily (the companies `/insights/companies?sort=new` lists, without its `min_open` floor); empty until the first daily run. Not applied by alerts or by `/jobs/facets`, so its counts ignore it',
+  },
+  {
     param: 'salary_min',
     type: 'integer',
     label: 'Minimum salary',
@@ -220,6 +227,13 @@ export const FILTER_EXTRAS: FilterRow[] = [
     values:
       'ISO 3166-1 alpha-2 codes, as countries — bound the remote arm of work_mode_remote_anywhere, ORed with work_mode_remote_regions. Read only while it is in force',
   },
+  {
+    param: 'countries_only',
+    type: 'boolean',
+    label: 'Hide remote jobs open to many countries',
+    values:
+      'true — drops postings open to more than one country unless they are hybrid or onsite, so a worldwide remote role that merely lists the selected country among many disappears while offices in several countries stay. Read only beside an included `countries` value; alone it changes nothing',
+  },
 ];
 
 /** How the cross-facet modifiers behave — they apply to every string facet. */
@@ -251,6 +265,28 @@ export const COMPANY_FILTERS: FilterRow[] = [
     values: values.length > 30 ? `e.g. ${values.slice(0, 5).join(', ')}` : valuesOf(f.options),
   };
 });
+// API-only: the SPA's catalogue does not render it.
+COMPANY_FILTERS.push({
+  param: 'hq_country',
+  label: 'Headquarters country',
+  values:
+    'ISO 3166-1 alpha-2 codes, any case — where the company is headquartered, as opposed to `countries` (where its open jobs are)',
+});
+COMPANY_FILTERS.push(
+  {
+    param: 'employee_count_min',
+    type: 'integer',
+    label: 'Minimum headcount',
+    values:
+      'A non-negative integer, inclusive — the headcount of the company itself, as opposed to `company_size` (the size bands of its postings); a company with no known headcount never matches',
+  },
+  {
+    param: 'employee_count_max',
+    type: 'integer',
+    label: 'Maximum headcount',
+    values: 'A non-negative integer, inclusive; combine with `employee_count_min` for a range',
+  },
+);
 
 /** Worked filter recipes shown as ready-to-run examples. */
 export interface Recipe {

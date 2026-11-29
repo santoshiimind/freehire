@@ -17,6 +17,9 @@ func companyListItemFromRow(r db.ListCompaniesRow) apigen.CompanyListItem {
 		Tagline:            nilString(pgconv.TextPtr(r.Tagline)),
 		Industries:         r.Industries,
 		HqCountry:          nilString(pgconv.TextPtr(r.HqCountry)),
+		Website:            nilString(presentOrNil(r.Website)),
+		Linkedin:           nilString(presentOrNil(r.Linkedin)),
+		EmployeeCount:      nilInt64(int4Ptr(r.EmployeeCount)),
 		Collections:        r.Collections,
 		FeedbackCount:      int64(r.FeedbackCount),
 		FeedbackRatingAvg:  nilFloat32Ptr(pgconv.Float4Ptr(r.FeedbackRatingAvg)),
@@ -35,17 +38,13 @@ func companyListItemFromDoc(d search.CompanyDocument) apigen.CompanyListItem {
 		Tagline:           nilString(presentOrNil(d.Tagline)),
 		Industries:        orEmpty(d.Industries),
 		HqCountry:         nilString(presentOrNil(d.HqCountry)),
+		Website:           nilString(presentOrNil(d.Website)),
+		Linkedin:          nilString(presentOrNil(d.LinkedIn)),
+		EmployeeCount:     nilInt64(int32Ptr(d.EmployeeCount)),
 		Collections:       orEmpty(d.Collections),
 		FeedbackCount:     int64(d.FeedbackCount),
 		FeedbackRatingAvg: nilFloat32Ptr(presentOrNilFloat(d.FeedbackRatingAvg)),
 	}
-}
-
-func nilFloat32Ptr(p *float32) apigen.NilFloat32 {
-	if p == nil {
-		return apigen.NilFloat32{Null: true}
-	}
-	return apigen.NewNilFloat32(*p)
 }
 
 // presentOrNilFloat treats 0 as absent — CompanyDocument's "no rating" sentinel
@@ -55,14 +54,6 @@ func presentOrNilFloat(f float32) *float32 {
 		return nil
 	}
 	return &f
-}
-
-// presentOrNil treats the empty string as absent — the search document's way of spelling NULL.
-func presentOrNil(s string) *string {
-	if s == "" {
-		return nil
-	}
-	return &s
 }
 
 // orEmpty normalizes a nil array so it serializes as [] rather than null.

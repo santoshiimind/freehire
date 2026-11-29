@@ -21,6 +21,8 @@ export interface CompanyDetail {
   company: Company;
   jobs: Job[];
   referral_available: boolean;
+  // Typed from the contract so a rename there breaks this build; the server always sends it.
+  company_claimed: NonNullable<components['schemas']['CompanyPage']['company_claimed']>;
   response?: CompanyResponse;
   parent?: CompanyRef;
   subsidiaries?: CompanyRef[];
@@ -75,6 +77,7 @@ export interface InsightRoleCountries {
  *  last 30 days and, for competition and time to close, the 30 before. `web/src/lib/rolePulse.ts` turns them into the
  *  page's figures and decides which are too thin to show. */
 export type InsightRolePulse = components['schemas']['RolePulse'];
+export type InsightRoleDemandPoint = components['schemas']['RoleDemandPoint'];
 
 export type InsightRole = Omit<components['schemas']['RoleInsight'], 'coverage'> & {
   /** Present only for a signed-in caller. Zeroed rather than absent when they hold no

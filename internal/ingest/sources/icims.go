@@ -3,9 +3,9 @@ package sources
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 
+	"github.com/MoeForge/moego/regexp"
 	"golang.org/x/net/html"
 )
 
@@ -36,28 +36,29 @@ func (icims) Provider() string { return "icims" }
 func (icims) FullBoardListing() {}
 
 func (s icims) Fetch(ctx context.Context, e CompanyEntry) ([]Job, error) {
-	host := icimsHost(e.Board)
+	host := IcimsHost(e.Board)
 	locs, err := s.jobLocs(ctx, host, e.Board)
 	if err != nil {
 		return nil, err
 	}
 
 	// Each job's posting comes from its own iframe-fragment fetch, fanned out under a
-	// bounded pool. vanity boards (careers-home) build the fragment URL differently.
-	vanity := icimsVanity(e.Board)
+	// bounded pool.
 	return fetchDetails(locs, defaultDetailWorkers, func(loc string) (Job, bool) {
-		return s.detail(ctx, e, host, vanity, loc)
+		return s.detail(ctx, e, host, loc)
 	}), nil
 }
 
-// icimsVanity reports whether the board is a full vanity host (contains a dot) rather than a
-// bare iCIMS slug. A vanity site (e.g. careers.docusign.com) runs the newer "careers-home"
-// product: its sitemap is an index and its job detail lives at /careers-home/jobs/<id>.
+// icimsVanity reports whether the board is a full host (contains a dot) rather than a bare
+// iCIMS slug: an own domain (careers.docusign.com) or a full *.icims.com host. It decides
+// only the host; which product the site runs is read from its sitemap locs (see detail).
 func icimsVanity(board string) bool { return strings.Contains(board, ".") }
 
-// icimsHost resolves the board to the host the endpoints use: a vanity board is itself the
-// host; a bare slug forms the classic "careers-<slug>.icims.com".
-func icimsHost(board string) string {
+// IcimsHost resolves the board to the host the endpoints use: a vanity board is itself the
+// host; a bare slug forms the classic "careers-<slug>.icims.com". Exported for
+// cmd/harvest-boards, whose prober must address the same host the adapter crawls: rebuilding a
+// vanity board as "careers-<board>" would resolve nowhere and report a live board dead.
+func IcimsHost(board string) string {
 	if icimsVanity(board) {
 		return board
 	}
@@ -97,12 +98,13 @@ func (s icims) jobLocs(ctx context.Context, host, board string) ([]string, error
 // A fragment the platform reports gone is dropped (ok=false); one this crawl merely could not
 // read comes back as an unreadableDetail marker, since the fragment is this adapter's only
 // source for the posting and a dropped one is indistinguishable from a posting taken down.
-func (s icims) detail(ctx context.Context, e CompanyEntry, host string, vanity bool, loc string) (Job, bool) {
+func (s icims) detail(ctx context.Context, e CompanyEntry, host, loc string) (Job, bool) {
 	id := icimsJobID(loc)
-	// Classic hosts serve the fragment at <loc>?in_iframe=1. Vanity/careers-home locs are
-	// /jobs/<id>?lang=… (a query already), so their fragment lives at a distinct path.
+	// The loc's form names the product, not the board: classic locs (/jobs/<id>/<slug>/job)
+	// serve the fragment at <loc>?in_iframe=1 — also on boards stored as a full *.icims.com
+	// host — while careers-home locs (/jobs/<id>?lang=…) serve it at a distinct path.
 	frag := loc + "?in_iframe=1"
-	if vanity {
+	if !strings.HasSuffix(loc, "/job") {
 		frag = fmt.Sprintf("https://%s/careers-home/jobs/%s?in_iframe=1", host, id)
 	}
 	root, err := s.http.GetHTML(ctx, frag)
@@ -130,13 +132,13 @@ func (s icims) detail(ctx context.Context, e CompanyEntry, host string, vanity b
 	// jobLocationType is the authoritative remote signal; isRemote(location) is only a
 	// fallback. WorkMode carries the structured signal alone, so it is set only from
 	// TELECOMMUTE, never the location heuristic.
-	remote := p.JobLocationType == "TELECOMMUTE"
+	remote := IsTelecommute(p.JobLocationType)
 
 	return Job{
 		ExternalID:  id,
 		URL:         loc,
 		Title:       p.Title,
-		Company:     firstNonEmpty(p.HiringOrganization.Name, e.Company),
+		Company:     firstNonEmpty(icimsAvailable(p.HiringOrganization.Name), e.Company),
 		Location:    location,
 		Description: sanitizeHTML(html.UnescapeString(p.Description)),
 		Remote:      remote || isRemote(location),

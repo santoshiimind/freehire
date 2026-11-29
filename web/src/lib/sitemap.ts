@@ -104,6 +104,9 @@ export const STATIC_PATHS = [
   // not a second copy of the homepage but the URL every filtered and paginated feed
   // link resolves to, and the one page here that carries the catalogue itself.
   '/jobs',
+  '/tools',
+  '/tools/job-fit',
+  '/tools/interview-prep',
   '/about',
   '/companies',
   '/collections',
@@ -116,8 +119,10 @@ export const STATIC_PATHS = [
   '/talent',
   '/for-companies',
   '/recruiters',
+  '/recruiters/job-promotion',
   '/features/extension',
   '/features/inbox',
+  '/features/interview-scheduling',
   '/features/referrals',
   '/features/interview-buddies',
   '/features/tailor',
@@ -126,6 +131,7 @@ export const STATIC_PATHS = [
   '/features/notifications',
   '/features/ghost-jobs',
   '/features/advanced-search',
+  '/features/matches',
   '/how-it-works',
   // The discussions feed. The individual threads are NOT here: they live under their
   // subject's route, and a sub-sitemap for the handful that exist would be
@@ -145,6 +151,7 @@ export const STATIC_PATHS = [
   '/sources',
   '/trends',
   '/docs/api',
+  '/docs/api/data',
   // The commercial-use landing for the read API: meant to be found by "jobs API" searches.
   '/jobs-api',
   '/agents',
@@ -152,8 +159,6 @@ export const STATIC_PATHS = [
   // How to add the hosted MCP connectors to Claude, ChatGPT and the coding agents.
   '/mcp',
   '/chatgpt',
-  // The public CV roast: an account-free landing page nothing in the feed links to,
-  // built to be found by search rather than clicked to from elsewhere on the site.
   '/roast',
   '/contribute',
   // The contributor showcase. The per-person profiles are NOT here — they come from

@@ -194,8 +194,6 @@
       {/if}
     </div>
 
-    <!-- One cluster, not two: the bell lives inside HeaderMenu beside the profile it
-         notifies about, so this slot is just the menu. -->
     <div class={['flex shrink-0 items-center gap-1', wideHeader && 'flex-1 basis-0 justify-end']}>
       <HeaderMenu />
     </div>

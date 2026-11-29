@@ -11,12 +11,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/strelov1/freehire/internal/application/mailtpl"
 	"github.com/strelov1/freehire/internal/engage/emailprefs"
+	"github.com/strelov1/freehire/internal/engage/mailtpl"
 	"github.com/strelov1/freehire/internal/engage/notify"
+	"github.com/strelov1/freehire/internal/job/outboundurl"
 )
 
-var _ notify.Notifier = (*Notifier)(nil)
+var _ notify.Notifier[notify.Message] = (*Notifier)(nil)
 
 // Sender is the email transport: it delivers one Message. *Client (AWS SES)
 // satisfies it in production; tests inject a fake.
@@ -59,7 +60,10 @@ func (n *Notifier) Send(ctx context.Context, _ string, dest string, m notify.Mes
 	if err != nil {
 		return fmt.Errorf("emailnotify: unsubscribe link for user %d: %w", m.UserID, err)
 	}
-	e := n.render(m, unsubscribe)
+	e, err := n.render(m, unsubscribe)
+	if err != nil {
+		return err
+	}
 	return SoftSkipIfPaused(n.sender.Send(ctx, Message{
 		From:           n.from,
 		To:             dest,
@@ -89,7 +93,9 @@ type htmlData struct {
 // section is one digest's part of the mail. Title is empty when the mail carries a
 // single digest, whose name is already the mail's heading.
 type section struct {
-	Title      string
+	Title string
+	// Sponsored is the paid job shown above the list, labelled; nil when there is none.
+	Sponsored  *mailtpl.Job
 	Jobs       []mailtpl.Job
 	More       int
 	ViewAllURL string
@@ -107,10 +113,17 @@ func (n *Notifier) section(d notify.Digest, titled bool) section {
 	if titled {
 		s.Title = fmt.Sprintf("%s for “%s”", notify.JobCount(d.Total), d.SavedSearchName)
 	}
+	if ad := d.Sponsored; ad != nil {
+		// Links the click redirect, not the job page: the redirect is what meters the click.
+		job := mailtpl.NewJob(ad.Job.Title, ad.Job.Company, "", n.jobBaseURL+ad.Path)
+		s.Sponsored = &job
+	}
 	return s
 }
 
-func (n *Notifier) render(m notify.Message, unsubscribeURL string) renderedEmail {
+// render builds the mail. An error means there is no mail to send, so the caller
+// counts a failed attempt instead of delivering an empty or truncated body.
+func (n *Notifier) render(m notify.Message, unsubscribeURL string) (renderedEmail, error) {
 	titled := len(m.Digests) > 1
 	sections := make([]section, len(m.Digests))
 	for i, d := range m.Digests {
@@ -131,9 +144,9 @@ func (n *Notifier) render(m notify.Message, unsubscribeURL string) renderedEmail
 	}
 
 	var b bytes.Buffer
-	// The template is a trusted constant, so Execute can only fail on a template
-	// bug, which the render tests surface.
-	_ = htmlTemplate.Execute(&b, htmlData{Sections: sections})
+	if err := htmlTemplate.Execute(&b, htmlData{Sections: sections}); err != nil {
+		return renderedEmail{}, fmt.Errorf("emailnotify: render digest for user %d: %w", m.UserID, err)
+	}
 
 	html := n.layout.Render(mailtpl.Body{
 		Preheader: preheader,
@@ -144,7 +157,7 @@ func (n *Notifier) render(m notify.Message, unsubscribeURL string) renderedEmail
 		UnsubscribeURL: unsubscribeURL,
 	})
 
-	return renderedEmail{subject: subject, html: html, text: n.renderText(textHeading, sections, unsubscribeURL)}
+	return renderedEmail{subject: subject, html: html, text: n.renderText(textHeading, sections, unsubscribeURL)}, nil
 }
 
 // renderText builds the plain-text alternative, mirroring the HTML body.
@@ -156,6 +169,13 @@ func (n *Notifier) renderText(heading string, sections []section, unsubscribeURL
 			b.WriteString("\n" + s.Title + "\n")
 		}
 		b.WriteString("\n")
+		if ad := s.Sponsored; ad != nil {
+			b.WriteString("Sponsored: " + ad.Title)
+			if ad.Company != "" {
+				b.WriteString(" — " + ad.Company)
+			}
+			b.WriteString("\n  " + ad.URL + "\n\n")
+		}
 		for _, l := range s.Jobs {
 			b.WriteString("- " + l.Title)
 			if l.Company != "" {
@@ -194,9 +214,13 @@ func (n *Notifier) viewAllURL(d notify.Digest) string {
 	return n.jobBaseURL + "/my/notifications/" + strconv.FormatInt(d.NotificationID, 10) + "/jobs?utm_source=email"
 }
 
-// jobURL is the on-platform job page, tagged with an email UTM source. Slugs are
-// our own normalized values, so the URL needs no escaping.
+// jobURL is the job's click redirect to the employer, counted as an email click. A job with no
+// employer destination (direct-apply or private) keeps its page, tagged with an
+// email UTM source. Slugs are our own normalized values, so the URL needs no escaping.
 func (n *Notifier) jobURL(j notify.DigestJob) string {
+	if !j.StaysOnSite {
+		return outboundurl.ApplyURL(j.Slug, outboundurl.SrcEmail)
+	}
 	return n.jobBaseURL + "/jobs/" + j.Slug + "?utm_source=email"
 }
 
@@ -208,6 +232,14 @@ func (n *Notifier) jobURL(j notify.DigestJob) string {
 var htmlTemplate = template.Must(mailtpl.Partials().New("digest").Parse(`
 {{range $n, $s := .Sections}}
 {{if $s.Title}}<h2 class="m-ink" style="margin:{{if $n}}32px{{else}}0{{end}} 0 4px;font-size:16px;line-height:1.4;font-weight:600;color:#070707;">{{$s.Title}}</h2>{{end}}
+{{if $s.Sponsored}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr><td class="m-row" style="padding:14px 0;border-bottom:1px solid #e4e4e4;">
+    <div class="m-muted" style="font-size:12px;line-height:1.4;font-weight:600;color:#6b6b6b;padding-bottom:6px;">Sponsored</div>
+    {{template "job-row" $s.Sponsored}}
+  </td></tr>
+</table>
+{{end}}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
   {{range $i, $job := $s.Jobs}}
   <tr><td class="m-row" style="padding:14px 0;{{if $i}}border-top:1px solid #e4e4e4;{{end}}">{{template "job-row" $job}}</td></tr>

@@ -312,14 +312,6 @@ func (h *statsHandlers) InsightsRolePulse(ctx context.Context, params apigen.Ins
 	return &apigen.RolePulseAnswer{Data: out, Meta: apigen.CategoryMeta{Category: category}}, nil
 }
 
-// nilFloat32 maps a nullable real to a JSON number or null.
-func nilFloat32(v pgtype.Float4) apigen.NilFloat32 {
-	if !v.Valid {
-		return apigen.NilFloat32{Null: true}
-	}
-	return apigen.NewNilFloat32(v.Float32)
-}
-
 // InsightsSkills serves GET /api/v1/insights/skills: skills ranked by open-count or
 // growth, optionally scoped by category or country (not both — the rollup is
 // single-dimensional). Aggregate-only.
@@ -404,6 +396,19 @@ func (h *statsHandlers) InsightsVelocity(ctx context.Context, params apigen.Insi
 			FacetValue:  facetValue,
 		},
 	}, nil
+}
+
+// InsightsRoleDemand returns the weekly publication counts for all specialties.
+func (h *statsHandlers) InsightsRoleDemand(ctx context.Context) (*apigen.RoleDemandAnswer, error) {
+	rows, err := h.queries.ListInsightsRoleDemand(ctx)
+	if err != nil {
+		return nil, err
+	}
+	points := make([]apigen.RoleDemandPoint, len(rows))
+	for i, row := range rows {
+		points[i] = apigen.RoleDemandPoint{Category: row.Category, Week: row.Week.Time.Format(dateLayout), NewJobs: row.NewJobs}
+	}
+	return &apigen.RoleDemandAnswer{Data: points}, nil
 }
 
 // InsightsSalaryHistory serves GET /api/v1/insights/salary/history: one role × grade ×

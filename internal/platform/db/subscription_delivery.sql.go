@@ -12,7 +12,7 @@ import (
 )
 
 const getJobsForDigest = `-- name: GetJobsForDigest :many
-SELECT id, title, company, public_slug, url, posted_at,
+SELECT id, title, company, public_slug, url, source, external_id, is_private, posted_at,
        COALESCE(CASE WHEN salary_min_manual IS NOT NULL OR salary_max_manual IS NOT NULL THEN salary_min_manual
                      WHEN salary_min_source IS NOT NULL OR salary_max_source IS NOT NULL THEN salary_min_source
                      ELSE (enrichment->>'salary_min')::int END, 0)::int AS salary_min,
@@ -36,6 +36,9 @@ type GetJobsForDigestRow struct {
 	Company        string             `json:"company"`
 	PublicSlug     string             `json:"public_slug"`
 	URL            string             `json:"url"`
+	Source         string             `json:"source"`
+	ExternalID     string             `json:"external_id"`
+	IsPrivate      bool               `json:"is_private"`
 	PostedAt       pgtype.Timestamptz `json:"posted_at"`
 	SalaryMin      int32              `json:"salary_min"`
 	SalaryMax      int32              `json:"salary_max"`
@@ -64,6 +67,9 @@ func (q *Queries) GetJobsForDigest(ctx context.Context, jobIds []int64) ([]GetJo
 			&i.Company,
 			&i.PublicSlug,
 			&i.URL,
+			&i.Source,
+			&i.ExternalID,
+			&i.IsPrivate,
 			&i.PostedAt,
 			&i.SalaryMin,
 			&i.SalaryMax,
@@ -148,7 +154,7 @@ type GetSubscriptionForDeliveryRow struct {
 // delivery the same way; its secret signs the delivery), and the delivery-timing context
 // (live, not snapshotted, same as the channel checks above) — the account's
 // timezone and its saved-search digest frequency settings, read via
-// internal/application/deliverywindow before a digest is sent.
+// internal/engage/deliverywindow before a digest is sent.
 func (q *Queries) GetSubscriptionForDelivery(ctx context.Context, id int64) (GetSubscriptionForDeliveryRow, error) {
 	row := q.db.QueryRow(ctx, getSubscriptionForDelivery, id)
 	var i GetSubscriptionForDeliveryRow
@@ -295,7 +301,7 @@ WHERE id = $1
 `
 
 // Stamp the subscription's last digest send instant. A `daily` subscription reads it
-// through internal/application/deliverywindow.DigestDue ("already sent today"); an
+// through internal/engage/deliverywindow.DigestDue ("already sent today"); an
 // `interval` one through ClaimSubscriptionMatches' elapsed-interval gate. Called after
 // every successful delivery in either mode — `instant`-mode subscriptions never touch
 // this column.

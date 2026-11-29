@@ -18,7 +18,9 @@
   import WorkspaceSwitcher from './WorkspaceSwitcher.svelte';
   import { ensureAccountSetupLoaded, setupOutstanding } from '#lib/accountSetup.svelte.js';
   import { ProviderIcon } from '#lib/ui/index.js';
-  import { NAV } from '#lib/siteNav.js';
+  import { MATCHES_LINK, NAV } from '#lib/siteNav.js';
+  import { PUBLIC_MATCHES } from '$app/env/public';
+  import { matchesEnabled } from '#lib/features.js';
   import { DISCORD_URL } from '#lib/socialLinks.js';
   import { isAccountArea } from '#lib/shellLayout.js';
 
@@ -26,7 +28,7 @@
   // mobile it additionally carries the workspace switcher and the auth
   // action (Sign in/Log out) — on desktop those live in HeaderProfileMenu, the
   // bar's separate profile trigger, so Log out is reachable without scrolling
-  // past the whole site nav first (openspec/changes/split-header-profile-menu).
+  // past the whole site nav first (openspec/changes/archive/2026-09-16-split-header-profile-menu).
   //
   // Two layouts from one markup: on mobile the panel is a full-screen drawer
   // (own top bar · scrollable sectioned links · pinned bottom action bar); on
@@ -62,6 +64,7 @@
 
   // About and Open are rendered on their own at the foot of the list, so their
   // glyphs are lifted out of NAV here rather than spelled a second time.
+  const matchesOn = matchesEnabled({ PUBLIC_MATCHES });
   const AboutIcon = NAV.about.icon;
   const OpenIcon = NAV.open.icon;
 
@@ -82,6 +85,7 @@
     NAV.collections,
     NAV.talent,
     NAV.howItWorks,
+    NAV.tools,
     NAV.cvTailoring,
     NAV.jobNotifications,
     NAV.analytics,
@@ -280,6 +284,18 @@
 
       <!-- Middle: scrollable, sectioned links. -->
       <div class="max-sm:flex-1 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:px-2 max-sm:pb-3">
+        {#if matchesOn}
+          <a
+            href={resolve(MATCHES_LINK.href)}
+            role="menuitem"
+            onclick={() => (open = false)}
+            class={linkClass(MATCHES_LINK.href)}
+            aria-current={isActive(MATCHES_LINK.href) ? 'page' : undefined}
+          >
+            <MATCHES_LINK.icon class="size-4 shrink-0" />
+            {MATCHES_LINK.label}
+          </a>
+        {/if}
         <!-- Primary destinations pinned to the top, then a divider before the
              signed-in personal items and the rest of the site nav. -->
         {#each primaryLinks as link (link.href)}
@@ -297,7 +313,7 @@
         <div class="my-1 h-px bg-border"></div>
 
         <!-- Mobile-only: the account section moved to HeaderProfileMenu on desktop
-             (openspec/changes/split-header-profile-menu), so this stays scoped to
+             (openspec/changes/archive/2026-09-16-split-header-profile-menu), so this stays scoped to
              the drawer via sm:hidden rather than removed — the mobile drawer's
              markup is otherwise unchanged. The account entry is the same
              WorkspaceSwitcher HeaderProfileMenu's desktop panel renders, so a phone and a

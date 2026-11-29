@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/strelov1/freehire/internal/engage/availability"
 	"github.com/strelov1/freehire/internal/engage/slots"
 	"github.com/strelov1/freehire/internal/platform/db"
 	"github.com/strelov1/freehire/internal/platform/pgconv"
@@ -147,6 +148,11 @@ func (r *QueriesRepository) UpdateProfile(ctx context.Context, in ProfileInput) 
 		return Profile{}, ErrProfileNotFound
 	}
 	if err != nil {
+		return Profile{}, err
+	}
+	// Zone edits keep every product's zone equal (see SetUserAvailabilityZone), so following
+	// on every save is safe, and a retry repairs a follow that failed.
+	if err := availability.New(r.q).FollowZone(ctx, in.UserID, in.Timezone); err != nil {
 		return Profile{}, err
 	}
 	return profileFromRow(row), nil
@@ -320,7 +326,7 @@ func bookingFromRow(row db.MentorBooking) Booking {
 // GetMentorCalendarGrant reads a mentor's Google grant for the calendar write. Any status
 // other than 'connected' (needs_reconsent included) answers not-found: skip the event.
 func (r *QueriesRepository) GetMentorCalendarGrant(ctx context.Context, userID int64) (string, []string, bool, error) {
-	row, err := r.q.GetGoogleGrantForWrite(ctx, userID)
+	row, err := r.q.GetGoogleGrant(ctx, userID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", nil, false, nil
 	}

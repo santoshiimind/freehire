@@ -40,11 +40,13 @@ describe('JobRow direct-apply button', () => {
   });
 
   it('is gated on an open job that actually carries an outbound url', () => {
-    // A non-empty one: a vacancy taking applications on freehire carries `url: ""`. And an
+    // A non-empty one: a vacancy taking applications on freehire carries neither link. And an
     // open one: a closed posting takes no applications, on any surface that lists it.
-    expect(ROW).toContain("const applyJob = $derived('url' in job && job.url && !job.closed_at ? job : null);");
+    expect(ROW).toContain(
+      "const applyJob = $derived('url' in job && (job.apply_url || job.url) && !job.closed_at ? job : null);",
+    );
     expect(ROW).toContain('job.direct_apply === true && !job.closed_at');
-    expect(ROW).toContain('applyUrl={applyJob?.url ?? null}');
+    expect(ROW).toContain('applyUrl={sponsoredUrl ?? (applyJob?.apply_url || applyJob?.url) ?? null}');
     expect(applyBlock).not.toBe('');
   });
 
@@ -66,7 +68,7 @@ describe('JobRow direct-apply button', () => {
 
   it('carries the same link hygiene as the job page apply link', () => {
     expect(applyBlock).toContain('target="_blank"');
-    expect(applyBlock).toContain('rel="nofollow noopener noreferrer"');
+    expect(applyBlock).toContain("'nofollow noopener noreferrer'");
   });
 
   it('fires the same apply-intent event the job page fires', () => {
