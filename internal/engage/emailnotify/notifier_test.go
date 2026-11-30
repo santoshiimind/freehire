@@ -149,7 +149,7 @@ func TestNotifier_Send(t *testing.T) {
 		t.Fatalf("sender calls = %d, want 1", fs.calls)
 	}
 	// From carries a display name over the configured address — see emailnotify.From.
-	if !strings.Contains(fs.from, "notifications@freehire.me") || !strings.Contains(fs.from, "freehire") {
+	if !strings.Contains(fs.from, "notifications@freehire.me") || !strings.Contains(fs.from, "AI Job Copilot") {
 		t.Errorf("from = %q, want the configured address behind a readable name", fs.from)
 	}
 	if fs.to != "user@acme.com" {

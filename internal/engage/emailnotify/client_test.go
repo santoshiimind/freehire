@@ -50,8 +50,8 @@ func TestClient_SendBuildsSimpleEmail(t *testing.T) {
 	if fake.in == nil {
 		t.Fatal("SendEmail was not called")
 	}
-	if got := deref(fake.in.FromEmailAddress); got != `"freehire" <from@freehire.me>` {
-		t.Errorf("from = %q, want the bare address named freehire", got)
+	if got := deref(fake.in.FromEmailAddress); got != `"AI Job Copilot" <from@freehire.me>` {
+		t.Errorf("from = %q, want the bare address named AI Job Copilot", got)
 	}
 	if len(fake.in.Destination.ToAddresses) != 1 || fake.in.Destination.ToAddresses[0] != "to@acme.com" {
 		t.Errorf("to = %v, want [to@acme.com]", fake.in.Destination.ToAddresses)

@@ -82,7 +82,7 @@ describe('collectionHeading', () => {
 
 describe('companyMetaDescription', () => {
   it('falls back to the generic template when no facts are present', () => {
-    expect(companyMetaDescription(company())).toBe('Open jobs at Acme, aggregated by freehire.');
+    expect(companyMetaDescription(company())).toBe('Open jobs at Acme, aggregated by AI Job Copilot.');
   });
 
   it('leads with the tagline and appends industries, headcount and HQ', () => {
@@ -95,17 +95,17 @@ describe('companyMetaDescription', () => {
           hq_country: 'us',
         }),
       ),
-    ).toBe('Rockets, on demand — Aerospace & Robotics, 250+ employees, United States. Open roles on freehire.');
+    ).toBe('Rockets, on demand — Aerospace & Robotics, 250+ employees, United States. Open roles on AI Job Copilot.');
   });
 
   it('prefers company_info.description over the tagline when no tagline is set', () => {
     expect(companyMetaDescription(company({ company_info: { description: 'Acme builds rockets.' } }))).toBe(
-      'Acme builds rockets. Open roles at Acme on freehire.',
+      'Acme builds rockets. Open roles at Acme on AI Job Copilot.',
     );
   });
 
   it('uses only the facts when there is no tagline or description', () => {
-    expect(companyMetaDescription(company({ hq_country: 'de' }))).toBe('Acme: Germany. Open roles on freehire.');
+    expect(companyMetaDescription(company({ hq_country: 'de' }))).toBe('Acme: Germany. Open roles on AI Job Copilot.');
   });
 
   it('truncates to max length with an ellipsis', () => {
@@ -403,18 +403,18 @@ describe('jobPostingJsonLd', () => {
 
 describe('companyPageTitle', () => {
   it('states the open-role count, comma-grouped', () => {
-    expect(companyPageTitle('Amazon', 6531)).toBe('Amazon — 6,531 open jobs · freehire');
+    expect(companyPageTitle('Amazon', 6531)).toBe('Amazon — 6,531 open jobs · AI Job Copilot');
   });
 
   it('uses the singular for a lone opening', () => {
-    expect(companyPageTitle('Agiliway', 1)).toBe('Agiliway — 1 open job · freehire');
+    expect(companyPageTitle('Agiliway', 1)).toBe('Agiliway — 1 open job · AI Job Copilot');
   });
 
   // A company with nothing open, or whose count never arrived (the search call
   // failed), gets the plain title rather than a "0 open jobs" boast.
   it('falls back to the bare name without a usable count', () => {
-    expect(companyPageTitle('Acme', 0)).toBe('Acme · freehire');
-    expect(companyPageTitle('Acme', undefined)).toBe('Acme · freehire');
+    expect(companyPageTitle('Acme', 0)).toBe('Acme · AI Job Copilot');
+    expect(companyPageTitle('Acme', undefined)).toBe('Acme · AI Job Copilot');
   });
 });
 
@@ -482,17 +482,17 @@ describe('companiesPageTitle', () => {
   // it would pass. Asserting the output rather than spying on the formatter is still
   // the right trade — the alternative tests the call, not the metadata.
   it('leads with the live count and the subject', () => {
-    expect(companiesPageTitle(294_021)).toBe('294,021 companies hiring in tech · freehire');
+    expect(companiesPageTitle(294_021)).toBe('294,021 companies hiring in tech · AI Job Copilot');
   });
 
   it('singularizes one company', () => {
-    expect(companiesPageTitle(1)).toBe('1 company hiring in tech · freehire');
+    expect(companiesPageTitle(1)).toBe('1 company hiring in tech · AI Job Copilot');
   });
 
   // A failed or empty search must not advertise "0 companies hiring in tech" — the
   // directory is still a real page, and the count is the decorative part.
   it('falls back to the plain subject with no usable count', () => {
-    expect(companiesPageTitle(undefined)).toBe('Companies hiring in tech · freehire');
-    expect(companiesPageTitle(0)).toBe('Companies hiring in tech · freehire');
+    expect(companiesPageTitle(undefined)).toBe('Companies hiring in tech · AI Job Copilot');
+    expect(companiesPageTitle(0)).toBe('Companies hiring in tech · AI Job Copilot');
   });
 });

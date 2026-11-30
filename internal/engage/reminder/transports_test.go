@@ -37,7 +37,7 @@ func TestEmailNotifier_RendersSubjectAndOnPlatformLink(t *testing.T) {
 	if sender.to != "u@x.com" {
 		t.Errorf("to = %q, want the recipient", sender.to)
 	}
-	if !strings.Contains(sender.from, "jobs@freehire.me") || !strings.Contains(sender.from, "freehire") {
+	if !strings.Contains(sender.from, "jobs@freehire.me") || !strings.Contains(sender.from, "AI Job Copilot") {
 		t.Errorf("from = %q, want the configured address behind a readable name", sender.from)
 	}
 	if !strings.Contains(sender.subject, "Go Dev") || !strings.Contains(sender.subject, "Acme") {

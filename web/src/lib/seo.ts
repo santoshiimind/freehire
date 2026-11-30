@@ -7,10 +7,10 @@ import { filtersFromParams, filtersToParams } from './facetModel';
 import { parsePage } from './pagination';
 import type { Company, Job, JobCard } from './types';
 
-export const SITE = 'freehire';
+export const SITE = 'AI Job Copilot';
 // Site-level facts reused across the homepage WebSite/Organization schema.
 const SITE_DESCRIPTION =
-  'Freehire is an open-source search engine for tech jobs: it indexes millions of openings straight from company career boards, deduplicates them, and tags each with stack, seniority and location. Free and open source.';
+  'AI Job Copilot is the job hunt partner that reads your CV: it matches you to openings indexed straight from company career pages and job boards, tags each with stack, seniority and location, and alerts you on Telegram and email.';
 const SITE_GITHUB = 'https://github.com/strelov1/freehire';
 
 /** One question/answer pair; the shape shared by the visible FAQ and its schema. */
@@ -80,13 +80,13 @@ export function companyMetaDescription(company: Company, max = 200): string {
 
   let text: string;
   if (lead && factClause) {
-    text = `${lead} — ${factClause}. Open roles on freehire.`;
+    text = `${lead} — ${factClause}. Open roles on AI Job Copilot.`;
   } else if (lead) {
-    text = `${lead}. Open roles at ${company.name} on freehire.`;
+    text = `${lead}. Open roles at ${company.name} on AI Job Copilot.`;
   } else if (factClause) {
-    text = `${company.name}: ${factClause}. Open roles on freehire.`;
+    text = `${company.name}: ${factClause}. Open roles on AI Job Copilot.`;
   } else {
-    text = `Open jobs at ${company.name}, aggregated by freehire.`;
+    text = `Open jobs at ${company.name}, aggregated by AI Job Copilot.`;
   }
 
   if (text.length <= max) return text;
@@ -375,7 +375,7 @@ export function companyListItems(
 
 /** schema.org Dataset descriptor for a page that presents aggregate figures
  *  (insights salary bands and demand rankings; the live /open snapshot) — tells
- *  search/AI engines the data is free to access and published by freehire.
+ *  search/AI engines the data is free to access and published by AI Job Copilot.
  *
  *  `distributions` advertises the machine-readable endpoints the page's figures are
  *  read from, and is omitted when there are none: the insights pages are
@@ -443,7 +443,7 @@ export function definedTermJsonLd(
     inDefinedTermSet: {
       '@type': 'DefinedTermSet',
       '@id': `${origin}/skills`,
-      name: 'freehire IT skills glossary',
+      name: 'AI Job Copilot IT skills glossary',
     },
   };
 }

@@ -229,7 +229,7 @@
          it said anything. -->
     <div class="flex flex-col items-center gap-5 text-center">
       <h1 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-        Every tech job, straight from the source.
+        The job hunt partner that reads your CV.
       </h1>
       <!-- The developer doors live in this one sentence rather than in a row of buttons
            under the box: the box stays the page's only task, and the hero stays two lines. -->
@@ -245,7 +245,7 @@
           href={resolve('/jobs-api')}
           class="whitespace-nowrap font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
           >the API</a
-        >. Free and open source.
+        >. Add your CV and get matched alerts on Telegram and email.
       </p>
     </div>
 

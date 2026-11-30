@@ -10,7 +10,7 @@
 
 import { MARK_DATA_URI, OG_HEIGHT, OG_WIDTH, esc } from './shared';
 
-const HEADLINE = 'The open-source search engine for every job';
+const HEADLINE = 'The job hunt partner that reads your CV';
 
 export type BrandStat = { value: string; label: string };
 

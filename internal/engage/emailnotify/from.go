@@ -4,7 +4,7 @@ import "net/mail"
 
 // productName is the sender every automated mail shows; the founder letters
 // override it with a human name (see internal/engage/foundermail).
-const productName = "freehire"
+const productName = "AI Job Copilot"
 
 // From builds the From header value, `Name <address@example.com>`, so a message
 // list shows who is writing instead of a bare local part. The address may

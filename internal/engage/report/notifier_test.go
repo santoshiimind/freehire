@@ -62,7 +62,7 @@ func TestNotice_ResolvedWithTheJobClosed(t *testing.T) {
 	if got.to != "lina@example.test" {
 		t.Errorf("to = %q, want the reporter's address", got.to)
 	}
-	if !strings.Contains(got.from, "hi@freehire.me") || !strings.Contains(got.from, "freehire") {
+	if !strings.Contains(got.from, "hi@freehire.me") || !strings.Contains(got.from, "AI Job Copilot") {
 		t.Errorf("from = %q, want the configured address behind a readable name", got.from)
 	}
 	if !strings.Contains(strings.ToLower(got.subject), "removed") {

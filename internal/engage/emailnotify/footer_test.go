@@ -32,8 +32,8 @@ func TestClient_FooterAndSenderName(t *testing.T) {
 	if err := (&Client{ses: fake}).Send(context.Background(), good); err != nil {
 		t.Fatalf("good mail refused: %v", err)
 	}
-	if got := deref(fake.in.FromEmailAddress); got != `"freehire" <n@mail.freehire.me>` {
-		t.Errorf("from = %q, want the bare address named freehire", got)
+	if got := deref(fake.in.FromEmailAddress); got != `"AI Job Copilot" <n@mail.freehire.me>` {
+		t.Errorf("from = %q, want the bare address named AI Job Copilot", got)
 	}
 	if !strings.Contains(emailprefs.TextFooter(url), "This email is from freehire") {
 		t.Error("TextFooter no longer says who is writing")
