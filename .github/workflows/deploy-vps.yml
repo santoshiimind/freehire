@@ -41,4 +41,4 @@ jobs:
             -o ServerAliveInterval=30 "root@${VPS_HOST}"
 
       - name: Smoke test
-        run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors https://freehire.santoshpandit.in/health
+        run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors https://aijobcopilot.in/health
