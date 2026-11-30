@@ -1,0 +1,55 @@
+# External uptime check: pings the live site from GitHub's network (outside the VPS) and
+# messages Telegram when it goes down or recovers. The run's own pass/fail history is the
+# state, so a long outage sends one alert, not one per run.
+name: uptime-check
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+
+concurrency:
+  group: uptime-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'santoshiimind/freehire'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITE: https://freehire.santoshpandit.in
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Probe site and API
+        id: probe
+        run: |
+          ok=1
+          for path in / /health; do
+            code=000
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE$path" || echo 000)
+              [ "$code" = 200 ] && break
+              sleep 5
+            done
+            echo "$path -> $code"
+            [ "$code" = 200 ] || ok=0
+          done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - name: Alert on state change
+        run: |
+          send() { curl -s -m 20 "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT_ID}" --data-urlencode "text=$1" >/dev/null || true; }
+          prev=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow uptime-check.yml --status completed \
+            --limit 1 --json conclusion --jq '.[0].conclusion' 2>/dev/null || echo success)
+          if [ "${{ steps.probe.outputs.ok }}" = 1 ]; then
+            [ "$prev" = failure ] && send "🟢 freehire is back up: $SITE (external check)"
+            exit 0
+          fi
+          [ "$prev" = failure ] || send "🔴 freehire is DOWN: $SITE did not answer 200 (external check from GitHub, so the whole VPS may be unreachable)"
+          exit 1
