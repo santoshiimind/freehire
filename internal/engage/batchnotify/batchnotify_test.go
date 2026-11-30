@@ -91,7 +91,7 @@ func TestEmail_SendsOneMailWithSignedUnsubscribeLinkAndFooter(t *testing.T) {
 		t.Fatalf("sent %d mails, want 1", len(s.sent))
 	}
 	m := s.sent[0]
-	if m.To != "u@x.com" || m.Subject != "s" || m.From != `"AI Job Copilot" <jobs@freehire.me>` {
+	if m.To != "u@x.com" || m.Subject != "s" || m.From != `"freehire" <jobs@freehire.me>` {
 		t.Errorf("envelope = to %q, from %q, subject %q", m.To, m.From, m.Subject)
 	}
 	if !strings.HasPrefix(m.UnsubscribeURL, "https://freehire.me/") || !strings.Contains(m.HTML, m.UnsubscribeURL) {
