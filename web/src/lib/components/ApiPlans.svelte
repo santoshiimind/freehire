@@ -94,7 +94,7 @@
       </p>
       <p class="max-w-2xl text-balance text-sm text-muted-foreground">
         Without a plan: no key needed, 300 requests per minute per IP (300 per account with a free account's key), no
-        commercial use. Every tier returns up to 100 results per page. A plan needs a free freehire account.
+        commercial use. Every tier returns up to 100 results per page. A plan needs a free AI Job Copilot account.
       </p>
       <p class="max-w-2xl text-balance text-sm text-muted-foreground">
         API plans are billed separately from Pro. You do not need Pro to use the API, and an API plan does not include
