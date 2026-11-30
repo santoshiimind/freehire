@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      site:
+        description: "Override the checked URL (alert-path testing only; scheduled runs ignore this)"
+        required: false
+        default: ""
 
 permissions:
   actions: read
@@ -21,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
-      SITE: https://aijobcopilot.in
+      SITE: ${{ inputs.site || 'https://aijobcopilot.in' }}
       TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
       TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
       GH_TOKEN: ${{ github.token }}
