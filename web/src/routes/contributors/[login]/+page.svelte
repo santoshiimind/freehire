@@ -74,7 +74,7 @@
     <div class="min-w-0">
       <h1 class="text-3xl font-semibold tracking-tighter sm:text-4xl">{who.login}</h1>
       <p class="mt-1 text-muted-foreground">
-        {who.role === 'maintainer' ? 'Maintains' : 'Contributes to'} freehire since
+        {who.role === 'maintainer' ? 'Maintains' : 'Contributes to'} AI Job Copilot since
         {monthYear(who.firstContributionAt)}
       </p>
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external profile, not a SvelteKit route -->

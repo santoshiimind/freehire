@@ -101,7 +101,7 @@
       value: 'mail',
       label: 'Mail',
       intro:
-        'freehire fetches no mail on this tier: your own client does, and inbox push hands it over. Then an agent judges each message and links it to an application.',
+        'AI Job Copilot fetches no mail on this tier: your own client does, and inbox push hands it over. Then an agent judges each message and links it to an application.',
       commands: [
         {
           cmd: 'inbox push --file mail.json',
@@ -129,7 +129,7 @@
       commands: [
         {
           cmd: 'contribute <url>',
-          desc: "Hand freehire a job link; a board we don't track yet gets added and crawled.",
+          desc: "Hand AI Job Copilot a job link; a board we don't track yet gets added and crawled.",
         },
         { cmd: 'contributions', desc: "The boards you've contributed and their state." },
         { cmd: 'submissions', desc: 'Jobs you submitted, and the review queue for moderators.' },
@@ -187,7 +187,7 @@
   <section class="grid-bg relative -mx-4 px-4 pb-16 pt-12 sm:pt-16">
     <div class="grid items-center gap-12 lg:grid-cols-2">
       <div>
-        <SectionLabel text="freehire on the command line" class="reveal" style="--d:0ms" />
+        <SectionLabel text="AI Job Copilot on the command line" class="reveal" style="--d:0ms" />
 
         <h1
           class="reveal mt-6 max-w-2xl text-balance text-4xl font-semibold leading-[0.98] tracking-tighter sm:text-6xl"
@@ -270,7 +270,7 @@
       <figure class="overflow-hidden rounded-xl border border-border shadow-sm lg:col-span-3">
         <img
           src="/cli-demo-claude-code.gif"
-          alt="Claude Code running freehire search and freehire job, then listing three senior remote Go backend roles in Europe with reasons for each."
+          alt="Claude Code running AI Job Copilot search and AI Job Copilot job, then listing three senior remote Go backend roles in Europe with reasons for each."
           width="918"
           height="735"
           loading="lazy"
@@ -309,7 +309,7 @@
             {#each group.commands as row (row.cmd)}
               <div class="grid gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-5 sm:items-center">
                 <dt class="font-mono text-sm sm:col-span-2">
-                  <span class="text-muted-foreground">freehire</span>
+                  <span class="text-muted-foreground">AI Job Copilot</span>
                   {row.cmd}
                 </dt>
                 <dd class="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{row.desc}</dd>
@@ -336,7 +336,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="text-foreground underline-offset-4 hover:underline">Model Context Protocol</a
-          >, so Claude Desktop, Claude Code or any MCP host can drive freehire. It runs via
+          >, so Claude Desktop, Claude Code or any MCP host can drive AI Job Copilot. It runs via
           <code class="font-mono text-foreground">npx</code> — no global install.
         </p>
         <p class="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -370,7 +370,7 @@
     <h3 class="mt-12 text-lg font-semibold tracking-tight">Or connect by URL — nothing to install</h3>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
       In Claude, add a custom connector; in ChatGPT, add a custom MCP server. Your assistant asks you to sign in to
-      freehire when you add it.
+      AI Job Copilot when you add it.
     </p>
     <div class="mt-6 max-w-2xl rounded-xl border border-border bg-secondary/40 p-4">
       <div class="flex items-center gap-3 rounded-lg border border-border bg-secondary/60 px-3 py-2">

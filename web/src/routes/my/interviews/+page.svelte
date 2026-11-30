@@ -92,7 +92,7 @@
   }
 </script>
 
-<svelte:head><title>{s.title} · freehire</title></svelte:head>
+<svelte:head><title>{s.title} · AI Job Copilot</title></svelte:head>
 
 {#snippet meetingList(items: ScheduledInterview[], preset: 'interview' | 'debrief')}
   {#if items.length}

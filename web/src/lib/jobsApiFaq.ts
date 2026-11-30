@@ -6,7 +6,7 @@ import type { FaqItem } from './seo';
 
 export const JOBS_API_FAQ: FaqItem[] = [
   {
-    question: 'Can I use the freehire API in a commercial product?',
+    question: 'Can I use the AI Job Copilot API in a commercial product?',
     answer:
       'Yes, with an API plan. A plan licenses you to store the postings you read and show them in your own product — a job board, a recruiting tool, an agent you sell. Without a plan the API is for personal and non-commercial use. Either way you may not resell the raw data as a dataset or feed of its own.',
   },
@@ -38,7 +38,7 @@ export const JOBS_API_FAQ: FaqItem[] = [
   {
     question: 'What are the rate limits, and do I need an account?',
     answer:
-      "Per 60 seconds: no key, 300 requests per IP (agent search has its own 300); a Free account's key, 300 (Pro 800, Ultra 1,000); API plan, 1,200; Data plan, 6,000 on its own Data endpoints and 1,200 elsewhere. Search and agent search share the account budget. Every tier returns up to 100 results per page. Commercial use and the paid limits need an API or Data plan on a free freehire account.",
+      "Per 60 seconds: no key, 300 requests per IP (agent search has its own 300); a Free account's key, 300 (Pro 800, Ultra 1,000); API plan, 1,200; Data plan, 6,000 on its own Data endpoints and 1,200 elsewhere. Search and agent search share the account budget. Every tier returns up to 100 results per page. Commercial use and the paid limits need an API or Data plan on a free AI Job Copilot account.",
   },
   {
     question: 'How do I authenticate?',

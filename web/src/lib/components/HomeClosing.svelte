@@ -17,7 +17,7 @@
         Use it from the terminal. Built for agents.
       </h2>
       <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-        freehire is also a CLI, so an AI agent or a script can search, open and track jobs over the same API — no
+        AI Job Copilot is also a CLI, so an AI agent or a script can search, open and track jobs over the same API — no
         browser. Create an API key and it lives in
         <code class="font-mono text-foreground">~/.freehire/creds.json</code>; add
         <code class="font-mono text-foreground">--json</code> for machine-readable output.
@@ -39,9 +39,9 @@
 curl -fsSL <span class="text-foreground">https://freehire.me/install.sh</span> | sh
 
 <span class="text-muted-foreground"># authenticate once, then search &amp; track</span>
-freehire auth login --token <span class="text-foreground">fhk_…</span>
-freehire search <span class="text-foreground">"golang"</span> --remote --region eu
-freehire save <span class="text-foreground">&lt;slug&gt;</span></pre>
+AI Job Copilot auth login --token <span class="text-foreground">fhk_…</span>
+AI Job Copilot search <span class="text-foreground">"golang"</span> --remote --region eu
+AI Job Copilot save <span class="text-foreground">&lt;slug&gt;</span></pre>
     </figure>
   </div>
 </section>

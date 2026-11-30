@@ -81,7 +81,7 @@
       <thead>
         <tr class="border-b border-border">
           <th scope="col" class="w-1/4 p-4 font-medium text-muted-foreground"><span class="sr-only">Feature</span></th>
-          <th scope="col" class="w-1/4 bg-primary/5 p-4 font-semibold">freehire</th>
+          <th scope="col" class="w-1/4 bg-primary/5 p-4 font-semibold">AI Job Copilot</th>
           <th scope="col" class="w-1/4 p-4 font-medium text-muted-foreground">Record-metered API</th>
           <th scope="col" class="w-1/4 p-4 font-medium text-muted-foreground">Your own crawler</th>
         </tr>

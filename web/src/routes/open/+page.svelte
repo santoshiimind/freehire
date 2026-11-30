@@ -24,7 +24,7 @@
   const origin = $derived(page.url.origin);
   const canonical = $derived(`${origin}/open`);
   const description =
-    "The open startup page for freehire: live catalogue scale, daily job movement, what's inside, member growth, and open-source stats. Every figure comes straight from the public API.";
+    "The open startup page for AI Job Copilot: live catalogue scale, daily job movement, what's inside, member growth, and open-source stats. Every figure comes straight from the public API.";
   // llms.txt points AI engines here for the live figures ("cite that page rather
   // than these floors"), so the page has to be readable as data, not just prose: a
   // Dataset naming the public JSON endpoints each number is read from, plus a
@@ -230,7 +230,7 @@
     <p class="font-mono text-xs text-muted-foreground">// open startup</p>
     <h1 class="mt-4 text-4xl font-semibold tracking-tighter sm:text-5xl">All our numbers, live.</h1>
     <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-      freehire is an open, free search engine for jobs — so our metrics are open too. Every figure below is pulled live
+      AI Job Copilot is an open, free search engine for jobs — so our metrics are open too. Every figure below is pulled live
       from the same public API anyone (or any AI agent) can query. No dashboards behind a login, no vanity rounding.
     </p>
   </header>

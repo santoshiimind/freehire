@@ -19,8 +19,8 @@
 </script>
 
 <Seo
-  title="Discussions — freehire"
-  description="What job seekers are asking about companies and vacancies on freehire: is this posting real, does this employer reply, what is the process actually like."
+  title="Discussions — AI Job Copilot"
+  description="What job seekers are asking about companies and vacancies on AI Job Copilot: is this posting real, does this employer reply, what is the process actually like."
   {canonical}
 />
 

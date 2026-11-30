@@ -7,8 +7,8 @@
 </script>
 
 <Seo
-  title="Delete Your Account — freehire"
-  description="How to permanently delete your freehire account and data, on the web or in the mobile app."
+  title="Delete Your Account — AI Job Copilot"
+  description="How to permanently delete your AI Job Copilot account and data, on the web or in the mobile app."
   {canonical}
 />
 
@@ -20,7 +20,7 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      You can permanently delete your freehire account and its data at any time, from the website or the mobile app.
+      You can permanently delete your AI Job Copilot account and its data at any time, from the website or the mobile app.
       This cannot be undone — there is no grace period and no recovery.
     </p>
 

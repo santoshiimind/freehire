@@ -24,7 +24,7 @@
 </script>
 
 <Seo
-  title="Collections · freehire"
+  title="Collections · AI Job Copilot"
   description="Curated collections of open tech jobs — remote by region, languages, frameworks, seniority, Y Combinator–backed companies, Big Tech, and more."
   {canonical}
 />

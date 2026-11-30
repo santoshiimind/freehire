@@ -204,7 +204,7 @@
       href={DISCORD_URL}
       target="_blank"
       rel="noreferrer"
-      aria-label="freehire on Discord"
+      aria-label="AI Job Copilot on Discord"
       class={cn('hidden sm:inline-flex', iconButton)}
     >
       <ProviderIcon provider="discord-outline" class="size-5" />
@@ -400,7 +400,7 @@
           target="_blank"
           rel="noreferrer"
           role="menuitem"
-          aria-label="freehire on Discord"
+          aria-label="AI Job Copilot on Discord"
           class={cn(rowBase, 'text-muted-foreground')}
         >
           <ProviderIcon provider="discord-outline" class="size-4 shrink-0" />

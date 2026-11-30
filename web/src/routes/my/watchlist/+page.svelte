@@ -102,7 +102,7 @@
 </script>
 
 <svelte:head>
-  <title>Watchlist — freehire</title>
+  <title>Watchlist — AI Job Copilot</title>
 </svelte:head>
 
 <div class="flex max-w-3xl flex-col gap-6">

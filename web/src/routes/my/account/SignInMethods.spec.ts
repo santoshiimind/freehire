@@ -87,7 +87,7 @@ describe('SignInMethods', () => {
   it('words a refusal from the server', async () => {
     pageState.url = new URL('http://localhost/my/account?link_error=identity_in_use');
     render(SignInMethods);
-    expect(await screen.findByText(/already signs in to a different freehire account/)).toBeTruthy();
+    expect(await screen.findByText(/already signs in to a different AI Job Copilot account/)).toBeTruthy();
   });
 
   it('offers no Connect button until the account email is confirmed', async () => {

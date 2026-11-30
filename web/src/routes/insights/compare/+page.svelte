@@ -196,8 +196,8 @@
       </div>
 
       <p class="mt-3 max-w-prose text-sm text-muted-foreground">
-        Counts include unique public jobs from sources tracked by freehire, including jobs that have since closed. Each
-        job counts in its publication week, or in the week freehire first found it if the source gave no date. Weeks
+        Counts include unique public jobs from sources tracked by AI Job Copilot, including jobs that have since closed. Each
+        job counts in its publication week, or in the week AI Job Copilot first found it if the source gave no date. Weeks
         start on Monday in UTC. Changes in source coverage can affect the counts.
       </p>
     </section>

@@ -4,7 +4,7 @@ import { defineMessages } from '#lib/i18n/t.js';
 export const messages = defineMessages(
   {
     // The layout's base title; each child page overrides it with its own.
-    headTitle: 'Activity — freehire',
+    headTitle: 'Activity — AI Job Copilot',
     title: 'Activity',
     tablistLabel: 'Activity view',
     tabs: {
@@ -14,11 +14,11 @@ export const messages = defineMessages(
       autoApply: 'Auto-apply',
     },
     headTitles: {
-      saved: 'Saved — Activity — freehire',
-      history: 'Viewed — Activity — freehire',
-      matches: 'Matches — Activity — freehire',
-      hidden: 'Hidden — Activity — freehire',
-      autoApply: 'Auto-apply — Activity — freehire',
+      saved: 'Saved — Activity — AI Job Copilot',
+      history: 'Viewed — Activity — AI Job Copilot',
+      matches: 'Matches — Activity — AI Job Copilot',
+      hidden: 'Hidden — Activity — AI Job Copilot',
+      autoApply: 'Auto-apply — Activity — AI Job Copilot',
     },
     autoApply: {
       description: 'All current automatic applications and submissions from the last 30 days.',
@@ -79,7 +79,7 @@ export const messages = defineMessages(
   },
   {
     ru: {
-      headTitle: 'Активность — freehire',
+      headTitle: 'Активность — AI Job Copilot',
       title: 'Активность',
       tablistLabel: 'Раздел активности',
       tabs: {
@@ -89,11 +89,11 @@ export const messages = defineMessages(
         autoApply: 'Автоподача',
       },
       headTitles: {
-        saved: 'Сохранённые — Активность — freehire',
-        history: 'Просмотренные — Активность — freehire',
-        matches: 'Совпадения — Активность — freehire',
-        hidden: 'Скрытые — Активность — freehire',
-        autoApply: 'Автоподача — Активность — freehire',
+        saved: 'Сохранённые — Активность — AI Job Copilot',
+        history: 'Просмотренные — Активность — AI Job Copilot',
+        matches: 'Совпадения — Активность — AI Job Copilot',
+        hidden: 'Скрытые — Активность — AI Job Copilot',
+        autoApply: 'Автоподача — Активность — AI Job Copilot',
       },
       autoApply: {
         description: 'Все текущие автоподачи и отправленные заявки за последние 30 дней.',

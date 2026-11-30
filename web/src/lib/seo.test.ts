@@ -158,7 +158,7 @@ describe('foreignContentLang', () => {
 });
 
 describe('jobPostingJsonLd', () => {
-  it('declares directApply only for a vacancy that takes applications on freehire', () => {
+  it('declares directApply only for a vacancy that takes applications on AI Job Copilot', () => {
     expect(jobPostingJsonLd(postingJob({ direct_apply: true, url: '' }), ORIGIN)).toMatchObject({ directApply: true });
     expect(jobPostingJsonLd(postingJob(), ORIGIN)).not.toHaveProperty('directApply');
   });

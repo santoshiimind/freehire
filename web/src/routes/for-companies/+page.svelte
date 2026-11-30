@@ -21,8 +21,8 @@
 </script>
 
 <Seo
-  title="List your job board — freehire for companies"
-  description="Get your company's whole ATS board indexed by freehire, the free, open-source tech job aggregator. Add a supported board with one line, or contribute an adapter — we crawl it regularly and close roles you take down."
+  title="List your job board — AI Job Copilot for companies"
+  description="Get your company's whole ATS board indexed by AI Job Copilot, the free, open-source tech job aggregator. Add a supported board with one line, or contribute an adapter — we crawl it regularly and close roles you take down."
   {canonical}
 />
 

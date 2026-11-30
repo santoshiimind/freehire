@@ -41,14 +41,14 @@
       directory: {
         url: 'https://claude.ai/directory/freehire',
         brand: siClaude,
-        note: 'Open the freehire listing',
+        note: 'Open the AI Job Copilot listing',
       },
       steps: [
         'Open Settings, then Connectors.',
         'Choose Add custom connector.',
-        'Name it freehire, paste the address, and choose Add, then sign in to freehire when asked.',
-        'Start a new chat, turn the freehire connector on, and ask a job question.',
-        'If Claude says freehire is set up as not requiring sign-in, remove the connector and add it again: connectors added before 13 November 2026 were saved without sign-in.',
+        'Name it AI Job Copilot, paste the address, and choose Add, then sign in to AI Job Copilot when asked.',
+        'Start a new chat, turn the AI Job Copilot connector on, and ask a job question.',
+        'If Claude says AI Job Copilot is set up as not requiring sign-in, remove the connector and add it again: connectors added before 13 November 2026 were saved without sign-in.',
       ],
     },
     {
@@ -60,14 +60,14 @@
       directory: {
         url: CHATGPT_APP_URL,
         brand: OPENAI_MARK,
-        note: 'One click, then sign in to freehire',
+        note: 'One click, then sign in to AI Job Copilot',
       },
       steps: [
         'The directory listing above and a custom connection are separate install options. Custom connections require your ChatGPT workspace to allow adding MCP servers and using the tools you need.',
         'Open Plugins and choose Add, then Add custom MCP server.',
-        'Name it freehire and paste the address.',
-        'Choose OAuth, then sign in to freehire and approve the connection.',
-        'In a new chat, pick freehire from the + menu and ask a job question.',
+        'Name it AI Job Copilot and paste the address.',
+        'Choose OAuth, then sign in to AI Job Copilot and approve the connection.',
+        'In a new chat, pick AI Job Copilot from the + menu and ask a job question.',
       ],
     },
     {
@@ -78,9 +78,9 @@
       mono: true,
       steps: [
         'Open Connect apps in the sidebar.',
-        'Add a custom app, name it freehire, and paste the address.',
-        'Grok Bot asks you to sign in to freehire; finish it in your browser.',
-        'In a chat, type @ and pick freehire, then ask a job question.',
+        'Add a custom app, name it AI Job Copilot, and paste the address.',
+        'Grok Bot asks you to sign in to AI Job Copilot; finish it in your browser.',
+        'In a chat, type @ and pick AI Job Copilot, then ask a job question.',
       ],
     },
     {
@@ -98,7 +98,7 @@
       logo: '/brands/codex.svg',
       mono: true,
       steps: [
-        'Run the command below in your terminal to add freehire to Codex.',
+        'Run the command below in your terminal to add AI Job Copilot to Codex.',
         'Run codex mcp list to verify the server is configured, then start a new Codex session and ask a job question.',
       ],
       snippet: (u) => `codex mcp add freehire --url ${u}`,
@@ -272,7 +272,7 @@
         <div class="max-w-2xl">
           <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
             One connection for search and your account: jobs, employers and market data, plus your profile, saved jobs,
-            tracking and alerts. Your assistant asks you to sign in to freehire when you add it.
+            tracking and alerts. Your assistant asks you to sign in to AI Job Copilot when you add it.
           </p>
 
           <div class="mt-4 flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2">
@@ -315,7 +315,7 @@
                 in your browser.
               {:else}
                 If your assistant does not open sign-in on its own, use its sign-in or authentication control and
-                approve the freehire connection in your browser.
+                approve the AI Job Copilot connection in your browser.
               {/if}
             </p>
           </div>

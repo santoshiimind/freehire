@@ -22,7 +22,7 @@
   const canonical = $derived(
     data.pageNumber > 1 ? `${origin}/companies?page=${data.pageNumber}` : `${origin}/companies`,
   );
-  const description = 'Browse companies hiring in tech, with their current open roles — aggregated by freehire.';
+  const description = 'Browse companies hiring in tech, with their current open roles — aggregated by AI Job Copilot.';
   // A filter combination nothing matches is a real page that should not be indexed;
   // `pageExists` already 404s a page number past the end, so this only ever fires on
   // page 1 of an empty result set.

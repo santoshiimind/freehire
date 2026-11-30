@@ -96,7 +96,7 @@
     {
       href: resolve('/features/advanced-search'),
       title: 'Advanced search',
-      body: 'Twenty filters — role, stack, region, company, terms and posting trust — and almost every one can also mean "not this." Save the search and freehire keeps running it for you.',
+      body: 'Twenty filters — role, stack, region, company, terms and posting trust — and almost every one can also mean "not this." Save the search and AI Job Copilot keeps running it for you.',
       cta: 'How the filters work',
     },
     {
@@ -138,7 +138,7 @@
     {
       href: resolve('/features/ghost-jobs'),
       title: 'Ghost jobs',
-      body: 'Some postings are not being filled at all. freehire marks the ones whose behaviour and applicant outcomes say so, and shows you every fact behind the warning.',
+      body: 'Some postings are not being filled at all. AI Job Copilot marks the ones whose behaviour and applicant outcomes say so, and shows you every fact behind the warning.',
       cta: 'How the signal works',
     },
   ];
@@ -178,7 +178,7 @@
         </h1>
 
         <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground" style="--d:160ms">
-          Freehire pulls openings straight from company career boards, strips the duplicates, and tags each one with
+          AI Job Copilot pulls openings straight from company career boards, strips the duplicates, and tags each one with
           stack, seniority and location — so you search jobs, not job boards.
         </p>
 
@@ -307,7 +307,7 @@
     <div class="mt-6 max-w-2xl">
       <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">See where every application lands.</h2>
       <p class="mt-5 leading-relaxed text-muted-foreground">
-        As jobs move through your board, freehire rolls them into a pipeline snapshot — how many applications are still
+        As jobs move through your board, AI Job Copilot rolls them into a pipeline snapshot — how many applications are still
         waiting on an answer, in progress, interviewing, or turned into an offer. One glance shows what's working and
         where things stall.
       </p>
@@ -355,7 +355,7 @@
       <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">New jobs, straight to Telegram.</h2>
       <p class="mt-5 leading-relaxed text-muted-foreground">
         Save a search — your stack, seniority, region, salary — and subscribe to it. When a matching job is added,
-        freehire sends it to you on Telegram as a tidy digest. No inbox clutter, no checking back: connect once from
+        AI Job Copilot sends it to you on Telegram as a tidy digest. No inbox clutter, no checking back: connect once from
         <a
           href={resolve('/my/notifications/searches')}
           class="font-medium text-foreground underline-offset-4 hover:underline">Saved searches &amp; alerts</a

@@ -91,8 +91,8 @@
 </script>
 
 <Seo
-  title="Dictionary · freehire"
-  description="Explore the specializations, skills, and company industries freehire recognizes. Request a term the dictionaries do not know yet."
+  title="Dictionary · AI Job Copilot"
+  description="Explore the specializations, skills, and company industries AI Job Copilot recognizes. Request a term the dictionaries do not know yet."
   canonical={`${page.url.origin}/dictionary`}
 />
 

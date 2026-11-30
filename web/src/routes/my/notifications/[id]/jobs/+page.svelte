@@ -32,7 +32,7 @@
 </script>
 
 <svelte:head>
-  <title>Matched jobs — freehire</title>
+  <title>Matched jobs — AI Job Copilot</title>
 </svelte:head>
 
 <div>

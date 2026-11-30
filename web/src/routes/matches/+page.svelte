@@ -43,7 +43,7 @@
 </script>
 
 <svelte:head>
-  <title>Matches — freehire</title>
+  <title>Matches — AI Job Copilot</title>
   <meta name="robots" content="noindex" />
 </svelte:head>
 

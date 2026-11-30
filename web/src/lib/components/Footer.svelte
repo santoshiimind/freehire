@@ -126,7 +126,7 @@
   // cache-buster it stamps per variant.
   const productHunt = {
     href: 'https://www.producthunt.com/products/freehire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-freehire',
-    alt: 'freehire - The open-source job search that covers every board | Product Hunt',
+    alt: 'AI Job Copilot - The open-source job search that covers every board | Product Hunt',
     light:
       'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1196233&theme=light&t=1785605037608',
     dark: 'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1196233&theme=dark&t=1785605357228',

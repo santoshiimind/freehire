@@ -63,7 +63,7 @@
 
 <div class="mx-auto w-full max-w-6xl px-4 py-6">
   <nav class="mb-4 flex items-center gap-2 text-sm text-muted-foreground" aria-label="Breadcrumb">
-    <a href={resolve('/')} class="hover:underline">freehire</a>
+    <a href={resolve('/')} class="hover:underline">AI Job Copilot</a>
     <span>/</span>
     <a href={resolve('/roles')} class="hover:underline">Roles</a>
     <span>/</span>

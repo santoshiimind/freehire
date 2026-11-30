@@ -110,7 +110,7 @@
               {#if data.response}
                 <p class="mt-1 text-2xl font-semibold tabular-nums">{replyRate(data.response)}%</p>
                 <p class="mt-1 text-sm text-muted-foreground">
-                  of {data.response.applications} applications freehire members tracked here got a reply{#if data.response.median_reply_days !== undefined},
+                  of {data.response.applications} applications AI Job Copilot members tracked here got a reply{#if data.response.median_reply_days !== undefined},
                     the first after {Math.round(data.response.median_reply_days)} days (median){/if}
                 </p>
               {:else}

@@ -5,7 +5,7 @@ import { defineMessages } from '#lib/i18n/t.js';
 // the token rather than to nothing.
 export const messages = defineMessages(
   {
-    headTitle: 'Referrals — freehire',
+    headTitle: 'Referrals — AI Job Copilot',
     title: 'Referrals',
     tabs: {
       requests: 'Referral requests',
@@ -78,7 +78,7 @@ export const messages = defineMessages(
   },
   {
     ru: {
-      headTitle: 'Рефералы — freehire',
+      headTitle: 'Рефералы — AI Job Copilot',
       title: 'Рефералы',
       tabs: {
         requests: 'Запросы рекомендаций',

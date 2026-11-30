@@ -9,14 +9,14 @@ import type { FaqItem } from './seo';
 
 export const HOME_FAQ: FaqItem[] = [
   {
-    question: 'What is freehire?',
+    question: 'What is AI Job Copilot?',
     answer:
-      'freehire is a free, open-source tech job aggregator. It pulls tech job postings straight from company career boards — Greenhouse, Lever, Ashby, Teamtailor and more — removes duplicates, and tags each role with its stack, seniority, salary and location, so you search jobs, not job boards.',
+      'AI Job Copilot is a free, open-source tech job aggregator. It pulls tech job postings straight from company career boards — Greenhouse, Lever, Ashby, Teamtailor and more — removes duplicates, and tags each role with its stack, seniority, salary and location, so you search jobs, not job boards.',
   },
   {
-    question: 'Is freehire free to use?',
+    question: 'Is AI Job Copilot free to use?',
     answer:
-      'Yes. freehire is completely free and open source under the MIT license. There are no paywalls, no sponsored listings, and no résumé harvesting — it works for job seekers, not recruiters.',
+      'Yes. AI Job Copilot is completely free and open source under the MIT license. There are no paywalls, no sponsored listings, and no résumé harvesting — it works for job seekers, not recruiters.',
   },
   {
     question: 'Where do the job listings come from?',
@@ -24,18 +24,18 @@ export const HOME_FAQ: FaqItem[] = [
       'Listings come directly from companies’ public applicant tracking systems (ATS), such as Greenhouse, Lever, Ashby, Teamtailor and SuccessFactors. Every posting is normalized to one schema and deduplicated, so the same role never appears twice across boards.',
   },
   {
-    question: 'How is freehire different from other job boards?',
+    question: 'How is AI Job Copilot different from other job boards?',
     answer:
-      'Unlike traditional job boards, freehire sources jobs directly from company career pages instead of paid listings. There are no sponsored posts and no paywalls, and because it is open source, anyone can add a new company or ATS source.',
+      'Unlike traditional job boards, AI Job Copilot sources jobs directly from company career pages instead of paid listings. There are no sponsored posts and no paywalls, and because it is open source, anyone can add a new company or ATS source.',
   },
   {
-    question: 'Can I use freehire from the command line or with AI agents?',
+    question: 'Can I use AI Job Copilot from the command line or with AI agents?',
     answer:
-      'Yes. freehire offers a CLI and an HTTP API, so a script or an AI agent can search, open and track jobs over the same interface — no browser needed. Create an API key and add --json for machine-readable output.',
+      'Yes. AI Job Copilot offers a CLI and an HTTP API, so a script or an AI agent can search, open and track jobs over the same interface — no browser needed. Create an API key and add --json for machine-readable output.',
   },
   {
     question: 'How do I get notified about new jobs?',
     answer:
-      'Save a search — your stack, seniority, region and salary — and subscribe to it. When a matching job is added, freehire sends it to you on Telegram as a tidy digest, so the openings come to you.',
+      'Save a search — your stack, seniority, region and salary — and subscribe to it. When a matching job is added, AI Job Copilot sends it to you on Telegram as a tidy digest, so the openings come to you.',
   },
 ];

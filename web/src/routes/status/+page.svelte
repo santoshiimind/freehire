@@ -10,8 +10,8 @@
 </script>
 
 <Seo
-  title="Status — freehire"
-  description="Live status of freehire: whether the site and API are up, and the health of every source adapter crawling job boards."
+  title="Status — AI Job Copilot"
+  description="Live status of AI Job Copilot: whether the site and API are up, and the health of every source adapter crawling job boards."
   {canonical}
 />
 

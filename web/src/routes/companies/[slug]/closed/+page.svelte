@@ -47,7 +47,7 @@
           <p class="py-16 text-center text-sm text-muted-foreground">Couldn't load closed positions.</p>
         {:else if data.closed.jobs.length === 0}
           <p class="py-16 text-center text-sm text-muted-foreground">
-            {name} has no closed positions on freehire.
+            {name} has no closed positions on AI Job Copilot.
           </p>
         {:else}
           <!-- Same width and rhythm as the Jobs tab's list; the closing date rides in the

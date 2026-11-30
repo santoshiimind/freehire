@@ -21,8 +21,8 @@
 </script>
 
 <Seo
-  title="Post tech jobs for free — freehire for recruiters"
-  description="Publish tech vacancies for free. Review applications, track hiring stages, invite recruiters, email candidates, and see vacancy analytics in freehire."
+  title="Post tech jobs for free — AI Job Copilot for recruiters"
+  description="Publish tech vacancies for free. Review applications, track hiring stages, invite recruiters, email candidates, and see vacancy analytics in AI Job Copilot."
   {canonical}
 />
 

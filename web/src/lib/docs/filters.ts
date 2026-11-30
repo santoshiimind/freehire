@@ -191,21 +191,21 @@ export const FILTER_EXTRAS: FilterRow[] = [
     type: 'integer',
     label: 'Open within',
     values:
-      'integer — jobs first recorded by freehire in the last N days, i.e. how long the posting has been in the catalogue regardless of the date its source states. Independent of posted_within_days; both may be set and they narrow together',
+      'integer — jobs first recorded by AI Job Copilot in the last N days, i.e. how long the posting has been in the catalogue regardless of the date its source states. Independent of posted_within_days; both may be set and they narrow together',
   },
   {
     param: 'apply_questions_max',
     type: 'integer',
     label: 'Application questions',
     values:
-      'integer ≥ 0 — jobs whose application form requires at most N questions beyond name, contact details and CV (3 = the "short form" filter). Jobs with no form freehire could read are excluded: unknown is not short',
+      'integer ≥ 0 — jobs whose application form requires at most N questions beyond name, contact details and CV (3 = the "short form" filter). Jobs with no form AI Job Copilot could read are excluded: unknown is not short',
   },
   {
     param: 'auto_apply_available',
     type: 'boolean',
     label: 'Auto-apply can attempt it',
     values:
-      'true — only postings whose ATS freehire auto-apply can currently attempt to fill and submit for; a provider-eligibility signal, never a guarantee the submission succeeds',
+      'true — only postings whose ATS AI Job Copilot auto-apply can currently attempt to fill and submit for; a provider-eligibility signal, never a guarantee the submission succeeds',
   },
   {
     param: 'work_mode_remote_anywhere',

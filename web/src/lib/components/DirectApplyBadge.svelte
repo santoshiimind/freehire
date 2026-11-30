@@ -1,6 +1,6 @@
 <script module lang="ts">
   export const directApplyTooltip =
-    'Published by the employer on freehire — apply here, your application goes straight to them';
+    'Published by the employer on AI Job Copilot — apply here, your application goes straight to them';
 </script>
 
 <script lang="ts">
@@ -21,5 +21,5 @@
   )}
 >
   <BadgeCheck class="size-3.5 shrink-0" aria-hidden="true" />
-  Only on freehire
+  Only on AI Job Copilot
 </span>

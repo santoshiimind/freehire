@@ -6,7 +6,7 @@ import { defineMessages } from '#lib/i18n/t.js';
 // no-CV prompt.
 export const messages = defineMessages(
   {
-    headTitle: 'CV readiness — freehire',
+    headTitle: 'CV readiness — AI Job Copilot',
     title: 'CV readiness',
     runReview: 'Run AI review',
     reRunReview: 'Re-run AI review',
@@ -24,7 +24,7 @@ export const messages = defineMessages(
   },
   {
     ru: {
-      headTitle: 'Готовность резюме для ATS — freehire',
+      headTitle: 'Готовность резюме для ATS — AI Job Copilot',
       title: 'Готовность резюме для ATS',
       runReview: 'Запустить AI-проверку',
       reRunReview: 'Запустить AI-проверку повторно',

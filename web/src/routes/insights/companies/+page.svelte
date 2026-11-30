@@ -11,9 +11,9 @@
 
   const origin = $derived(page.url.origin);
   const canonical = $derived(`${origin}/insights/companies`);
-  const title = 'Company Hiring Signal · freehire';
+  const title = 'Company Hiring Signal · AI Job Copilot';
   const description =
-    'Which companies are ramping up or slowing down hiring — ranked by the 30-day change in their number of open jobs across the freehire catalogue.';
+    'Which companies are ramping up or slowing down hiring — ranked by the 30-day change in their number of open jobs across the AI Job Copilot catalogue.';
   const updated = $derived(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
   const jsonLd = $derived(
     jsonLdScript([

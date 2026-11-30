@@ -53,7 +53,7 @@
 
 <div class="mx-auto w-full max-w-4xl px-4 py-6">
   <nav class="mb-4 flex items-center gap-2 text-sm text-muted-foreground" aria-label="Breadcrumb">
-    <a href={resolve('/')} class="hover:underline">freehire</a>
+    <a href={resolve('/')} class="hover:underline">AI Job Copilot</a>
     <span>/</span>
     <a href={resolve('/skills')} class="hover:underline">Skills</a>
   </nav>
@@ -81,7 +81,7 @@
     <p class="mt-4 text-sm">
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- jobsHref is resolve()d on the collection branch; the rule cannot see through the variable, and the fallback branch really is a query-only /jobs URL -->
       <a href={jobsHref} class="font-medium underline">{count(data.total)} open {data.label} jobs</a>
-      on freehire.
+      on AI Job Copilot.
     </p>
   </header>
 

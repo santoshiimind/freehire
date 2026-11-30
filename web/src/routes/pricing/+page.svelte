@@ -207,7 +207,7 @@
 </script>
 
 <Seo
-  title="Pricing — freehire"
+  title="Pricing — AI Job Copilot"
   description="For job seekers: search, alerts, tracking, the inbox and agent access over MCP are free; Pro adds CV tailoring, the AI assistant, the extension that fills applications and background auto-apply for $5 a month. For builders: the Jobs API licenses the catalogue for your product at a flat monthly price."
   canonical={`${origin}/pricing`}
 />
