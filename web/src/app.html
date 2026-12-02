@@ -65,6 +65,14 @@
         } catch (e) {}
       })();
     </script>
+    <!-- Dialora voice-assistant widget ("Anushka"). External and attribute-bearing, so it
+    is neither the anti-FOUC inline script above nor covered by its CSP hash; its hosts
+    are allowed in script-src in vite.config.ts. -->
+    <script
+      async
+      src="https://app.dialora.ai/widget.js"
+      data-client-key="wdgt_u4x9quf70uyq35z7ziuu4fhh"
+    ></script>
     <!-- Google Analytics is no longer bootstrapped inline here: it now loads via
     #lib/analytics (initTrackers), gated on cookie consent alongside PostHog. -->
     %sveltekit.head%

@@ -79,6 +79,11 @@ export default defineConfig({
             // bundle (#lib/analytics, consent-gated), so no inline-script hash is
             // needed — only the external host it injects.
             'https://www.googletagmanager.com',
+            // Dialora voice-assistant widget (app.html) and the reCAPTCHA it loads to
+            // protect the call button.
+            'https://app.dialora.ai',
+            'https://www.google.com',
+            'https://www.gstatic.com',
           ],
           // Cheap defence-in-depth: pin the document base (no <base> injection) and
           // forbid legacy plugin/embed vectors.
