@@ -52,8 +52,9 @@ func (h *byokHandlers) get(c *fiber.Ctx) error {
 		return err
 	}
 	body := byokStatusBody{Required: h.keys.MustBringKey()}
+	// The web client unwraps `{ data: T }` on every endpoint (requestData).
 	if h.store == nil {
-		return c.JSON(body)
+		return c.JSON(fiber.Map{"data": body})
 	}
 	st, err := h.store.Status(c.UserContext(), userID)
 	if err != nil {
@@ -61,7 +62,7 @@ func (h *byokHandlers) get(c *fiber.Ctx) error {
 	}
 	body.Available = true
 	body.Configured, body.BaseURL, body.Model, body.KeyHint = st.Configured, st.BaseURL, st.Model, st.KeyHint
-	return c.JSON(body)
+	return c.JSON(fiber.Map{"data": body})
 }
 
 type byokPutBody struct {
