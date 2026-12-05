@@ -1,13 +1,14 @@
 package handler
 
 import (
+	"github.com/strelov1/freehire/internal/ai/byok"
 	"github.com/strelov1/freehire/internal/ai/plan"
 	"github.com/strelov1/freehire/internal/identity/auth"
 )
 
 // newMiddleware builds the auth gates every feature surface mounts its routes behind (see
 // the middleware type).
-func (a *API) newMiddleware(cfg Config, plans *plan.Store) middleware {
+func (a *API) newMiddleware(cfg Config, plans *plan.Store, own *byok.Store) middleware {
 	// optionalAuth attaches the caller when signed in but never rejects, so public detail
 	// reads can overlay the caller's my_vote.
 	optionalAuth := auth.OptionalAuth(a.issuer, a.queries, apiKeys{a.queries})
@@ -29,7 +30,7 @@ func (a *API) newMiddleware(cfg Config, plans *plan.Store) middleware {
 		cookie:         cookieAuth,
 		optionalCookie: auth.OptionalCookieAuth(a.issuer, a.queries),
 		moderator:      requireModerator,
-		paidAI:         paidAIGate(entitlementOf(plans)),
+		paidAI:         paidAIGate(withBYOK(entitlementOf(plans), own, cfg.RequireBYOK)),
 		dataPlan:       dataPlanGate(a.queries),
 	}
 }

@@ -2,6 +2,7 @@ package llmkey
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -130,5 +131,39 @@ func TestBindForgetsARejectedCredentialAfterCancellation(t *testing.T) {
 	defer q.mu.Unlock()
 	if q.stored[7] != "" {
 		t.Errorf("stored %q, want the rejected credential cleared despite the cancellation", q.stored[7])
+	}
+}
+
+type fakeOwn map[int64]llm.Endpoint
+
+func (f fakeOwn) Endpoint(_ context.Context, id int64) (llm.Endpoint, bool) {
+	e, ok := f[id]
+	return e, ok
+}
+
+// With bring-your-own-key required, an account without a key gets no model at all, and one
+// with a key spends only on it.
+func TestRequireOwnKey(t *testing.T) {
+	r := NewResolver(newFakeQueries(), nil).WithOwnEndpoints(fakeOwn{
+		7: {BaseURL: "https://own.example/v1", APIKey: "sk-own-1234", Model: "own"},
+	}, true)
+
+	if err := r.Check(context.Background(), 8); !errors.Is(err, ErrOwnKeyRequired) {
+		t.Errorf("account without a key: err = %v, want ErrOwnKeyRequired", err)
+	}
+	if err := r.Check(context.Background(), 7); err != nil {
+		t.Errorf("account with a key: %v", err)
+	}
+
+	service, err := llm.New("https://service.example/v1", "sk-service", "service-model")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bound := Bind(context.Background(), r, service, 7, llm.Feature("assistant"))
+	if bound.ModelID() != "own" {
+		t.Errorf("bound model = %q, want the account's own", bound.ModelID())
+	}
+	if (*Resolver)(nil).MustBringKey() {
+		t.Error("a nil resolver must not require a key")
 	}
 }

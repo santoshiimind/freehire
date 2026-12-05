@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/strelov1/freehire/internal/platform/db"
+	"github.com/strelov1/freehire/internal/platform/llm"
 	"github.com/strelov1/freehire/internal/platform/pgconv"
 )
 
@@ -27,6 +28,53 @@ type Queries interface {
 type Resolver struct {
 	q       Queries
 	gateway *Client
+
+	own        OwnEndpoints
+	requireOwn bool
+}
+
+// OwnEndpoints is where an account's bring-your-own-key endpoint lives (byok.Store).
+type OwnEndpoints interface {
+	Endpoint(ctx context.Context, userID int64) (llm.Endpoint, bool)
+}
+
+// ErrOwnKeyRequired is what a model call answers when this deployment makes people bring their
+// own key and the account has none. Its message is safe to show.
+var ErrOwnKeyRequired = errors.New("add your own API key in Settings to use AI features")
+
+// WithOwnEndpoints makes accounts' own endpoints take precedence over everything else. With
+// require set, an account without one gets no model at all (ErrOwnKeyRequired) instead of the
+// operator's credential. Nil-safe; returns the receiver for chaining.
+func (r *Resolver) WithOwnEndpoints(own OwnEndpoints, require bool) *Resolver {
+	if r == nil {
+		return nil
+	}
+	r.own, r.requireOwn = own, require
+	return r
+}
+
+// Own returns the account's own endpoint, if it has one. Nil-safe.
+func (r *Resolver) Own(ctx context.Context, userID int64) (llm.Endpoint, bool) {
+	if r == nil || r.own == nil {
+		return llm.Endpoint{}, false
+	}
+	return r.own.Endpoint(ctx, userID)
+}
+
+// MustBringKey reports whether this deployment refuses AI to an account with no key of its
+// own. Nil-safe.
+func (r *Resolver) MustBringKey() bool { return r != nil && r.requireOwn }
+
+// Check answers whether a model call may be made for this account at all: nil when it has its
+// own endpoint or the deployment does not require one.
+func (r *Resolver) Check(ctx context.Context, userID int64) error {
+	if !r.MustBringKey() {
+		return nil
+	}
+	if _, ok := r.Own(ctx, userID); ok {
+		return nil
+	}
+	return ErrOwnKeyRequired
 }
 
 // NewResolver wires the resolver. A nil gateway means nothing is ever minted and every

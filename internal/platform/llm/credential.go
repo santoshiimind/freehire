@@ -47,6 +47,38 @@ type Caller struct {
 	secret    string
 	onRefused func()
 	dims      []Dimension
+
+	// own is the account's bring-your-own-key endpoint. When set the call travels there and
+	// nowhere else: AsCaller swaps the whole endpoint and never keeps the service credential as
+	// a fallback, so a refused personal key cannot spend the operator's money.
+	own *Endpoint
+}
+
+// Endpoint is an OpenAI-compatible model endpoint an account brought itself.
+type Endpoint struct {
+	BaseURL string
+	APIKey  string
+	Model   string
+}
+
+// NewOwnCaller names an account that spends on its own endpoint.
+func NewOwnCaller(e Endpoint) Caller {
+	return Caller{own: &e}
+}
+
+// Own reports the account's own endpoint, if this Caller carries one.
+func (c Caller) Own() (Endpoint, bool) {
+	if c.own == nil {
+		return Endpoint{}, false
+	}
+	return *c.own, true
+}
+
+// NewOwnClient builds a client straight from an account's endpoint, for a call site that has
+// no service client to rebind. JSON-object mode is used because it is the one response format
+// every OpenAI-compatible provider accepts; the caller's validators still check the shape.
+func NewOwnClient(e Endpoint) (*Client, error) {
+	return New(e.BaseURL, e.APIKey, e.Model, WithSchemaMode(SchemaModeJSONObject), func(c *Client) { c.own = true })
 }
 
 // NewCaller names who a call spends as. The zero Caller is the service's own credential
@@ -59,7 +91,50 @@ func NewCaller(secret string, onRefused func(), dims ...Dimension) Caller {
 // AsCaller returns this client spending as `caller` and keeping everything else it was built
 // with, the timeout most of all.
 func (c *Client) AsCaller(caller Caller) *Client {
+	if caller.own != nil {
+		return c.asOwn(*caller.own)
+	}
 	return c.As(caller.secret, caller.onRefused, caller.dims...)
+}
+
+// asOwn rebuilds the client on an account's own endpoint, keeping its timeout and temperature.
+// The tracer is dropped: the person's prompts go to the provider they chose and nowhere else.
+func (c *Client) asOwn(e Endpoint) *Client {
+	if c == nil || c.baseURL == "" {
+		own, err := NewOwnClient(e)
+		if err != nil {
+			log.Printf("llm: could not build the account's own client: %v", err)
+			return c
+		}
+		if c != nil {
+			own.timeout = c.timeout
+			own.temperature = c.temperature
+		}
+		return own
+	}
+	clone := *c
+	clone.baseURL, clone.apiKey, clone.modelID = e.BaseURL, e.APIKey, e.Model
+	clone.fallbackKey, clone.onRefused = "", nil
+	clone.tracer = nil
+	clone.own = true
+	clone.schemaMode = SchemaModeJSONObject
+	// Feature tags are the operator's own spend labels; they have no business at a provider
+	// the person chose.
+	clone.dims = nil
+	clone.schemaModels = newModelCache()
+
+	m, err := openai.New(
+		openai.WithBaseURL(clone.baseURL),
+		openai.WithToken(clone.apiKey),
+		openai.WithModel(clone.modelID),
+		openai.WithHTTPClient(&http.Client{Transport: clone.transport()}),
+	)
+	if err != nil {
+		log.Printf("llm: could not build the account's own client: %v", err)
+		return c
+	}
+	clone.model = m
+	return &clone
 }
 
 // As returns a client that spends under a given credential and labels its calls.
@@ -123,6 +198,9 @@ func (c *Client) As(secret string, onRefused func(), dims ...Dimension) *Client 
 func (c *Client) transport() http.RoundTripper {
 	// Keep langchaingo's transport: it stamps the User-Agent the gateway groups spend by.
 	next := httputil.DefaultTransport
+	if c.own {
+		next = ownTransport()
+	}
 	if len(c.dims) > 0 || c.fallbackKey != "" {
 		next = &attribution{
 			dims:      c.dims,

@@ -59,6 +59,11 @@ type Settings struct {
 	// GmailTokenKey is the 32-byte AES key (GMAIL_TOKEN_KEY, base64) that encrypts stored
 	// Gmail refresh tokens. Empty or invalid disables the Connect-Gmail feature.
 	GmailTokenKey                  []byte
+	// BYOKKey is the 32-byte AES key (BYOK_KEY, base64) that encrypts the model-provider keys
+	// people bring. Empty or invalid disables bring-your-own-key. RequireBYOK (REQUIRE_BYOK)
+	// makes it mandatory for every AI feature.
+	BYOKKey     []byte
+	RequireBYOK bool
 	InterviewSchedulingEnabled     bool
 	InterviewSchedulingPilotUserID int64
 	InterviewSchedulingRecruiter   string
@@ -323,6 +328,8 @@ func Load() Settings {
 		AppleGrantKeys:                 parseKeyRing(os.Getenv("APPLE_GRANT_KEYS")),
 		RecentAuthTTL:                  envDuration("RECENT_AUTH_TTL", 10*time.Minute),
 		GmailTokenKey:                  decodeKey(os.Getenv("GMAIL_TOKEN_KEY")),
+		BYOKKey:                        decodeKey(os.Getenv("BYOK_KEY")),
+		RequireBYOK:                    envBool("REQUIRE_BYOK", false),
 		InterviewSchedulingEnabled:     envBool("INTERVIEW_SCHEDULING_ENABLED", false),
 		InterviewSchedulingPilotUserID: interviewSchedulingPilotUserID(),
 		InterviewSchedulingRecruiter:   strings.TrimSpace(os.Getenv("INTERVIEW_SCHEDULING_PILOT_RECRUITER_EMAIL")),

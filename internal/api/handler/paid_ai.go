@@ -92,6 +92,13 @@ func checkPaidAI(c *fiber.Ctx, plans paidEntitlement, userID int64, feature plan
 		return false, fiber.NewError(fiber.StatusServiceUnavailable, "plan information is unavailable")
 	}
 	tier, err := plans.RequirePaid(c.Context(), userID)
+	if errors.Is(err, errOwnKeyNeeded) {
+		// Not a purchase prompt: the person is asked for their own key, on the settings page.
+		return false, c.Status(fiber.StatusPaymentRequired).JSON(fiber.Map{
+			"error":        errOwnKeyNeeded.Error(),
+			"settings_url": "/my/account",
+		})
+	}
 	if errors.Is(err, plan.ErrPaymentRequired) {
 		if record {
 			recordPaywallHit(c, plans, userID, feature)

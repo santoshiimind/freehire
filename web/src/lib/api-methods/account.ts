@@ -24,6 +24,17 @@ import { beginCheckoutTracking } from '../purchaseTracking';
 import { jsonBody, query } from '../api-core';
 import type { components } from '#lib/generated/api.js';
 
+export type AiKeyState = {
+  /** The server can store keys at all (an encryption key is configured). */
+  available: boolean;
+  /** AI features need the account's own key on this deployment. */
+  required: boolean;
+  configured: boolean;
+  base_url?: string;
+  model?: string;
+  key_hint?: string;
+};
+
 export function accountApi({ call, request, requestData }: Http) {
   /** The caller's plan and every metered feature's standing today. Never triggers the LLM.
    *  Powers the plan page. */

@@ -64,6 +64,9 @@ func (b llmBinding) bind(ctx context.Context, userID int64, dims ...llm.Dimensio
 	if err := requirePaidCall(ctx); err != nil {
 		return nil, err
 	}
+	if err := b.keys.Check(ctx, userID); err != nil {
+		return nil, err
+	}
 	return llmkey.Bind(ctx, b.keys, b.client, userID, dims...), nil
 }
 
@@ -71,6 +74,9 @@ func (b llmBinding) bind(ctx context.Context, userID int64, dims ...llm.Dimensio
 // llmkey.Caller. It fails closed like bind.
 func (b llmBinding) caller(ctx context.Context, userID int64, dims ...llm.Dimension) (llm.Caller, error) {
 	if err := requirePaidCall(ctx); err != nil {
+		return llm.Caller{}, err
+	}
+	if err := b.keys.Check(ctx, userID); err != nil {
 		return llm.Caller{}, err
 	}
 	return llmkey.Caller(ctx, b.keys, userID, dims...), nil

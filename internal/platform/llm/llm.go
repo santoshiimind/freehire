@@ -49,6 +49,10 @@ type Client struct {
 	// the endpoint, and is part of the schema-bound model's cache key via the rendered format.
 	schemaMode SchemaMode
 
+	// own marks a client built on an account's own endpoint: it dials public addresses only
+	// (ownTransport) and never falls back to the service credential.
+	own bool
+
 	// dims label each call for the gateway's spend rollup, one header per dimension. Set by As.
 	dims []Dimension
 

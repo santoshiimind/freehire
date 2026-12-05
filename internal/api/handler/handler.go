@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"github.com/strelov1/freehire/internal/ai/byok"
 	"cmp"
 	"time"
 
@@ -194,7 +195,14 @@ func Register(app *fiber.App, cfg Config) {
 	}
 	// Who each model call is spent as: one resolver for every per-user surface. A nil gateway
 	// client leaves it inert and every call on the service credential.
-	llmKeys := llmkey.NewResolver(queries, cfg.LLMKeys)
+	// Accounts' own model endpoints (bring-your-own-key) take precedence over everything the
+	// operator provides; with RequireBYOK they are the only way to a model.
+	byokStore := byok.NewStore(queries, cfg.BYOKCipher)
+	var ownEndpoints llmkey.OwnEndpoints
+	if byokStore != nil {
+		ownEndpoints = byokStore
+	}
+	llmKeys := llmkey.NewResolver(queries, cfg.LLMKeys).WithOwnEndpoints(ownEndpoints, cfg.RequireBYOK)
 	// Same repository as the tracking surface: tailor bootstrap places the vacancy on the Kanban.
 	trackingJobs := trackingBoarder{repo: jobtracking.NewQueriesRepository(queries, cfg.Pool)}
 	// One store, chain and bank shared by the endpoint and cover_letter_draft, so the button
@@ -320,7 +328,8 @@ func Register(app *fiber.App, cfg Config) {
 
 	api := app.Group("/api/v1")
 
-	mw := a.newMiddleware(cfg, plans)
+	mw := a.newMiddleware(cfg, plans, byokStore)
+	newBYOKHandlers(byokStore, llmKeys).register(api, mw)
 
 	// Before any /api/v1 route: it hands them the rewritten request (signed_in_door.go).
 	mountSignedInDoor(app, mw.key)

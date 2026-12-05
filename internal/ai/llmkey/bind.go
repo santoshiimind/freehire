@@ -18,6 +18,9 @@ import (
 // Use Bind only when there is no client of your own yet; a caller that already holds a
 // configured client would lose its configuration, so it takes Caller instead.
 func Bind(ctx context.Context, keys *Resolver, client *llm.Client, userID int64, dims ...llm.Dimension) *llm.Client {
+	if own, ok := keys.Own(ctx, userID); ok {
+		return client.AsCaller(llm.NewOwnCaller(own))
+	}
 	if client == nil {
 		return nil
 	}
@@ -31,6 +34,9 @@ func Bind(ctx context.Context, keys *Resolver, client *llm.Client, userID int64,
 // Same contract as Bind: it cannot fail, and an unresolvable credential yields a tagged
 // Caller on the service credential.
 func Caller(ctx context.Context, keys *Resolver, userID int64, dims ...llm.Dimension) llm.Caller {
+	if own, ok := keys.Own(ctx, userID); ok {
+		return llm.NewOwnCaller(own)
+	}
 	secret := keys.For(ctx, userID)
 	if secret == "" {
 		return llm.NewCaller("", nil, dims...)

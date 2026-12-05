@@ -2279,6 +2279,16 @@ type UserBlock struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type UserByokLlm struct {
+	UserID    int64              `json:"user_id"`
+	BaseUrl   string             `json:"base_url"`
+	Model     string             `json:"model"`
+	ApiKeyEnc string             `json:"api_key_enc"`
+	KeyHint   string             `json:"key_hint"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
 type UserEmailCode struct {
 	UserID      int64              `json:"user_id"`
 	Purpose     string             `json:"purpose"`

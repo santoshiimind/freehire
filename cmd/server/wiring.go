@@ -33,6 +33,23 @@ func buildGmail(cfg config.Settings) (*gmailsync.Connector, *tokencrypt.Cipher) 
 	return gmailsync.NewConnector(g.ClientID, g.ClientSecret, cfg.FrontendOrigin), cipher
 }
 
+// buildBYOKCipher wires the encryption of the keys people bring. A missing or malformed key
+// returns nil and bring-your-own-key stays off.
+func buildBYOKCipher(cfg config.Settings) *tokencrypt.Cipher {
+	if len(cfg.BYOKKey) != 32 {
+		if cfg.RequireBYOK {
+			log.Printf("byok: REQUIRE_BYOK is set but BYOK_KEY is missing or not 32 bytes; no account can use AI")
+		}
+		return nil
+	}
+	cipher, err := tokencrypt.New(cfg.BYOKKey)
+	if err != nil {
+		log.Printf("byok: cipher init failed, bring-your-own-key disabled: %v", err)
+		return nil
+	}
+	return cipher
+}
+
 // startSuggestRefresh keeps the recognition set current in the background. The first load
 // runs in the goroutine so an unreachable or not-yet-built dictionary never blocks boot; until
 // it lands every query is one fragment (plain completion).

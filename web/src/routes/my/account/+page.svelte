@@ -10,6 +10,7 @@
   import { t } from '#lib/i18n/t.js';
   import { Button } from '#lib/ui/index.js';
   import ChangeEmailDialog from './ChangeEmailDialog.svelte';
+  import AiKeyCard from './AiKeyCard.svelte';
   import ChangePasswordDialog from './ChangePasswordDialog.svelte';
   import SignInMethods from './SignInMethods.svelte';
   import { messages } from './messages';
@@ -82,6 +83,8 @@
 </section>
 
 <SignInMethods />
+
+<AiKeyCard />
 
 <section class="mb-8 rounded-lg border border-border p-4">
   <AccountLanguage />

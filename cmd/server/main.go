@@ -379,6 +379,8 @@ func runServer(cfg config.Settings) error {
 		AppleGrantKeys:                 appleGrantKeys,
 		GmailConnector:                 gmailConnector,
 		GmailCipher:                    gmailCipher,
+		BYOKCipher:                     buildBYOKCipher(cfg),
+		RequireBYOK:                    cfg.RequireBYOK,
 		InterviewSchedulingEnabled:     cfg.InterviewSchedulingEnabled,
 		InterviewSchedulingPilotUserID: cfg.InterviewSchedulingPilotUserID,
 		OJCPSigner:                     ojcpSigner,
