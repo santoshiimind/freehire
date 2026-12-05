@@ -105,3 +105,21 @@ func TestNilStoreIsInertAndNeverServesAKey(t *testing.T) {
 		t.Errorf("Save on nil store = %v", err)
 	}
 }
+
+func TestRefusalReasonNamesTheCause(t *testing.T) {
+	for code, want := range map[string]string{
+		"401": "did not accept this API key",
+		"402": "no credit left",
+		"404": "does not know this model",
+		"429": "rate limiting",
+		"500": "status 500",
+	} {
+		got := refusalReason(errors.New("llm: generate: API returned unexpected status code: " + code + ": whatever the provider echoed"))
+		if !strings.Contains(got, want) || strings.Contains(got, "echoed") {
+			t.Errorf("%s -> %q, want it to say %q and not echo the provider text", code, got, want)
+		}
+	}
+	if got := refusalReason(errors.New("dial tcp: no such host")); !strings.Contains(got, "could not be reached") {
+		t.Errorf("network failure -> %q", got)
+	}
+}

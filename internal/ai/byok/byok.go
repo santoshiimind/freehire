@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -216,7 +217,31 @@ func Verify(ctx context.Context, e llm.Endpoint) error {
 	defer cancel()
 	if _, err := client.GenerateJSON(ctx, "Reply with the JSON object {\"ok\": true}.", "ping"); err != nil {
 		log.Printf("byok: verify call failed: %v", err)
-		return fmt.Errorf("%w: the provider did not accept the key or model", ErrInvalid)
+		return fmt.Errorf("%w: %s", ErrInvalid, refusalReason(err))
 	}
 	return nil
+}
+
+var statusCode = regexp.MustCompile(`status code: (\d{3})`)
+
+// refusalReason says what a provider's refusal means in words a person can act on. Only the
+// status code is read; the provider's own text is never passed through, since it can echo
+// request content.
+func refusalReason(err error) string {
+	m := statusCode.FindStringSubmatch(err.Error())
+	if m == nil {
+		return "the provider could not be reached, check the base URL"
+	}
+	switch m[1] {
+	case "401", "403":
+		return "the provider did not accept this API key"
+	case "402":
+		return "the key is valid but the provider says the account has no credit left; add credit and try again"
+	case "404":
+		return "the provider does not know this model name or this base URL"
+	case "429":
+		return "the provider is rate limiting this key; wait a minute and try again"
+	default:
+		return "the provider refused the test request (status " + m[1] + ")"
+	}
 }
