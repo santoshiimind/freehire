@@ -61,7 +61,7 @@ func run() int {
 		publishProgress(promDir, progress.Completed())
 	}()
 
-	runner := enrich.Runner{Provider: provider, Store: newDBStore(pool, ecfg.IncludeNonTech), Progress: progress}
+	runner := enrich.Runner{Provider: provider, Store: newDBStore(pool, ecfg.IncludeNonTech).withScope(ecfg.Countries, ecfg.Categories), Progress: progress}
 
 	stats, err := runner.Run(ctx, enrich.RunOptions{
 		TargetVersion:     enrich.Version,

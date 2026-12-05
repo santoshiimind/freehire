@@ -21,9 +21,17 @@ WITH claimable AS (
            OR o.claimed_at < now() - make_interval(secs => $1::int))
       AND j.closed_at IS NULL
       AND j.duplicate_of IS NULL
+      -- Optional spend scope (ENRICH_COUNTRIES / ENRICH_CATEGORIES): a NULL or empty list
+      -- means no restriction. Applied at the claim, not the enqueue, so it bounds LLM spend
+      -- however an entry reached the queue (ingest, backfill, link import). Entries it
+      -- skips stay queued and are claimed if the scope is widened later.
+      AND (COALESCE(cardinality($2::text[]), 0) = 0
+           OR j.countries && $2::text[])
+      AND (COALESCE(cardinality($3::text[]), 0) = 0
+           OR j.category = ANY($3::text[]))
     ORDER BY COALESCE(j.posted_at, j.created_at) DESC, j.id DESC
     FOR UPDATE OF o SKIP LOCKED
-    LIMIT $2
+    LIMIT $4
 )
 UPDATE enrichment_outbox o
 SET claimed_at = now()
@@ -33,8 +41,10 @@ RETURNING o.id, o.job_id, o.target_version
 `
 
 type ClaimEnrichmentBatchParams struct {
-	LeaseSeconds int32 `json:"lease_seconds"`
-	BatchSize    int32 `json:"batch_size"`
+	LeaseSeconds int32    `json:"lease_seconds"`
+	Countries    []string `json:"countries"`
+	Categories   []string `json:"categories"`
+	BatchSize    int32    `json:"batch_size"`
 }
 
 type ClaimEnrichmentBatchRow struct {
@@ -54,7 +64,12 @@ type ClaimEnrichmentBatchRow struct {
 // lease predicate reclaims entries whose worker died (stale claimed_at), so no
 // separate reaper process is needed.
 func (q *Queries) ClaimEnrichmentBatch(ctx context.Context, arg ClaimEnrichmentBatchParams) ([]ClaimEnrichmentBatchRow, error) {
-	rows, err := q.db.Query(ctx, claimEnrichmentBatch, arg.LeaseSeconds, arg.BatchSize)
+	rows, err := q.db.Query(ctx, claimEnrichmentBatch,
+		arg.LeaseSeconds,
+		arg.Countries,
+		arg.Categories,
+		arg.BatchSize,
+	)
 	if err != nil {
 		return nil, err
 	}

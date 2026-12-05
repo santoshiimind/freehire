@@ -1,6 +1,9 @@
 package config
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
 // Enrich holds configuration for the enrichment command. The LLM settings are provider-agnostic
 // (any OpenAI-compatible endpoint); no vendor or default model is baked in, so all three are required.
@@ -25,6 +28,12 @@ type Enrich struct {
 	// grace clock counts queue age, so a multi-week backlog would dead-letter its oldest entries
 	// on their first upstream failure.
 	IncludeNonTech bool
+
+	// Countries and Categories scope which queued jobs are claimed, and so how much the LLM
+	// is paid to enrich (ENRICH_COUNTRIES, ENRICH_CATEGORIES: comma-separated, lower-case,
+	// e.g. "in" and "backend,ai_engineering"). Empty means no restriction, the default.
+	Countries  []string
+	Categories []string
 }
 
 // LoadEnrich reads enrichment configuration from the environment. It fails fast,
@@ -38,6 +47,8 @@ func LoadEnrich() (Enrich, error) {
 		// Wide margin for a multi-day outage, while still stopping an entry the gateway never accepts.
 		UpstreamGraceDays: envInt("ENRICH_UPSTREAM_GRACE_DAYS", 14),
 		IncludeNonTech:    env("ENRICH_INCLUDE_NON_TECH", "") == "true",
+		Countries:         splitCSV(strings.ToLower(env("ENRICH_COUNTRIES", ""))),
+		Categories:        splitCSV(strings.ToLower(env("ENRICH_CATEGORIES", ""))),
 	}
 
 	// A non-positive concurrency would make the claim's LIMIT 0 or negative; floor it.

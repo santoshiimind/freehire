@@ -22,10 +22,19 @@ type dbStore struct {
 	pool           *pgxpool.Pool
 	q              *db.Queries
 	includeNonTech bool
+	// countries and categories scope Claim (see config.Enrich); nil claims everything.
+	countries  []string
+	categories []string
 }
 
 func newDBStore(pool *pgxpool.Pool, includeNonTech bool) *dbStore {
 	return &dbStore{pool: pool, q: db.New(pool), includeNonTech: includeNonTech}
+}
+
+// withScope returns the store limited to jobs in these countries and categories.
+func (s *dbStore) withScope(countries, categories []string) *dbStore {
+	s.countries, s.categories = countries, categories
+	return s
 }
 
 // enqueueChunk is how many jobs one EnqueuePendingJobs call queues: small enough that each
@@ -60,6 +69,8 @@ func (s *dbStore) Claim(ctx context.Context, batch, leaseSeconds int) ([]enrich.
 	rows, err := s.q.ClaimEnrichmentBatch(ctx, db.ClaimEnrichmentBatchParams{
 		LeaseSeconds: int32(leaseSeconds),
 		BatchSize:    int32(batch),
+		Countries:    s.countries,
+		Categories:   s.categories,
 	})
 	if err != nil {
 		return nil, err

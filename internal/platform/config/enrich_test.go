@@ -80,6 +80,33 @@ func TestLoadEnrich_langfuseIsOptionalAndCarriedThrough(t *testing.T) {
 	}
 }
 
+func TestLoadEnrich_spendScope(t *testing.T) {
+	t.Setenv("LLM_BASE_URL", "http://gateway:4000/v1")
+	t.Setenv("LLM_API_KEY", "sk-test")
+	t.Setenv("LLM_MODEL", "qwen2.5-72b")
+
+	got, err := LoadEnrich()
+	if err != nil {
+		t.Fatalf("LoadEnrich: %v", err)
+	}
+	if len(got.Countries) != 0 || len(got.Categories) != 0 {
+		t.Errorf("scope must default to unrestricted, got countries=%v categories=%v", got.Countries, got.Categories)
+	}
+
+	t.Setenv("ENRICH_COUNTRIES", " IN , us,")
+	t.Setenv("ENRICH_CATEGORIES", "Backend,ai_engineering")
+	got, err = LoadEnrich()
+	if err != nil {
+		t.Fatalf("LoadEnrich: %v", err)
+	}
+	if want := []string{"in", "us"}; len(got.Countries) != 2 || got.Countries[0] != want[0] || got.Countries[1] != want[1] {
+		t.Errorf("countries = %v, want %v", got.Countries, want)
+	}
+	if want := []string{"backend", "ai_engineering"}; len(got.Categories) != 2 || got.Categories[0] != want[0] || got.Categories[1] != want[1] {
+		t.Errorf("categories = %v, want %v", got.Categories, want)
+	}
+}
+
 func TestLoadEnrich_defaultsAndOverrides(t *testing.T) {
 	t.Setenv("LLM_BASE_URL", "http://gateway:4000/v1")
 	t.Setenv("LLM_API_KEY", "sk-test")

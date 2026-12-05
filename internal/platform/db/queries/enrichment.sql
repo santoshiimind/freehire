@@ -82,6 +82,14 @@ WITH claimable AS (
            OR o.claimed_at < now() - make_interval(secs => sqlc.arg(lease_seconds)::int))
       AND j.closed_at IS NULL
       AND j.duplicate_of IS NULL
+      -- Optional spend scope (ENRICH_COUNTRIES / ENRICH_CATEGORIES): a NULL or empty list
+      -- means no restriction. Applied at the claim, not the enqueue, so it bounds LLM spend
+      -- however an entry reached the queue (ingest, backfill, link import). Entries it
+      -- skips stay queued and are claimed if the scope is widened later.
+      AND (COALESCE(cardinality(sqlc.arg(countries)::text[]), 0) = 0
+           OR j.countries && sqlc.arg(countries)::text[])
+      AND (COALESCE(cardinality(sqlc.arg(categories)::text[]), 0) = 0
+           OR j.category = ANY(sqlc.arg(categories)::text[]))
     ORDER BY COALESCE(j.posted_at, j.created_at) DESC, j.id DESC
     FOR UPDATE OF o SKIP LOCKED
     LIMIT sqlc.arg(batch_size)
