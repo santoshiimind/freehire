@@ -374,7 +374,26 @@ export function accountApi({ call, request, requestData }: Http) {
     await call(`/api/v1/me/searches/${id}`, { method: 'DELETE' });
   }
 
+  /** The account's own model endpoint (bring-your-own-key). The key is write-only: the server
+   *  reports only that one is set and its last four characters. */
+  async function aiKey(): Promise<AiKeyState> {
+    return requestData<AiKeyState>('/api/v1/me/ai-key');
+  }
+
+  /** Verify and store the account's own endpoint. An empty `api_key` keeps the stored key.
+   *  Rejects with the server's own sentence (400) when the endpoint or key is refused. */
+  async function saveAiKey(input: { base_url: string; model: string; api_key: string }): Promise<AiKeyState> {
+    return requestData<AiKeyState>('/api/v1/me/ai-key', jsonBody('PUT', input));
+  }
+
+  async function deleteAiKey(): Promise<void> {
+    await call('/api/v1/me/ai-key', { method: 'DELETE' });
+  }
+
   return {
+    aiKey,
+    saveAiKey,
+    deleteAiKey,
     myPlan,
     billingCheckout,
     promoPreview,
