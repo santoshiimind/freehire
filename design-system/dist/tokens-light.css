@@ -18,12 +18,12 @@
   --destructive-strong: oklch(0.52 0.22 27.325); /** Destructive text on the page background or a destructive tint, where the action color falls short of 4.5:1. */
   --border: oklch(0.92 0 0); /** Default border color. */
   --input: oklch(0.66 0 0); /** Input border/fill color. Dark enough (3.1:1 on the page and on cards) that a field's edge identifies it as a control (WCAG 1.4.11); at 0.93 it measured 1.2:1 and empty fields vanished into the page. */
-  --ring: #5b6f00; /** Focus ring color: the brand fill, which clears 3:1 against every light surface (WCAG 1.4.11). brand-ring is too pale for a focus indicator on the page background (1.9:1). */
-  --brand: #5b6f00; /** Brand CTA fill — oats green, dark olive (Granola palette). */
-  --brand-foreground: #f3f6e2; /** Text/icon on brand surface. */
-  --brand-strong: #4c5c00; /** Darker brand tone for readable text/links. */
-  --brand-muted: #e5eacd; /** Soft brand tint for chips/badges. */
-  --brand-ring: #b2c248; /** Focus outline color on brand surfaces. */
+  --ring: #0a66c2; /** Focus ring color: the brand fill, which clears 3:1 against every light surface (WCAG 1.4.11). brand-ring is too pale for a focus indicator on the page background (1.9:1). */
+  --brand: #0a66c2; /** Brand CTA fill — oats green, dark olive (Granola palette). */
+  --brand-foreground: #ffffff; /** Text/icon on brand surface. */
+  --brand-strong: #0a4f9e; /** Darker brand tone for readable text/links. */
+  --brand-muted: #e1edfb; /** Soft brand tint for chips/badges. */
+  --brand-ring: #6aa7e8; /** Focus outline color on brand surfaces. */
   --warning: oklch(0.769 0.188 70.08); /** Caution fill. The solid block that marks something as needing attention. */
   --warning-foreground: oklch(0.279 0.077 45.635); /** Text on the caution fill. */
   --warning-strong: oklch(0.555 0.163 48.998); /** Caution text and borders on the page background, where the fill is not legible. */

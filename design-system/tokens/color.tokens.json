@@ -82,23 +82,23 @@
     "$description": "Focus ring color: the brand fill, which clears 3:1 against every light surface (WCAG 1.4.11). brand-ring is too pale for a focus indicator on the page background (1.9:1)."
   },
   "brand": {
-    "$value": "#5b6f00",
-    "$description": "Brand CTA fill — oats green, dark olive (Granola palette)."
+    "$value": "#0a66c2",
+    "$description": "Brand CTA fill — professional blue."
   },
   "brand-foreground": {
-    "$value": "#f3f6e2",
+    "$value": "#ffffff",
     "$description": "Text/icon on brand surface."
   },
   "brand-strong": {
-    "$value": "#4c5c00",
+    "$value": "#0a4f9e",
     "$description": "Darker brand tone for readable text/links."
   },
   "brand-muted": {
-    "$value": "#e5eacd",
+    "$value": "#e1edfb",
     "$description": "Soft brand tint for chips/badges."
   },
   "brand-ring": {
-    "$value": "#b2c248",
+    "$value": "#6aa7e8",
     "$description": "Focus outline color on brand surfaces."
   },
   "warning": {

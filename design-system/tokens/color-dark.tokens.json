@@ -63,20 +63,20 @@
     "$value": "{brand-ring}"
   },
   "brand": {
-    "$value": "oklch(0.72 0.095 121)",
-    "$description": "Oats green on dark — calmer olive (not neon) with dark ink."
+    "$value": "oklch(0.68 0.14 255)",
+    "$description": "Professional blue on dark with dark ink."
   },
   "brand-foreground": {
-    "$value": "oklch(0.18 0.02 120)"
+    "$value": "oklch(0.18 0.02 255)"
   },
   "brand-strong": {
-    "$value": "oklch(0.79 0.1 118)"
+    "$value": "oklch(0.78 0.11 250)"
   },
   "brand-muted": {
-    "$value": "oklch(0.31 0.045 118)"
+    "$value": "oklch(0.3 0.06 255)"
   },
   "brand-ring": {
-    "$value": "oklch(0.6 0.09 118)"
+    "$value": "oklch(0.55 0.12 255)"
   },
   "warning": {
     "$value": "oklch(0.828 0.189 84.429)",

@@ -138,7 +138,7 @@ select:not([multiple], [size]) {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  /* Brand accent (Granola "oats green"). One family: --brand is the solid CTA
+  /* Brand accent (professional blue). One family: --brand is the solid CTA
      fill, --brand-strong the readable text/link tone, --brand-muted the soft
      tint for chips/badges, --brand-ring the focus outline. */
   /* Chart series: categorical slots 1-5, see tokens/color.tokens.json. */

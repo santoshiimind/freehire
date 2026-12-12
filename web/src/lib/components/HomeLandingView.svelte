@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { ArrowRight } from '@lucide/svelte';
+  import { ArrowRight, FileUp } from '@lucide/svelte';
   import HeaderSearch from './HeaderSearch.svelte';
   import RecentJobsFeed from './RecentJobsFeed.svelte';
   import { ROLE_PLACEHOLDER } from '#lib/placeholderRoles.js';
@@ -227,75 +227,17 @@
      `dot-grid-centred` (also in app.css) is its one variant: the same grid, the same
      fade from the top, moved to the horizontal centre because this hero is not a left
      column beside a visual. -->
-<section class="dot-grid dot-grid-centred -mx-4 flex flex-col items-center px-4 pb-10 pt-10 sm:pt-14">
-  <div class="flex w-full max-w-3xl flex-col items-center gap-8">
-    <div class="flex flex-col items-center gap-5 text-center">
+<section class="-mx-4 bg-brand-strong px-4 py-10 text-white sm:py-14">
+  <div class="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
+    <div class="flex flex-col gap-5">
       <h1 class="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
         Upload your CV. See the jobs that match.
       </h1>
-      <!-- DRAFT COPY (guess): the promise in one sentence, then the primary action. -->
-      <p class="text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-        AI Job Copilot reads your CV, matches it against {jobsFigure} live postings from company career pages and job
-        boards, and alerts you on Telegram and email when new ones fit. No account needed to see your matches.
+      <p class="max-w-xl text-balance text-base leading-relaxed text-white/80 sm:text-lg">
+        AI Job Copilot reads your CV and matches it against {jobsFigure} live postings from company career pages and job
+        boards, then alerts you on Telegram and email when new ones fit.
       </p>
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <Button href={resolve('/onboarding')} variant="cta" size="lg" class="group">
-          Upload your CV
-          <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
-        </Button>
-        <Button href={resolve('/jobs')} variant="ghost" size="lg">Browse all jobs</Button>
-      </div>
-    </div>
-
-    <!-- How it works. Three steps, each a promise the /onboarding flow keeps. -->
-    <ol class="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
-      {#each steps as step, i (step.title)}
-        <li class="flex flex-col gap-2 rounded-xl border border-border bg-background/80 p-5 text-left">
-          <span class="flex size-7 items-center justify-center rounded-full bg-brand-strong text-sm font-semibold text-white"
-            >{i + 1}</span
-          >
-          <h2 class="text-base font-semibold">{step.title}</h2>
-          <p class="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-        </li>
-      {/each}
-    </ol>
-
-    <!-- Sample match. Static and illustrative: the numbers and company are invented, and
-         the card says so, so nobody mistakes it for a real posting. -->
-    <figure class="w-full max-w-xl rounded-xl border border-border bg-background p-5 text-left shadow-sm">
-      <figcaption class="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-        <span>Example match</span>
-        <span>Sample data, not a real posting</span>
-      </figcaption>
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <p class="text-base font-semibold">Senior Embedded Software Engineer</p>
-          <p class="text-sm text-muted-foreground">Example Automotive GmbH · Remote (EU) · Posted 2 days ago</p>
-        </div>
-        <p class="shrink-0 rounded-full bg-brand-strong/10 px-3 py-1 text-sm font-semibold text-brand-strong">92% match</p>
-      </div>
-      <ul class="mt-4 flex flex-wrap gap-2 text-xs">
-        {#each ['C++', 'AUTOSAR', 'Linux', 'ASPICE'] as skill (skill)}
-          <li class="rounded-full bg-muted px-2.5 py-1">✓ {skill}</li>
-        {/each}
-        <li class="rounded-full border border-border px-2.5 py-1 text-muted-foreground">Gap: Rust</li>
-      </ul>
-      <p class="mt-4 text-sm text-muted-foreground">
-        Why it fits: your CV shows 8 years of infotainment work in C++ and AUTOSAR.
-      </p>
-    </figure>
-
-    <div class="flex flex-col items-center gap-3">
-      <Button href={resolve('/onboarding')} variant="cta" size="md" class="group">
-        Get your own matches
-        <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
-      </Button>
-      <p class="text-xs text-muted-foreground">Free to start. Your CV is only used to find your matches.</p>
-    </div>
-
-    <div class="mt-4 flex w-full flex-col items-center gap-3 border-t border-border pt-8">
-      <p class="text-sm text-muted-foreground">Prefer to search first?</p>
-      <div class="relative z-30 flex w-full max-w-2xl">
+      <div class="relative z-30 flex w-full max-w-xl rounded-xl bg-background p-1 text-foreground">
         <HeaderSearch
           placeholder={ROLE_PLACEHOLDER}
           label="Search jobs, companies and skills"
@@ -305,14 +247,86 @@
         />
       </div>
       {#if crafts.length > 0}
-        {@render chipRow('Biggest specializations', crafts)}
+        <nav aria-label="Popular searches" class="flex flex-wrap items-center gap-2 text-sm text-white/80">
+          <span>Popular:</span>
+          {#each crafts.slice(0, 4) as chip (chip.href)}
+            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
+            <a href={chip.href} class="rounded-full border border-white/30 px-3 py-1 text-white transition-colors hover:bg-white/10">{chip.label}</a>
+          {/each}
+        </nav>
       {/if}
-      {#if places.length > 1}
-        {@render chipRow('Locations', places)}
-      {/if}
-      {@render onward(resolve('/jobs'), 'See every specialization and location in the catalogue')}
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-2xl bg-background p-6 text-center text-foreground shadow-lg">
+      <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-muted text-brand-strong">
+        <FileUp class="size-6" aria-hidden="true" />
+      </span>
+      <h2 class="text-lg font-semibold">Get matched in seconds</h2>
+      <p class="text-sm leading-relaxed text-muted-foreground">
+        Drop in a PDF or Word file. No account needed to see your matches.
+      </p>
+      <Button href={resolve('/onboarding')} variant="cta" size="lg" class="group w-full justify-center">
+        Upload your CV
+        <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+      </Button>
+      <Button href={resolve('/jobs')} variant="ghost" size="md" class="w-full justify-center">Browse all jobs</Button>
+      <p class="text-xs text-muted-foreground">Free to start. Your CV is only used to find your matches.</p>
     </div>
   </div>
+</section>
+
+<section class="mx-auto w-full max-w-6xl py-10">
+  <h2 class="mb-4 text-lg font-semibold tracking-tight">How it works</h2>
+  <ol class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    {#each steps as step, i (step.title)}
+      <li class="flex flex-col gap-2 rounded-xl border border-border bg-background p-5 text-left">
+        <span class="flex size-7 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-foreground">{i + 1}</span>
+        <h3 class="text-base font-semibold">{step.title}</h3>
+        <p class="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+      </li>
+    {/each}
+  </ol>
+
+  {#if crafts.length > 0}
+    <h2 class="mb-4 mt-10 text-lg font-semibold tracking-tight">Browse by role</h2>
+    <nav aria-label="Browse by role" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {#each crafts as chip (chip.href)}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
+        <a href={chip.href} class="flex flex-col gap-1 rounded-xl border border-border bg-background p-4 transition-colors hover:border-brand-strong">
+          <span class="font-medium">{chip.label}</span>
+          {#if chip.count !== undefined}
+            <span class="text-xs tabular-nums text-muted-foreground">{chip.count.toLocaleString('en-US')} jobs</span>
+          {/if}
+        </a>
+      {/each}
+    </nav>
+  {/if}
+  {#if places.length > 1}
+    <div class="mt-4">{@render chipRow('Locations', places)}</div>
+  {/if}
+
+  <figure class="mt-10 w-full max-w-xl rounded-xl border border-border bg-background p-5 text-left shadow-sm">
+    <figcaption class="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+      <span>Example match</span>
+      <span>Sample data, not a real posting</span>
+    </figcaption>
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="text-base font-semibold">Senior Embedded Software Engineer</p>
+        <p class="text-sm text-muted-foreground">Example Automotive GmbH · Remote (EU) · Posted 2 days ago</p>
+      </div>
+      <p class="shrink-0 rounded-full bg-brand-muted px-3 py-1 text-sm font-semibold text-brand-strong">92% match</p>
+    </div>
+    <ul class="mt-4 flex flex-wrap gap-2 text-xs">
+      {#each ['C++', 'AUTOSAR', 'Linux', 'ASPICE'] as skill (skill)}
+        <li class="rounded-full bg-muted px-2.5 py-1">✓ {skill}</li>
+      {/each}
+      <li class="rounded-full border border-border px-2.5 py-1 text-muted-foreground">Gap: Rust</li>
+    </ul>
+    <p class="mt-4 text-sm text-muted-foreground">
+      Why it fits: your CV shows 8 years of infotainment work in C++ and AUTOSAR.
+    </p>
+  </figure>
 </section>
 
 {#if figures.length > 0}
