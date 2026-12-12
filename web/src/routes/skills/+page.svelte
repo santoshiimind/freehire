@@ -11,13 +11,13 @@
   const canonical = $derived(`${origin}/skills`);
   const count = (n: number) => n.toLocaleString('en-US');
   const description = $derived(
-    `Plain-language definitions for the ${count(data.total)} ${data.total === 1 ? 'skill' : 'skills'} freehire tags jobs with — what each one is, and who is hiring for it.`,
+    `Plain-language definitions for the ${count(data.total)} ${data.total === 1 ? 'skill' : 'skills'} AI Job Copilot tags jobs with — what each one is, and who is hiring for it.`,
   );
 
   const jsonLd = $derived(
     jsonLdScript([
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Skills', url: canonical },
       ]),
     ]),

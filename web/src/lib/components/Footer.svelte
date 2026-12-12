@@ -1,11 +1,9 @@
 <script lang="ts">
-  import { APP_STORE_URL } from '#lib/appLinks.js';
-  import { PUBLIC_MATCHES } from '$app/env/public';
+    import { PUBLIC_MATCHES } from '$app/env/public';
   import { resolve } from '$app/paths';
   import { Trophy } from '@lucide/svelte';
   import { reopen } from '#lib/consent.svelte.js';
-  import { EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
-  import { matchesEnabled } from '#lib/features.js';
+    import { matchesEnabled } from '#lib/features.js';
   import { POPULAR_COLLECTIONS } from '#lib/popularCollections.js';
   import { SOCIAL_LINKS } from '#lib/socialLinks.js';
   import { MATCHES_LINK } from '#lib/siteNav.js';
@@ -58,7 +56,6 @@
       links: [
         { label: 'How it works', href: resolve('/how-it-works') },
         { label: 'Discussions', href: resolve('/discussions') },
-        { label: 'Blog', href: resolve('/blog') },
         { label: 'Insights', href: resolve('/insights') },
         { label: 'Compare hiring demand', href: resolve('/insights/compare') },
         { label: 'Salaries', href: resolve('/salaries') },
@@ -68,7 +65,6 @@
         { label: 'For AI agents', href: resolve('/agents') },
         { label: 'MCP', href: resolve('/mcp') },
         { label: 'CLI', href: resolve('/cli') },
-        { label: 'ChatGPT', href: resolve('/chatgpt') },
         { label: 'API docs', href: resolve('/docs/api') },
         { label: 'Jobs API', href: resolve('/jobs-api') },
       ],
@@ -79,10 +75,6 @@
         { label: 'About', href: resolve('/about') },
         { label: 'Open', href: resolve('/open') },
         { label: 'For companies', href: resolve('/for-companies') },
-        { label: 'Contribute', href: resolve('/contribute') },
-        // Next to Contribute rather than under Resources: the two are one thought —
-        // here is how to help, and here is everyone who did.
-        { label: 'Contributors', href: resolve('/contributors') },
         { label: 'Submit a job', href: resolve('/submit') },
         // Next to Status rather than under Resources: the two answer neighbouring
         // questions — where the jobs come from, and whether we are still reading them.
@@ -119,20 +111,7 @@
     { label: 'Terms', href: resolve('/terms') },
   ];
 
-  // Product Hunt "featured" badge. Two embed URLs — one per theme — swapped by the
-  // `dark` class variant rather than by reading themeStore, so the right one is
-  // already in the SSR markup (the anti-FOUC script in app.html sets `.dark` before
-  // paint). Both URLs are Product Hunt's own, copied verbatim including the `t=`
-  // cache-buster it stamps per variant.
-  const productHunt = {
-    href: 'https://www.producthunt.com/products/freehire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-freehire',
-    alt: 'AI Job Copilot - The open-source job search that covers every board | Product Hunt',
-    light:
-      'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1196233&theme=light&t=1785605037608',
-    dark: 'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1196233&theme=dark&t=1785605357228',
-  };
-
-  // Where the product can be installed, beside the Product Hunt badge rather than in
+  // Where the product can be installed, in the footer rather than in
   // a link column: these are downloads, not navigation, and a store button among a
   // list of page links reads as neither.
   //
@@ -145,26 +124,7 @@
   //
   // Neither store URL is spelled here: #lib/extensionLinks and #lib/appLinks own them,
   // since the extension landing and the onboarding tour link the same listings.
-  const stores = [
-    {
-      provider: 'apple',
-      kicker: 'Download on the',
-      name: 'App Store',
-      href: APP_STORE_URL,
-    },
-    {
-      provider: 'chrome',
-      kicker: 'Available in the',
-      name: 'Chrome Web Store',
-      href: EXTENSION_STORE_URL,
-    },
-    {
-      provider: 'firefox',
-      kicker: 'Get the add-on for',
-      name: 'Firefox',
-      href: EXTENSION_FIREFOX_URL,
-    },
-  ];
+  const stores: { provider: string; kicker: string; name: string; href: string }[] = [];
 
   // Compact: the account shell (/my/*) is an app-like surface with its own sidebar
   // nav, so the four link columns, the popular-collections strip and the Product
@@ -227,32 +187,6 @@
       <div
         class="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0"
       >
-        <!-- Greyed until hovered: in full colour the red badge was the loudest thing in the footer. -->
-        <!-- eslint-disable svelte/no-navigation-without-resolve -- external Product Hunt page opened in a new tab; not an internal route -->
-        <a
-          href={productHunt.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="h-14 w-64 shrink-0 xl:w-auto snap-start opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0"
-        >
-          <img
-            src={productHunt.light}
-            alt={productHunt.alt}
-            width="250"
-            height="54"
-            loading="lazy"
-            class="size-full object-contain dark:hidden"
-          />
-          <img
-            src={productHunt.dark}
-            alt={productHunt.alt}
-            width="250"
-            height="54"
-            loading="lazy"
-            class="hidden size-full object-contain dark:block"
-          />
-        </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
-
         <!-- Datacircle's benchmark ranking, drawn like the store buttons: their own badge
              is a 240x162 card that does not fit this strip. shortcut: "#1" is typed here
              (as in /jobs-api's static/brands/datacircle-ranked.svg); change both if the
@@ -339,18 +273,6 @@
           {/each}
         </div>
       </div>
-      <p>
-        Free &amp; open-source.
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external repository URL opened in a new tab; not an internal route -->
-        <a
-          href="https://github.com/strelov1/freehire"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-medium text-foreground transition-colors hover:text-muted-foreground"
-        >
-          View source on GitHub
-        </a>.
-      </p>
     </div>
   </div>
 </footer>

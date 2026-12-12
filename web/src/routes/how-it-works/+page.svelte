@@ -14,7 +14,7 @@
     jsonLdScript([
       faqPageJsonLd(PIPELINE_FAQ),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'How it works', url: canonical },
       ]),
     ]),

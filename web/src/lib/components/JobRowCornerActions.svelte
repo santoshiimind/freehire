@@ -46,7 +46,7 @@
    two letters. The company rail reserves the corner (see its `pr-*`), so the
    date never slides under it. -->
 <div class="absolute right-3 top-3 z-10 flex items-center gap-1 has-aria-expanded:z-20">
-  <!-- Direct-apply shortcut (freehire#2755): a way out to the posting's own site
+  <!-- Direct-apply shortcut (AI Job Copilot#2755): a way out to the posting's own site
      without opening the job page first. Outline, never the brand-green primary —
      that loud slot is reserved for auto-apply on the job page itself, and a list
      card outshouting the page it links to states the wrong priority. `bg-transparent`

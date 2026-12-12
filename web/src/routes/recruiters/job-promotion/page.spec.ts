@@ -21,7 +21,7 @@ describe('/recruiters/job-promotion', () => {
     expect(assign).toHaveBeenCalledOnce();
     const draft = new URL(assign.mock.lastCall?.[0] ?? '');
     expect(draft.protocol).toBe('mailto:');
-    expect(draft.pathname).toBe('hello@freehire.me');
+    expect(draft.pathname).toBe('hello@aijobcopilot.in');
     expect(draft.searchParams.get('subject')).toBe('Job promotion pilot');
     expect(draft.searchParams.get('body')).toBe(`Work email: ${email}\r\nVacancy URL: ${vacancy}`);
   });

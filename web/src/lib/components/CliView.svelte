@@ -161,7 +161,7 @@
 
   const mcpConfig = `{
   "mcpServers": {
-    "freehire": {
+    "aijobcopilot": {
       "command": "npx",
       "args": ["-y", "freehire-mcp"]
     }
@@ -205,9 +205,6 @@
         <div class="reveal mt-9 flex flex-wrap items-center gap-3" style="--d:240ms">
           <Button variant="primary" size="lg" onclick={() => copy(CLI_INSTALL)}>
             {copied === CLI_INSTALL ? 'Copied ✓' : 'Copy install command'}
-          </Button>
-          <Button href={CLI_REPO} target="_blank" rel="noopener noreferrer" variant="outline" size="lg">
-            Source ↗
           </Button>
         </div>
 
@@ -270,7 +267,7 @@
       <figure class="overflow-hidden rounded-xl border border-border shadow-sm lg:col-span-3">
         <img
           src="/cli-demo-claude-code.gif"
-          alt="Claude Code running AI Job Copilot search and AI Job Copilot job, then listing three senior remote Go backend roles in Europe with reasons for each."
+          alt="Claude Code running freehire search and freehire job, then listing three senior remote Go backend roles in Europe with reasons for each."
           width="918"
           height="735"
           loading="lazy"
@@ -313,7 +310,7 @@
                   {row.cmd}
                 </dt>
                 <dd class="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{row.desc}</dd>
-                <dd class="hidden justify-self-end sm:block">{@render copyButton(`freehire ${row.cmd}`, row.cmd)}</dd>
+                <dd class="hidden justify-self-end sm:block">{@render copyButton(`aijobcopilot ${row.cmd}`, row.cmd)}</dd>
               </div>
             {/each}
           </dl>
@@ -352,9 +349,6 @@
           >.
         </p>
         <div class="mt-6">
-          <Button href={MCP_REPO} target="_blank" rel="noopener noreferrer" variant="outline" size="md">
-            MCP source ↗
-          </Button>
         </div>
       </div>
       <figure class="overflow-hidden rounded-xl border border-border bg-secondary/60 shadow-sm">
@@ -397,12 +391,7 @@
         <p class="mt-4 leading-relaxed text-muted-foreground">
           Each
           <!-- eslint-disable svelte/no-navigation-without-resolve -- absolute GitHub URL, not a SvelteKit route -->
-          <a
-            href={SKILLS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-medium text-foreground underline-offset-4 hover:underline">agent skill</a
-          ><!-- eslint-enable svelte/no-navigation-without-resolve -->
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
           is named for the task, so a host loads only what the question needs. Install the Claude Code plugin to get them
           with their slash commands.
         </p>
@@ -433,19 +422,8 @@
     <p class="text-sm leading-relaxed text-muted-foreground">
       Free and open source — no tracking, no lock-in. Read every line of the
       <!-- eslint-disable svelte/no-navigation-without-resolve -- absolute GitHub URLs from #lib/cliLinks (shared with the JSON-LD's codeRepository), not SvelteKit routes -->
-      <a
-        href={CLI_REPO}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-foreground underline-offset-4 hover:underline">CLI ↗</a
-      >
       and the
-      <a
-        href={MCP_REPO}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-foreground underline-offset-4 hover:underline">MCP server ↗</a
-      ><!-- eslint-enable svelte/no-navigation-without-resolve --> on GitHub. The same endpoints are in the
+<!-- eslint-enable svelte/no-navigation-without-resolve --> on GitHub. The same endpoints are in the
       <a href={resolve('/docs/api')} class="font-medium text-foreground underline-offset-4 hover:underline"
         >API reference</a
       >.

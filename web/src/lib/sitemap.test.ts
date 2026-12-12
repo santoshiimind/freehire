@@ -27,9 +27,7 @@ describe('sitemap static paths', () => {
       '/agents',
       '/cli',
       '/mcp',
-      '/chatgpt',
       '/roast',
-      '/contribute',
       '/status',
       '/privacy',
     ]) {

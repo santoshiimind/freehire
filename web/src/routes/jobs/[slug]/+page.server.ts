@@ -129,7 +129,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
   ]);
 
   // The API resolves a slug that no longer exists through its shortcode and answers with
-  // the posting under its CURRENT slug (freehire#3284). A permanent redirect hands search
+  // the posting under its CURRENT slug (AI Job Copilot#3284). A permanent redirect hands search
   // engines and shared links the address that will keep working.
   if (job.public_slug !== params.slug) {
     redirect(301, `/jobs/${encodeURIComponent(job.public_slug)}${url.search}`);

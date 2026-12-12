@@ -23,7 +23,7 @@ export const JOBS_API_FAQ: FaqItem[] = [
   {
     question: 'Which plan fits research or skills analytics?',
     answer:
-      'The API plan includes the fields, filters and licence needed for research and skills analytics. If your project needs something it does not offer, write to hello@freehire.me — we add features on request.',
+      'The API plan includes the fields, filters and licence needed for research and skills analytics. If your project needs something it does not offer, write to hello@aijobcopilot.in — we add features on request.',
   },
   {
     question: 'Can I keep historical postings and train models on them?',

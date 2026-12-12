@@ -107,17 +107,17 @@ describe('readConsent / writeConsent', () => {
 describe('gaCookieExpiries', () => {
   it('expires every GA cookie host-only and on each parent domain, nothing else', () => {
     const cookie = 'hire_session=x; _ga=GA1.1.1.2; _ga_6P1PZ719T0=GS2.1.s1; ph_x=1';
-    expect(gaCookieExpiries(cookie, 'www.freehire.me')).toEqual([
+    expect(gaCookieExpiries(cookie, 'www.aijobcopilot.in')).toEqual([
       '_ga=; Max-Age=0; path=/',
-      '_ga=; Max-Age=0; path=/; domain=www.freehire.me',
-      '_ga=; Max-Age=0; path=/; domain=freehire.me',
+      '_ga=; Max-Age=0; path=/; domain=www.aijobcopilot.in',
+      '_ga=; Max-Age=0; path=/; domain=aijobcopilot.in',
       '_ga_6P1PZ719T0=; Max-Age=0; path=/',
-      '_ga_6P1PZ719T0=; Max-Age=0; path=/; domain=www.freehire.me',
-      '_ga_6P1PZ719T0=; Max-Age=0; path=/; domain=freehire.me',
+      '_ga_6P1PZ719T0=; Max-Age=0; path=/; domain=www.aijobcopilot.in',
+      '_ga_6P1PZ719T0=; Max-Age=0; path=/; domain=aijobcopilot.in',
     ]);
   });
 
   it('gives nothing without GA cookies', () => {
-    expect(gaCookieExpiries('hire_session=x', 'freehire.me')).toEqual([]);
+    expect(gaCookieExpiries('hire_session=x', 'aijobcopilot.in')).toEqual([]);
   });
 });

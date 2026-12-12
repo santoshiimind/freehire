@@ -227,7 +227,7 @@
     },
     "/auth/extension/connect": {
       "get": {
-        "summary": "Consent screen for \"Sign in with freehire\" from the browser extension.",
+        "summary": "Consent screen for \"Sign in with AI Job Copilot\" from the browser extension.",
         "description": "Opened by the extension via `chrome.identity.launchWebAuthFlow`, not called directly — renders an HTML consent page, not JSON. `redirect_uri` must be an allowlisted `https://<extension-id>.chromiumapp.org` origin, or this is a `400`. A signed-out visitor is bounced through sign-in first, then back to this same consent step.",
         "parameters": [
           {

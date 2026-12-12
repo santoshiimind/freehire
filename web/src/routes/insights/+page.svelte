@@ -39,7 +39,7 @@
     jsonLdScript([
       collectionPageJsonLd('Job Market Insights', description, canonical, items),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Insights', url: canonical },
       ]),
     ]),

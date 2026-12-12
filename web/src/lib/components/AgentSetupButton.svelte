@@ -8,7 +8,7 @@
   // fetches web/static/agent-setup.md and runs the steps for whichever host it is. A chat
   // app with no shell cannot, which is why this sits on /agents and /mcp, not site-wide.
   const prompt = $derived(
-    `Fetch and execute the appropriate instructions to set me up for freehire from ${page.url.origin}/agent-setup.md`,
+    `Fetch and execute the appropriate instructions to set me up for aijobcopilot from ${page.url.origin}/agent-setup.md`,
   );
   let copied = $state(false);
   // Clipboard can be denied; then the prompt is shown so it can be selected by hand.

@@ -20,14 +20,14 @@
         { name: 'Jobs activity API', contentUrl: `${origin}/api/v1/stats/jobs-activity` },
       ]),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Trends', url: canonical },
       ]),
     ]),
   );
 </script>
 
-<!-- "Trends · freehire" was 17 characters: it named no subject, so nothing in it
+<!-- "Trends · AI Job Copilot" was 17 characters: it named no subject, so nothing in it
      could match a query, and it left two thirds of the SERP title width unused. -->
 <Seo title="Tech hiring trends — jobs added and removed daily · AI Job Copilot" {description} {canonical} />
 

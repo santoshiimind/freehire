@@ -2,7 +2,7 @@
   import { page } from '$app/state';
   import Seo from '#lib/components/Seo.svelte';
 
-  const contactEmail = 'hello@freehire.me';
+  const contactEmail = 'hello@aijobcopilot.in';
   const canonical = $derived(`${page.url.origin}/delete-account`);
 </script>
 

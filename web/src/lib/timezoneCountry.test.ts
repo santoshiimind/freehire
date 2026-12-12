@@ -4,7 +4,7 @@ import { countryOfTimezone } from './timezoneCountry';
 
 // The table is generated from tzdata, so these tests are not checking arithmetic — they
 // pin the cases where a guess from the zone's NAME would have been wrong, and the ones
-// that actually appear in freehire's data.
+// that actually appear in AI Job Copilot's data.
 
 describe('countryOfTimezone', () => {
   it('resolves the zones that carry most of the data', () => {

@@ -19,7 +19,7 @@
     jsonLdScript([
       datasetJsonLd('Company hiring signal', description, canonical, origin),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Insights', url: `${origin}/insights` },
         { name: 'Companies', url: canonical },
       ]),

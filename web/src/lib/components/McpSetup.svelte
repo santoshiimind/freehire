@@ -37,12 +37,6 @@
       id: 'claude',
       label: 'Claude',
       domain: 'claude.ai',
-      // Keep the original directory listing when connecting an account.
-      directory: {
-        url: 'https://claude.ai/directory/freehire',
-        brand: siClaude,
-        note: 'Open the AI Job Copilot listing',
-      },
       steps: [
         'Open Settings, then Connectors.',
         'Choose Add custom connector.',
@@ -89,7 +83,7 @@
       domain: 'claude.ai',
       logo: '/brands/claude-code.svg',
       steps: ['Run this once in your terminal, then ask Claude Code a job question.'],
-      snippet: (u) => `claude mcp add --transport http freehire ${u}`,
+      snippet: (u) => `claude mcp add --transport http aijobcopilot ${u}`,
     },
     {
       id: 'codex',
@@ -101,7 +95,7 @@
         'Run the command below in your terminal to add AI Job Copilot to Codex.',
         'Run codex mcp list to verify the server is configured, then start a new Codex session and ask a job question.',
       ],
-      snippet: (u) => `codex mcp add freehire --url ${u}`,
+      snippet: (u) => `codex mcp add aijobcopilot --url ${u}`,
     },
     {
       // Gemini's own web app has no way to add an MCP server; its CLI does.
@@ -109,22 +103,17 @@
       label: 'Gemini CLI',
       domain: 'gemini.google.com',
       steps: ['Run this once in your terminal, then ask Gemini CLI a job question.'],
-      snippet: (u) => `gemini mcp add --transport http freehire ${u}`,
+      snippet: (u) => `gemini mcp add --transport http aijobcopilot ${u}`,
     },
     {
       id: 'cursor',
       label: 'Cursor',
       domain: 'cursor.com',
-      directory: {
-        url: 'https://cursor.directory/plugins/freehire-mcp',
-        brand: siCursor,
-        note: 'Listed on cursor.directory',
-      },
       steps: ['Add this to your MCP config, then ask the agent a job question.'],
       file: '~/.cursor/mcp.json',
       snippet: (u) => `{
   "mcpServers": {
-    "freehire": { "url": "${u}" }
+    "aijobcopilot": { "url": "${u}" }
   }
 }`,
     },
@@ -309,9 +298,9 @@
             {/if}
             <p class="mt-5 text-sm leading-relaxed text-muted-foreground">
               {#if h.id === 'codex'}
-                Then run <code>codex mcp login freehire</code> and approve the connection in your browser.
+                Then run <code>codex mcp login aijobcopilot</code> and approve the connection in your browser.
               {:else if h.id === 'claude-code'}
-                Then use <code>/mcp</code> inside Claude Code and choose Authenticate for freehire, and approve the connection
+                Then use <code>/mcp</code> inside Claude Code and choose Authenticate for aijobcopilot, and approve the connection
                 in your browser.
               {:else}
                 If your assistant does not open sign-in on its own, use its sign-in or authentication control and
@@ -324,7 +313,7 @@
     {/each}
 
     {#if !compact}
-      {@const agentPrompt = `Add the freehire MCP server to ${selected?.label ?? 'this assistant'}. Its address is ${url} (streamable HTTP transport) and it requires OAuth sign-in: start it and let me approve access in my browser. When it is connected, run one job search to confirm it works, then tell me it is ready.`}
+      {@const agentPrompt = `Add the aijobcopilot MCP server to ${selected?.label ?? 'this assistant'}. Its address is ${url} (streamable HTTP transport) and it requires OAuth sign-in: start it and let me approve access in my browser. When it is connected, run one job search to confirm it works, then tell me it is ready.`}
       <div class="mt-8 max-w-2xl">
         <h3 class="text-sm font-medium">Or copy this and send it to your agent</h3>
         <figure class="mt-3 overflow-hidden rounded-xl border border-border bg-secondary/60 shadow-sm">

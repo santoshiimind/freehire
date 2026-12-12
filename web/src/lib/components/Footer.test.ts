@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { APP_STORE_URL } from '#lib/appLinks.js';
 import { describe, expect, it } from 'vitest';
 
 // A SOURCE-TEXT AUDIT, not a mounted-component test — web/ has no component-test
@@ -19,7 +18,7 @@ const SOURCE = readFileSync(join(import.meta.dirname, 'Footer.svelte'), 'utf8');
 // marketing chrome the compact footer drops, after it the bottom bar every footer keeps.
 // Three of the tests below need that same boundary, and spelling the nested indexOf out
 // each time is how the second and third copies came to differ from the first.
-const GUARD_END = SOURCE.indexOf('{/if}', SOURCE.indexOf('productHunt.href'));
+const GUARD_END = SOURCE.indexOf('{/if}', SOURCE.indexOf('{#each stores as store'));
 
 describe('Footer compact mode', () => {
   it('declares a compact prop defaulting to false', () => {
@@ -31,7 +30,7 @@ describe('Footer compact mode', () => {
     const guardAt = SOURCE.lastIndexOf('{#if !compact}', groupsAt);
     expect(guardAt, 'expected an {#if !compact} guard before the link groups').toBeGreaterThan(-1);
 
-    const producthuntAt = SOURCE.indexOf('productHunt.href');
+    const producthuntAt = SOURCE.indexOf('{#each stores as store');
     expect(GUARD_END, 'expected the {#if !compact} guard to still be open at the Product Hunt badge').toBeGreaterThan(
       producthuntAt,
     );
@@ -42,7 +41,6 @@ describe('Footer compact mode', () => {
     expect(bottomBar).toContain('©');
     expect(bottomBar).toContain('Cookie settings');
     expect(bottomBar).toContain('SOCIAL_LINKS');
-    expect(bottomBar).toContain('View source on GitHub');
   });
 
   it('skips the store buttons when compact — they sit in the same guarded block', () => {
@@ -63,23 +61,6 @@ describe('Footer compact mode', () => {
 });
 
 describe('Footer store buttons', () => {
-  it('links the App Store listing with NO country segment', () => {
-    // The listing's own share link is `/br/app/...`, which pins every visitor to the
-    // Brazilian storefront — a wrong-country page still loads, so nothing downstream
-    // could catch it. Without a country Apple redirects each visitor to their own.
-    expect(SOURCE).toContain('APP_STORE_URL');
-    expect(APP_STORE_URL).toBe('https://apps.apple.com/app/freehire-open-job-search/id6801885119');
-    expect(APP_STORE_URL).not.toMatch(/apps\.apple\.com\/[a-z]{2}\//);
-  });
-
-  it('takes both extension store URLs from #lib/extensionLinks rather than spelling them again', () => {
-    expect(SOURCE).toContain("import { EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js'");
-    expect(SOURCE).toContain('href: EXTENSION_STORE_URL');
-    expect(SOURCE).toContain('href: EXTENSION_FIREFOX_URL');
-    expect(SOURCE).not.toContain('chromewebstore.google.com');
-    expect(SOURCE).not.toContain('addons.mozilla.org');
-  });
-
   it('links Dictionary immediately after Skills glossary', () => {
     const skills = SOURCE.indexOf("label: 'Skills glossary'");
     const dictionary = SOURCE.indexOf("label: 'Dictionary'");

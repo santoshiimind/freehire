@@ -13,7 +13,7 @@
   const canonical = $derived(`${origin}/collections/group/${data.section.slug}`);
   const heading = $derived(`${data.section.title} collections`);
   // A CollectionPage whose items are the collections themselves, plus the trail
-  // freehire → Collections → this section, mirroring a collection's own landing.
+  // AI Job Copilot → Collections → this section, mirroring a collection's own landing.
   const jsonLd = $derived(
     jsonLdScript([
       collectionPageJsonLd(
@@ -23,7 +23,7 @@
         data.section.rows.map((row) => ({ name: row.title, url: `${origin}/collections/${row.slug}` })),
       ),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Collections', url: `${origin}/collections` },
         { name: data.section.title, url: canonical },
       ]),

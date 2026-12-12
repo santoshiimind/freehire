@@ -5,10 +5,7 @@
   import Seo from '#lib/components/Seo.svelte';
   import SupportPanel from '#lib/components/SupportPanel.svelte';
 
-  const repoUrl = 'https://github.com/strelov1/freehire';
-  const issuesUrl = 'https://github.com/strelov1/freehire/issues';
-  const telegramUrl = 'https://t.me/freehiredev';
-  const contactEmail = 'hello@freehire.me';
+  const contactEmail = 'hello@aijobcopilot.in';
 
   const canonical = $derived(`${page.url.origin}/support`);
 
@@ -33,9 +30,7 @@
 
     <p class="text-base leading-relaxed text-muted-foreground">
       Something not working, or not behaving the way you expected? Write to
-      <a href="mailto:{contactEmail}" class={link}>{contactEmail}</a> — a person reads it. For anything that looks like
-      a bug, an issue on
-      <a href={issuesUrl} class={link}>GitHub</a> is even better: AI Job Copilot is open source, so you can watch the fix happen.
+      <a href="mailto:{contactEmail}" class={link}>{contactEmail}</a> — a person reads it.
     </p>
 
     {#if isAuthenticated()}
@@ -62,15 +57,6 @@
           <span class="text-foreground">Email</span> —
           <a href="mailto:{contactEmail}" class={link}>{contactEmail}</a>. Best for anything about your account, your
           data, or a payment.
-        </li>
-        <li>
-          <span class="text-foreground">GitHub issues</span> —
-          <a href={issuesUrl} class={link}>report a bug or request a feature</a>. Public, and the fastest route to a
-          fix.
-        </li>
-        <li>
-          <span class="text-foreground">Telegram</span> —
-          <a href={telegramUrl} class={link}>@freehiredev</a>, for questions and release notes.
         </li>
       </ul>
     </section>
@@ -179,7 +165,6 @@
           <a href={resolve('/how-it-works')} class={link}>How AI Job Copilot works</a> — where the jobs come from and how they are
           deduplicated.
         </li>
-        <li><a href={repoUrl} class={link}>Source code</a> — the honest answer to "what does it do with my data".</li>
       </ul>
     </section>
   </div>

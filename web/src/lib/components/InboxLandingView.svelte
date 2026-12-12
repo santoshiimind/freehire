@@ -167,7 +167,7 @@
         </div>
         <p class="text-sm leading-relaxed text-muted-foreground">
           You get an address like <code class="rounded bg-background/70 px-1.5 py-0.5 font-mono text-xs text-foreground"
-            >you@mail.freehire.me</code
+            >you@mail.aijobcopilot.in</code
           >. Use it when you apply and the replies land here directly, or forward the job mail you already have. Nothing
           else reaches it, and you can release it at any time.
         </p>
@@ -303,7 +303,7 @@
       <div>
         <h2 class="max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">Bring your own mail client.</h2>
         <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-          The whole inbox is in the AI Job Copilot CLI, so your own client — himalaya, mbsync, anything that speaks IMAP — can
+          The whole inbox is in the freehire CLI, so your own client — himalaya, mbsync, anything that speaks IMAP — can
           fetch the mail and hand it over with
           <code class="font-mono text-foreground">inbox push</code>. Each message is keyed by its Message-ID, so a
           nightly re-sync updates rather than duplicates. AI Job Copilot stores it, links it and shows it on the board like

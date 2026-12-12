@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // A SOURCE-TEXT AUDIT, for the reason jobViewDirectApply.test.ts gives: `web/` has no
 // component-test infrastructure. A closed posting withholds every Apply control, and those
 // carried the only link to the posting's own page — so a reader who doubted the closure had
-// no way to check it (freehire#4021). The closure notice carries that link now, as a plain
+// no way to check it (AI Job Copilot#4021). The closure notice carries that link now, as a plain
 // link rather than an Apply.
 // The notice is its own component, which JobView renders under the title and above the CTAs.
 const VIEW = readFileSync(join(import.meta.dirname, 'JobView.svelte'), 'utf8');

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { activeFilterCount, emptyFilters, filtersFromParams, filtersToParams } from './facetModel.js';
 import { canonicalQuery, queryNarrows, savedSearchQuery } from './savedSearchQuery.js';
 
-// "Minimum skill match" rides in the filters so a saved search restores it (freehire#4095).
+// "Minimum skill match" rides in the filters so a saved search restores it (AI Job Copilot#4095).
 describe('min_skill_match', () => {
   it('is absent by default', () => {
     expect(filtersToParams(emptyFilters()).has('min_skill_match')).toBe(false);

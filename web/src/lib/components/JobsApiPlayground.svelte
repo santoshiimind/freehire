@@ -16,7 +16,7 @@
   // it makes. Until the visitor runs it, the panel shows a fixed sample, so the server-rendered
   // page (and a visitor without JavaScript) still sees what a response looks like.
 
-  const ORIGIN = 'https://freehire.me';
+  const ORIGIN = 'https://aijobcopilot.in';
   const LIMIT = 3;
 
   // A short, curated pick of markets — the demo shows the filter, it is not a full picker.
@@ -70,7 +70,7 @@
     "title": "Golang Software Engineer",
     "company": "1global",
     "source": "workable",
-    "apply_url": "https://freehire.me/api/v1/go/golang-software-engineer-1global-7f3a?src=web",
+    "apply_url": "https://aijobcopilot.in/api/v1/go/golang-software-engineer-1global-7f3a?src=web",
     "countries": ["de", "pt"],
     "cities": ["Berlin", "Lisbon"],
     "skills": ["go", "grpc", "kafka", "kubernetes", "postgresql"],

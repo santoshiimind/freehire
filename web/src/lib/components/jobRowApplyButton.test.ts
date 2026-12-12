@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // A SOURCE-TEXT AUDIT, the same choice jobActionStrip.test.ts and aiInterviewBadge.test.ts
 // make and for the same reason: `web/` has no component-test infrastructure (no Svelte
 // plugin, no DOM — see vitest.config.ts), so a mounted test cannot exist here at all. This
-// pins the presence rules from freehire#2755 rather than the render output: whether the
+// pins the presence rules from AI Job Copilot#2755 rather than the render output: whether the
 // direct-apply shortcut appears (has a destination / has none) and where (full action row /
 // compact, which has none).
 const ROW = readFileSync(join(import.meta.dirname, 'JobRow.svelte'), 'utf8');
@@ -40,7 +40,7 @@ describe('JobRow direct-apply button', () => {
   });
 
   it('is gated on an open job that actually carries an outbound url', () => {
-    // A non-empty one: a vacancy taking applications on freehire carries neither link. And an
+    // A non-empty one: a vacancy taking applications on AI Job Copilot carries neither link. And an
     // open one: a closed posting takes no applications, on any surface that lists it.
     expect(ROW).toContain(
       "const applyJob = $derived('url' in job && (job.apply_url || job.url) && !job.closed_at ? job : null);",

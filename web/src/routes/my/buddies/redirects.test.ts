@@ -17,22 +17,22 @@ function target(run: () => unknown): { status: number; location: string } {
 
 describe('/my/buddies redirects', () => {
   it('sends an unread notice link to that conversation in Chats', () => {
-    const url = new URL('https://freehire.me/my/buddies?c=42');
+    const url = new URL('https://aijobcopilot.in/my/buddies?c=42');
     expect(target(() => listLoad({ url } as never))).toEqual({ status: 308, location: '/buddies/chats?c=42' });
   });
 
   it('sends the bare address to the feed', () => {
-    const url = new URL('https://freehire.me/my/buddies');
+    const url = new URL('https://aijobcopilot.in/my/buddies');
     expect(target(() => listLoad({ url } as never))).toEqual({ status: 308, location: '/buddies' });
   });
 
   it('keeps any other query on the feed redirect', () => {
-    const url = new URL('https://freehire.me/my/buddies?utm_source=email');
+    const url = new URL('https://aijobcopilot.in/my/buddies?utm_source=email');
     expect(target(() => listLoad({ url } as never))).toEqual({ status: 308, location: '/buddies?utm_source=email' });
   });
 
   it('sends a member page to the same member, query kept', () => {
-    const url = new URL('https://freehire.me/my/buddies/amber-heron-42?utm_source=email');
+    const url = new URL('https://aijobcopilot.in/my/buddies/amber-heron-42?utm_source=email');
     expect(target(() => memberLoad({ params: { handle: 'amber-heron-42' }, url } as never))).toEqual({
       status: 308,
       location: '/buddies/amber-heron-42?utm_source=email',

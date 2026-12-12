@@ -80,7 +80,7 @@ describe('error telemetry', () => {
       service: 'freehire-web',
       exporter,
     });
-    const page = new URL(`https://freehire.me${path}?q=secret&ref=token-private#fragment`);
+    const page = new URL(`https://aijobcopilot.in${path}?q=secret&ref=token-private#fragment`);
     vi.stubGlobal('window', {
       location: page,
       navigator: { userAgent: 'Mozilla/5.0 (test-agent) Chrome ExtensionBot/1.0' },
@@ -92,7 +92,7 @@ describe('error telemetry', () => {
       const [record] = exporter.getFinishedLogRecords();
       if (!record) throw new Error('Expected one exported exception');
       expect(record.attributes).toMatchObject({
-        url: `https://freehire.me${expectedPath}`,
+        url: `https://aijobcopilot.in${expectedPath}`,
         user_agent: 'Mozilla/5.0 (test-agent) Chrome ExtensionBot/1.0',
       });
       expect(JSON.stringify(record.attributes)).not.toMatch(/example-credential|token-private|fragment/);
@@ -424,7 +424,7 @@ it('preserves opaque errors and primitive rejection reporting without provenance
 });
 
 it('associates a guest sign-in exception with a separate informational outcome', async () => {
-  const location = { origin: 'https://freehire.me', pathname: '/jobs' };
+  const location = { origin: 'https://aijobcopilot.in', pathname: '/jobs' };
   vi.stubGlobal('window', { location, navigator: { userAgent: 'test' } });
   const exporter = new InMemoryLogRecordExporter();
   const id = '01696d08-2241-4e14-8db9-431653840816';

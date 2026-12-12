@@ -22,7 +22,7 @@
 
   // The homepage. One search box on an otherwise empty screen, and under it — for the
   // visitor who came to look rather than to search — how big the catalogue is and the
-  // two places freehire runs that are not this page.
+  // two places AI Job Copilot runs that are not this page.
   //
   // The box is the header's own search component at hero size. On a page with no list
   // registered, that component already drives a target that turns every pick into a
@@ -107,6 +107,13 @@
         count,
       })),
   ]);
+
+  /** DRAFT COPY (guess): the three-step promise. */
+  const steps = [
+    { title: 'Upload your CV', body: 'Drop in a PDF or Word file. We read your skills, seniority and experience in seconds.' },
+    { title: 'See matched jobs', body: 'Open roles ranked by how well they fit you, with the reason and any gaps shown.' },
+    { title: 'Set alerts', body: 'Get new matches on Telegram and email the day they are posted.' },
+  ];
 
   type Figure = { value: string; label: string };
 
@@ -220,72 +227,91 @@
      `dot-grid-centred` (also in app.css) is its one variant: the same grid, the same
      fade from the top, moved to the horizontal centre because this hero is not a left
      column beside a visual. -->
-<section
-  class="dot-grid dot-grid-centred -mx-4 flex min-h-[calc(100svh-19rem)] flex-col items-center justify-center px-4 pb-10 pt-10"
->
-  <div class="flex w-full max-w-2xl flex-col items-center gap-6">
-    <!-- No mark or wordmark here: the header carries both, three centimetres above and
-         on the same screen. Repeating them made the page introduce itself twice before
-         it said anything. -->
+<section class="dot-grid dot-grid-centred -mx-4 flex flex-col items-center px-4 pb-10 pt-10 sm:pt-14">
+  <div class="flex w-full max-w-3xl flex-col items-center gap-8">
     <div class="flex flex-col items-center gap-5 text-center">
-      <h1 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-        The job hunt partner that reads your CV.
+      <h1 class="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
+        Upload your CV. See the jobs that match.
       </h1>
-      <!-- The developer doors live in this one sentence rather than in a row of buttons
-           under the box: the box stays the page's only task, and the hero stays two lines. -->
-      <p class="text-balance text-base leading-relaxed text-muted-foreground">
-        {jobsFigure} live postings. Search them here, from
-        <a
-          href={resolve('/agents')}
-          class="whitespace-nowrap font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >your AI agent</a
-        >
-        or through
-        <a
-          href={resolve('/jobs-api')}
-          class="whitespace-nowrap font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >the API</a
-        >. Add your CV and get matched alerts on Telegram and email.
+      <!-- DRAFT COPY (guess): the promise in one sentence, then the primary action. -->
+      <p class="text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+        AI Job Copilot reads your CV, matches it against {jobsFigure} live postings from company career pages and job
+        boards, and alerts you on Telegram and email when new ones fit. No account needed to see your matches.
       </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <Button href={resolve('/onboarding')} variant="cta" size="lg" class="group">
+          Upload your CV
+          <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+        </Button>
+        <Button href={resolve('/jobs')} variant="ghost" size="lg">Browse all jobs</Button>
+      </div>
     </div>
 
-    <!-- The box's root is `min-w-0 flex-1`, so this wrapper is what sets its width.
-         `relative z-30` makes it the layer every panel the box opens (suggestions, the
-         Location popover, the link panel — each `z-50` inside it) is drawn in: above
-         the chips and figures that follow it in the page, and below the sticky header
-         (`z-40`), so a panel left open while the page scrolls slides under the header
-         instead of over it. -->
-    <div class="relative z-30 flex w-full">
-      <!-- The visible examples are roles; the accessible name is the broad one, because
-           this box does search companies and skills too. An example is a starting point
-           rather than a boundary, and a role is what people actually type first.
+    <!-- How it works. Three steps, each a promise the /onboarding flow keeps. -->
+    <ol class="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+      {#each steps as step, i (step.title)}
+        <li class="flex flex-col gap-2 rounded-xl border border-border bg-background/80 p-5 text-left">
+          <span class="flex size-7 items-center justify-center rounded-full bg-brand-strong text-sm font-semibold text-white"
+            >{i + 1}</span
+          >
+          <h2 class="text-base font-semibold">{step.title}</h2>
+          <p class="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+        </li>
+      {/each}
+    </ol>
 
-           `autofocus` stays, deliberately: this box is the page's one task, it takes the
-           caret only at `sm` and up (HeaderSearch's WIDE_QUERY), and it opens no panel
-           when it does. What a screen-reader user loses is the h1 and one sentence, and
-           both precede the box in the DOM, so reading backwards from the field reaches
-           them; the field announces itself by the descriptive name below rather than by
-           an example role. -->
-      <HeaderSearch
-        placeholder={ROLE_PLACEHOLDER}
-        label="Search jobs, companies and skills"
-        size="hero"
-        autofocus
-        {counts}
-        onOpenFilters={() => (filtersOpen = true)}
-      />
+    <!-- Sample match. Static and illustrative: the numbers and company are invented, and
+         the card says so, so nobody mistakes it for a real posting. -->
+    <figure class="w-full max-w-xl rounded-xl border border-border bg-background p-5 text-left shadow-sm">
+      <figcaption class="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+        <span>Example match</span>
+        <span>Sample data, not a real posting</span>
+      </figcaption>
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-base font-semibold">Senior Embedded Software Engineer</p>
+          <p class="text-sm text-muted-foreground">Example Automotive GmbH · Remote (EU) · Posted 2 days ago</p>
+        </div>
+        <p class="shrink-0 rounded-full bg-brand-strong/10 px-3 py-1 text-sm font-semibold text-brand-strong">92% match</p>
+      </div>
+      <ul class="mt-4 flex flex-wrap gap-2 text-xs">
+        {#each ['C++', 'AUTOSAR', 'Linux', 'ASPICE'] as skill (skill)}
+          <li class="rounded-full bg-muted px-2.5 py-1">✓ {skill}</li>
+        {/each}
+        <li class="rounded-full border border-border px-2.5 py-1 text-muted-foreground">Gap: Rust</li>
+      </ul>
+      <p class="mt-4 text-sm text-muted-foreground">
+        Why it fits: your CV shows 8 years of infotainment work in C++ and AUTOSAR.
+      </p>
+    </figure>
+
+    <div class="flex flex-col items-center gap-3">
+      <Button href={resolve('/onboarding')} variant="cta" size="md" class="group">
+        Get your own matches
+        <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+      </Button>
+      <p class="text-xs text-muted-foreground">Free to start. Your CV is only used to find your matches.</p>
     </div>
 
-    {#if crafts.length > 0}
-      {@render chipRow('Biggest specializations', crafts)}
-    {/if}
-    {#if places.length > 1}
-      <!-- Only with real countries behind it: Remote alone is a row that looks like a
-           measurement and is a constant. -->
-      {@render chipRow('Locations', places)}
-    {/if}
-
-    {@render onward(resolve('/jobs'), 'See every specialization and location in the catalogue')}
+    <div class="mt-4 flex w-full flex-col items-center gap-3 border-t border-border pt-8">
+      <p class="text-sm text-muted-foreground">Prefer to search first?</p>
+      <div class="relative z-30 flex w-full max-w-2xl">
+        <HeaderSearch
+          placeholder={ROLE_PLACEHOLDER}
+          label="Search jobs, companies and skills"
+          size="hero"
+          {counts}
+          onOpenFilters={() => (filtersOpen = true)}
+        />
+      </div>
+      {#if crafts.length > 0}
+        {@render chipRow('Biggest specializations', crafts)}
+      {/if}
+      {#if places.length > 1}
+        {@render chipRow('Locations', places)}
+      {/if}
+      {@render onward(resolve('/jobs'), 'See every specialization and location in the catalogue')}
+    </div>
   </div>
 </section>
 
@@ -316,7 +342,7 @@
   </section>
 {/if}
 
-<!-- The two places freehire runs that are not a web page. Side by side because they
+<!-- The two places AI Job Copilot runs that are not a web page. Side by side because they
      are the same offer twice — the catalogue where you already work — and stacking
      them would make the second read as an afterthought. Each card carries its own
      evidence: the CLI its install line, the extension what the panel actually does. -->
@@ -360,10 +386,6 @@
       <div class="flex flex-1 items-center"><div class="w-full [zoom:0.7]"><ExtensionPanelPreview /></div></div>
 
       <div class="mt-auto flex flex-wrap items-center justify-end gap-3">
-        <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="md">
-          <ProviderIcon provider="chrome" class="size-4" />
-          Add to Chrome
-        </Button>
         <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="md">
           <ProviderIcon provider="firefox" class="size-4" />
           Add to Firefox

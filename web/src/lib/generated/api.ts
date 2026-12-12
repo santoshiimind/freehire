@@ -1350,7 +1350,7 @@ export interface paths {
         };
         /**
          * Read a vacancy's outbound clicks by day, country and source.
-         * @description Human clicks that freehire sent to the employer's site for the team's own vacancy; bots are excluded.
+         * @description Human clicks that AI Job Copilot sent to the employer's site for the team's own vacancy; bots are excluded.
          */
         get: operations["getEmployerVacancyOutboundClicks"];
         put?: never;
@@ -1756,7 +1756,7 @@ export interface paths {
          * @description Answers `{"data": null}` when the posting cannot be identified, rather than 404 — "we
          *     do not carry this" is a normal answer here. Used by the extension to tell whether the
          *     page you are on is a job we already have. A miss also carries `meta.ats_board`: true
-         *     when the URL sits on an ATS board freehire knows how to crawl, so a client can tell a
+         *     when the URL sits on an ATS board AI Job Copilot knows how to crawl, so a client can tell a
          *     posting worth adding from an arbitrary page.
          */
         get: operations["findJob"];
@@ -1778,7 +1778,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Hand freehire a link: import the posting, and the board behind it.
+         * Hand AI Job Copilot a link: import the posting, and the board behind it.
          * @description Five outcomes in one shape, distinguished by status: **200 found** — the catalogue
          *     already carries the vacancy. Either the URL itself is stored (nothing is fetched or
          *     written), or the page turned out to be a second copy of a posting we already carry
@@ -1981,7 +1981,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The application form of a vacancy that takes applications on freehire.
+         * The application form of a vacancy that takes applications on AI Job Copilot.
          * @description Only for a posting whose `direct_apply` is true — its employer published it here and
          *     receives applications by email. Any other posting is a `404`. Signed in with the
          *     browser session, the response also carries `applied`, a `prefill` of your earlier
@@ -1992,7 +1992,7 @@ export interface paths {
         get: operations["getDirectApplyForm"];
         put?: never;
         /**
-         * Apply on freehire: the employer receives your CV and answers by email.
+         * Apply on AI Job Copilot: the employer receives your CV and answers by email.
          * @description Needs a verified email. The employer gets the chosen CV as a PDF, the answers, the note
          *     and your address as Reply-To. One application per vacancy: `409` once it was sent (or
          *     while it is being sent), `400` naming the first unanswered or invalid question, `403`
@@ -3803,7 +3803,7 @@ export interface paths {
         put?: never;
         /**
          * Push a batch your own mail client fetched.
-         * @description Stored under source `external`. freehire provides no transport here and never
+         * @description Stored under source `external`. AI Job Copilot provides no transport here and never
          *     classifies this mail — that is the point of the tier. `external_id` (the Message-ID in
          *     practice) is the dedup key: re-pushing the same id updates that message instead of
          *     storing a copy, so a nightly re-sync is safe. Content columns are refreshed; your read,
@@ -4336,7 +4336,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Your hosted freehire address, and whether the feature is configured.
+         * Your hosted AI Job Copilot address, and whether the feature is configured.
          * @description `address` is null until you claim one; `available` is false when the instance runs
          *     without a mailbox domain.
          */
@@ -5337,7 +5337,7 @@ export interface paths {
         put?: never;
         /**
          * Subscribe a saved search to a digest channel.
-         * @description Channels: `telegram`, `email`, `push`, `webhook`. `push` needs a device the freehire
+         * @description Channels: `telegram`, `email`, `push`, `webhook`. `push` needs a device the AI Job Copilot
          *     mobile app has registered (`GET /me/push-tokens`) — without one the request is refused
          *     with 409.
          */
@@ -8520,7 +8520,7 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
         };
-        /** @description One application sent on freehire to one of the caller's vacancies. */
+        /** @description One application sent on AI Job Copilot to one of the caller's vacancies. */
         EmployerApplication: {
             /** Format: int64 */
             id: number;
@@ -8737,7 +8737,7 @@ export interface components {
             day: string;
             /**
              * Format: int64
-             * @description Human clicks through the freehire redirect to the employer's site that day.
+             * @description Human clicks through the AI Job Copilot redirect to the employer's site that day.
              */
             clicks: number;
             /**
@@ -8837,7 +8837,7 @@ export interface components {
              */
             applications: number;
         };
-        /** @description `title` is required, and `url` too unless `apply_mode` is "freehire". */
+        /** @description `title` is required, and `url` too unless `apply_mode` is "AI Job Copilot". */
         EmployerVacancyCreate: {
             apply_mode?: string;
             questions?: components["schemas"]["EmployerQuestion"][];
@@ -9303,7 +9303,7 @@ export interface components {
          *     (internal/job/jobview) fails when jobview.Job serves a key this model lacks.
          */
         Job: {
-            /** @description Stable public identifier. The freehire page is https://freehire.me/jobs/{public_slug}. */
+            /** @description Stable public identifier. The AI Job Copilot page is https://aijobcopilot.in/jobs/{public_slug}. */
             public_slug: string;
             title: string;
             company: string;
@@ -9315,14 +9315,14 @@ export interface components {
              */
             url?: string;
             /**
-             * @description Where to send an applicant: a freehire redirect (`https://freehire.me/api/v1/go/{public_slug}?src=...`)
+             * @description Where to send an applicant: a AI Job Copilot redirect (`https://aijobcopilot.in/api/v1/go/{public_slug}?src=...`)
              *     that counts the click and forwards to the employer's page. Set `src` to the surface handing the link out:
-             *     `web`, `mcp`, `ojcp`, `assistant`, `email`, `telegram` or `api`. Absent for a vacancy taking applications on freehire.
+             *     `web`, `mcp`, `ojcp`, `assistant`, `email`, `telegram` or `api`. Absent for a vacancy taking applications on AI Job Copilot.
              */
             apply_url?: string;
             /**
-             * @description True for a vacancy its employer published on freehire that takes applications only on
-             *     its freehire page (`https://freehire.me/jobs/{slug}`). Absent for every other posting.
+             * @description True for a vacancy its employer published on AI Job Copilot that takes applications only on
+             *     its AI Job Copilot page (`https://aijobcopilot.in/jobs/{slug}`). Absent for every other posting.
              */
             direct_apply?: boolean;
             /** @description The posting's own location string, verbatim and unnormalized. Filter on the geography facets instead. */
@@ -9414,7 +9414,7 @@ export interface components {
              */
             ai_interview_reports?: number;
             /**
-             * @description Present and `true` only when the posting's ATS provider is one freehire's auto-apply
+             * @description Present and `true` only when the posting's ATS provider is one AI Job Copilot's auto-apply
              *     feature can currently attempt to fill and submit for. Absent otherwise — a best-effort
              *     provider-eligibility signal, never a guarantee of successful submission.
              */
@@ -9422,9 +9422,9 @@ export interface components {
             /**
              * @description How many questions the posting's application form REQUIRES beyond the standard fields
              *     every form asks for (name, contact details, CV, cover letter), counted from the form
-             *     freehire captured from the employer's ATS. Optional questions, the equal-opportunity
+             *     AI Job Copilot captured from the employer's ATS. Optional questions, the equal-opportunity
              *     survey and consent boxes are not counted. `0` means no REQUIRED question beyond the
-             *     basics. Absent when freehire holds no form for the posting — "not known", never
+             *     basics. Absent when AI Job Copilot holds no form for the posting — "not known", never
              *     "long". Served by search hits and the job detail; a list read straight from the
              *     database may omit it.
              */
@@ -9460,12 +9460,12 @@ export interface components {
             /** @description The employer's own site as its company record states it. Served by `getJob` only; absent when none is on record. */
             company_website?: string;
             /**
-             * @description The employer's logo through freehire's logo proxy, resolved by the site's domain. The
+             * @description The employer's logo through AI Job Copilot's logo proxy, resolved by the site's domain. The
              *     proxy answers 404 when it has no mark. Served by `getJob` only, beside `company_website`.
              */
             company_logo?: string;
             posted_at?: string | null;
-            /** @description When freehire first saw the posting. */
+            /** @description When AI Job Copilot first saw the posting. */
             created_at?: string | null;
             updated_at?: string | null;
             /** @description When a re-crawl last confirmed the posting was still live. */
@@ -9712,7 +9712,7 @@ export interface components {
             top_companies?: components["schemas"]["TopCompany"][];
         };
         JobFindMeta: {
-            /** @description Whether the URL sits on an ATS board freehire knows how to crawl. */
+            /** @description Whether the URL sits on an ATS board AI Job Copilot knows how to crawl. */
             ats_board: boolean;
         };
         /** @description `data` is null when the posting cannot be identified, and then `meta` says whether the board is crawlable. */
@@ -10620,7 +10620,7 @@ export interface components {
             has_resume: boolean;
         };
         /**
-         * @description `original` attaches the uploaded CV; `built` one tailored in freehire.
+         * @description `original` attaches the uploaded CV; `built` one tailored in AI Job Copilot.
          * @enum {string}
          */
         ReferralCvKind: "original" | "built";
@@ -12290,7 +12290,7 @@ export interface operations {
                      *       "data": {
                      *         "value": "ek_...",
                      *         "model": "gpt-realtime",
-                     *         "calls_url": "https://freehire.me/api/v1/realtime/calls"
+                     *         "calls_url": "https://aijobcopilot.in/api/v1/realtime/calls"
                      *       }
                      *     }
                      */
@@ -21344,7 +21344,7 @@ export interface operations {
                      *         {
                      *           "source_path": "header.links[0]",
                      *           "destination_url": "https://github.com/you",
-                     *           "traced_url": "https://freehire.me/cv/acme-x7abc",
+                     *           "traced_url": "https://aijobcopilot.in/cv/acme-x7abc",
                      *           "clicks": 12,
                      *           "bot_clicks": 3,
                      *           "distinct_visitors": 9,
@@ -22909,7 +22909,7 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "available": true,
-                     *         "address": "you@mail.freehire.me"
+                     *         "address": "you@mail.aijobcopilot.in"
                      *       }
                      *     }
                      */
@@ -22948,7 +22948,7 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "available": true,
-                     *         "address": "you@mail.freehire.me"
+                     *         "address": "you@mail.aijobcopilot.in"
                      *       }
                      *     }
                      */

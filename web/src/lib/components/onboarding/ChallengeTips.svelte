@@ -1,5 +1,5 @@
 <script lang="ts">
-  // "What helps": what on freehire answers each thing the visitor said is in their way
+  // "What helps": what on AI Job Copilot answers each thing the visitor said is in their way
   // (the table lives in #lib/onboardingChallenge). Nothing renders when nothing was picked.
   import {
     ArrowRight,

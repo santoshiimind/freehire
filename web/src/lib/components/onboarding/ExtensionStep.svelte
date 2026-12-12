@@ -30,9 +30,6 @@
 />
 
 <div class="mt-6 flex flex-wrap items-center gap-3">
-  <Button href={EXTENSION_STORE_URL} target="_blank" variant="outline" size="sm">
-    <ProviderIcon provider="chrome" class="size-4" /> Add to Chrome
-  </Button>
   <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="sm">
     <ProviderIcon provider="firefox" class="size-4" /> Add to Firefox
   </Button>

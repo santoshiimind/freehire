@@ -158,12 +158,9 @@ export const STATIC_PATHS = [
   '/cli',
   // How to add the hosted MCP connectors to Claude, ChatGPT and the coding agents.
   '/mcp',
-  '/chatgpt',
   '/roast',
-  '/contribute',
   // The contributor showcase. The per-person profiles are NOT here — they come from
   // the committed snapshot via contributorPaths(), the same way collections do.
-  '/contributors',
   '/status',
   // Named as the App Store listing's Support URL, so it must resolve and stay
   // indexable — a 404 there is a rejection.

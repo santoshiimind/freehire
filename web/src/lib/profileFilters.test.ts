@@ -37,7 +37,7 @@ function mkProfile(
 // StagedFilters.applyProfile is a thin wrapper over it.
 describe('filtersFromProfile', () => {
   // Included, not "everything else excluded": the filter UI then shows the levels the
-  // user picked (freehire#3397). The unlabelled postings stay in through the modifier.
+  // user picked (AI Job Copilot#3397). The unlabelled postings stay in through the modifier.
   it('includes the selected seniorities and keeps postings with no level', () => {
     const profile = { ...mkProfile([], []), seniorities: ['middle', 'junior'] };
     const p = filtersToParams(filtersFromProfile(profile));
@@ -48,10 +48,10 @@ describe('filtersFromProfile', () => {
   });
 
   // A level include cannot judge a posting with no level, and for an intern that is
-  // nearly everything they are sent (freehire#3397: 19 of 19 alerts unlabelled, ten
+  // nearly everything they are sent (AI Job Copilot#3397: 19 of 19 alerts unlabelled, ten
   // of them asking for 2-5 years). The experience bound is the backstop for those
   // postings ONLY: a labelled internship passes whatever years it states, and an
-  // unlabelled posting must state a bound within the cap (freehire#3655).
+  // unlabelled posting must state a bound within the cap (AI Job Copilot#3655).
   it('bounds experience for an entry-level-only profile on the unlabelled postings only', () => {
     const intern = filtersToParams(filtersFromProfile({ ...mkProfile([], []), seniorities: ['intern'] }));
     expect(intern.get('experience_years_max')).toBe('1');
@@ -236,7 +236,7 @@ describe('filtersFromProfile', () => {
   // A profile may hold up to 200 skills and, independently, up to 200 excluded skills,
   // each up to 64 characters (userprofile.go's own caps — free text, no dictionary
   // check), which would blow well past the saved-search query length limit long before
-  // the rest of the filter got a chance to matter (freehire "query is too long" bug: a
+  // the rest of the filter got a chance to matter (AI Job Copilot "query is too long" bug: a
   // rich profile's own "notify me about jobs matching my profile" toggle failing against
   // its own server-side query bound). filtersFromProfile must cap what it feeds into the
   // query regardless of how many or how long the stored values are.

@@ -31,13 +31,13 @@
   // breadcrumb. The distributions mirror the per-stat source links below.
   const jsonLd = $derived(
     jsonLdScript([
-      datasetJsonLd("freehire's live catalogue and platform figures", description, canonical, origin, [
+      datasetJsonLd("AI Job Copilot's live catalogue and platform figures", description, canonical, origin, [
         { name: 'Jobs API', contentUrl: `${origin}/api/v1/jobs` },
         { name: 'Companies API', contentUrl: `${origin}/api/v1/companies` },
       ]),
       faqPageJsonLd(OPEN_FAQ),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Open', url: canonical },
       ]),
     ]),
@@ -217,7 +217,7 @@
   </a>
 {/snippet}
 
-<Seo title="Open — freehire's numbers, live" {description} {canonical} image={`${origin}/api/v1/og/open.png`} />
+<Seo title="Open — AI Job Copilot's numbers, live" {description} {canonical} image={`${origin}/api/v1/og/open.png`} />
 
 <svelte:head>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- non-executable JSON-LD built by jsonLdScript, which escapes `<`; raw injection is the only way to emit a structured-data <script> -->
@@ -308,7 +308,7 @@
       {@render sourceLink('/api/v1/stats/user-growth', '/stats/user-growth')}
     </div>
     <h2 class="mt-3 text-xl font-semibold tracking-tight">
-      {members == null ? 'People on freehire' : `${nf.format(members)} people on freehire`}
+      {members == null ? 'People on AI Job Copilot' : `${nf.format(members)} people on AI Job Copilot`}
     </h2>
     <p class="mb-6 mt-1 text-sm text-muted-foreground">
       Cumulative registered members over time. Early days — and that's the point of showing it.
@@ -398,51 +398,6 @@
     {/if}
   </section>
 
-  <!-- D. Open source -->
-  <section class="mb-6">
-    <div class="flex items-baseline justify-between">
-      <p class="font-mono text-xs text-muted-foreground">// open source</p>
-      {@render sourceLink('https://github.com/strelov1/freehire', 'github.com/strelov1/freehire')}
-    </div>
-    <div class="mt-6 rounded-xl border border-border p-6 sm:p-8">
-      {#if gh}
-        <div class="flex flex-wrap gap-x-12 gap-y-6">
-          <div>
-            <div class="text-3xl font-semibold tabular-nums">{nf.format(gh.stars)}</div>
-            <div class="font-mono text-xs text-muted-foreground">stars</div>
-          </div>
-          <div>
-            <div class="text-3xl font-semibold tabular-nums">{nf.format(gh.forks)}</div>
-            <div class="font-mono text-xs text-muted-foreground">forks</div>
-          </div>
-          {#if gh.contributors != null}
-            <!-- The one figure here that is about people rather than the repository, so
-                 it leads to their pages on this site rather than to GitHub's graph.
-                 Guarded by the same `!= null` as before: a degraded GitHub leg drops the
-                 figure entirely rather than rendering a link with nothing behind it. -->
-            <a href={resolve('/contributors')} class="group">
-              <div class="text-3xl font-semibold tabular-nums group-hover:underline">
-                {nf.format(gh.contributors)}
-              </div>
-              <div class="font-mono text-xs text-muted-foreground">contributors</div>
-            </a>
-          {/if}
-          {#if gh.license}
-            <div>
-              <div class="text-3xl font-semibold">{gh.license}</div>
-              <div class="font-mono text-xs text-muted-foreground">license</div>
-            </div>
-          {/if}
-        </div>
-      {/if}
-      <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted-foreground">
-        The whole pipeline is open source. Missing a job source you use? Adding it is usually one small adapter — <a
-          href="https://github.com/strelov1/freehire"
-          class="font-medium text-foreground underline-offset-4 hover:underline">a PR is very welcome</a
-        >.
-      </p>
-    </div>
-  </section>
 
   <!-- E. FAQ. Visible answers and the FAQPage JSON-LD share OPEN_FAQ; the schema is
        only honest while this section renders. Kept last so the numbers stay the

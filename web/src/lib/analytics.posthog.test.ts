@@ -8,7 +8,7 @@ describe('PostHog before_send', () => {
   it('strips booking-link tokens from event and person URL properties', async () => {
     Object.assign(globalThis, {
       window: globalThis,
-      location: { hostname: 'freehire.me' },
+      location: { hostname: 'aijobcopilot.in' },
       document: { createElement: () => ({}), head: { appendChild: () => {} } },
     });
     const { initTrackers } = await import('./analytics');
@@ -16,7 +16,7 @@ describe('PostHog before_send', () => {
     await vi.waitFor(() => expect(init).toHaveBeenCalled());
     const beforeSend = init.mock.lastCall?.[1].before_send;
 
-    const url = 'https://freehire.me/booking/SECRETtoken123?x=1';
+    const url = 'https://aijobcopilot.in/booking/SECRETtoken123?x=1';
     const out = beforeSend({
       event: '$pageview',
       properties: { $current_url: url, plan: 'pro', $set_once: { $initial_current_url: url } },
@@ -25,9 +25,9 @@ describe('PostHog before_send', () => {
     });
 
     expect(JSON.stringify(out)).not.toContain('SECRETtoken123');
-    expect(out.properties.$current_url).toBe('https://freehire.me/booking/:token?x=1');
-    expect(out.properties.$set_once.$initial_current_url).toBe('https://freehire.me/booking/:token?x=1');
-    expect(out.$set_once.$initial_referrer).toBe('https://freehire.me/booking/:token?x=1');
+    expect(out.properties.$current_url).toBe('https://aijobcopilot.in/booking/:token?x=1');
+    expect(out.properties.$set_once.$initial_current_url).toBe('https://aijobcopilot.in/booking/:token?x=1');
+    expect(out.$set_once.$initial_referrer).toBe('https://aijobcopilot.in/booking/:token?x=1');
     expect(out.properties.plan).toBe('pro');
   });
 });

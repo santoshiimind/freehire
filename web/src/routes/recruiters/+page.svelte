@@ -13,7 +13,7 @@
     jsonLdScript([
       faqPageJsonLd(RECRUITERS_FAQ),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'For recruiters', url: canonical },
       ]),
     ]),

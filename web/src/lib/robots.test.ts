@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DISALLOWED, SEARCH_CRAWLERS, robotsBody } from './robots';
 
-const BODY = robotsBody('https://freehire.me');
+const BODY = robotsBody('https://aijobcopilot.in');
 
 // Parse the way a crawler does: a User-agent line opens a group, and the directives
 // under it belong to that group until the next one. Asserting on the raw string
@@ -84,9 +84,9 @@ describe('robots.txt', () => {
   // The API pointer is aimed at agents, which read the wildcard group — a crawler
   // that follows it is the cheap outcome the comment block argues for.
   it('still advertises the API and the sitemap', () => {
-    expect(BODY).toContain('Sitemap: https://freehire.me/sitemap.xml');
-    expect(BODY).toContain('https://freehire.me/api/v1/jobs/search?q=golang');
-    expect(BODY).toContain('https://freehire.me/llms.txt');
+    expect(BODY).toContain('Sitemap: https://aijobcopilot.in/sitemap.xml');
+    expect(BODY).toContain('https://aijobcopilot.in/api/v1/jobs/search?q=golang');
+    expect(BODY).toContain('https://aijobcopilot.in/llms.txt');
   });
 });
 

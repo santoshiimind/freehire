@@ -19,11 +19,11 @@ describe('isTransientNoise', () => {
     ['FREEHIRE-WEB-K: Firefox, shorter', new TypeError('network error')],
     [
       'FREEHIRE-WEB-6: a chunk the deploy deleted',
-      new TypeError('Failed to fetch dynamically imported module: https://freehire.me/_app/immutable/nodes/0.js'),
+      new TypeError('Failed to fetch dynamically imported module: https://aijobcopilot.in/_app/immutable/nodes/0.js'),
     ],
     [
       'FREEHIRE-WEB-1D: the same, Firefox wording',
-      new TypeError('error loading dynamically imported module: https://freehire.me/_app/immutable/chunks/a.js'),
+      new TypeError('error loading dynamically imported module: https://aijobcopilot.in/_app/immutable/chunks/a.js'),
     ],
     ['FREEHIRE-WEB-8: the same, Safari wording', new TypeError('Importing a module script failed.')],
     [
@@ -71,11 +71,11 @@ describe('isModuleLoadFailure', () => {
   it.each([
     [
       'Chrome',
-      new TypeError('Failed to fetch dynamically imported module: https://freehire.me/_app/immutable/nodes/74.js'),
+      new TypeError('Failed to fetch dynamically imported module: https://aijobcopilot.in/_app/immutable/nodes/74.js'),
     ],
     [
       'Firefox',
-      new TypeError('error loading dynamically imported module: https://freehire.me/_app/immutable/chunks/a.js'),
+      new TypeError('error loading dynamically imported module: https://aijobcopilot.in/_app/immutable/chunks/a.js'),
     ],
     ['Safari', new TypeError('Importing a module script failed.')],
   ])('recognizes the %s wording, which is also transient noise', (_browser, error) => {

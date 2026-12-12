@@ -22,7 +22,7 @@
     jsonLdScript([
       webApiJsonLd(origin),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'API reference', url: canonical },
       ]),
     ]),

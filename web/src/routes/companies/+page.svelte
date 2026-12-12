@@ -29,12 +29,12 @@
   const robots = $derived(listingRobots(data.initial.total));
   // The number belongs in the title too, or every page advertises itself as the same
   // one. Mirrors the job feed. Page 1 leads with the live count and the subject —
-  // see companiesPageTitle for why the bare "Companies · freehire" was a waste.
+  // see companiesPageTitle for why the bare "Companies · AI Job Copilot" was a waste.
   const title = $derived(
-    data.pageNumber > 1 ? `Companies — page ${data.pageNumber} · freehire` : companiesPageTitle(data.initial.total),
+    data.pageNumber > 1 ? `Companies — page ${data.pageNumber} · AI Job Copilot` : companiesPageTitle(data.initial.total),
   );
   // Structured data for the directory: a CollectionPage wrapping the server-rendered
-  // first page of companies as an ItemList, plus a breadcrumb (freehire → Companies),
+  // first page of companies as an ItemList, plus a breadcrumb (AI Job Copilot → Companies),
   // mirroring the collection landings. The list follows the active filters, so a
   // deep-linked filtered URL describes what it actually shows.
   const jsonLd = $derived(
@@ -46,7 +46,7 @@
         companyListItems(data.initial.items, origin),
       ),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Companies', url: canonical },
       ]),
     ]),

@@ -64,7 +64,7 @@ export function writeConsent(choice: ConsentChoice): void {
 }
 
 /** `document.cookie` assignments that expire Google Analytics' `_ga` and `_ga_<container>`
- *  cookies. gtag sets them on the widest domain it may (`.freehire.me`), so each is expired
+ *  cookies. gtag sets them on the widest domain it may (`.aijobcopilot.in`), so each is expired
  *  for every parent domain of the host as well as host-only; a domain the browser refuses
  *  (a public suffix) is ignored by it. Withdrawing consent must remove them: the server
  *  reads the client id from them to send the GA4 sign-up. */

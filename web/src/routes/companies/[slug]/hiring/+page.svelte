@@ -65,7 +65,7 @@
 </script>
 
 <Seo
-  title={`${name} hiring trends — open roles, reply rate · freehire`}
+  title={`${name} hiring trends — open roles, reply rate · AI Job Copilot`}
   {description}
   {canonical}
   robots={hiringRobots(data.hiring)}

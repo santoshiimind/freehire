@@ -12,7 +12,7 @@
     jsonLdScript([
       cliApplicationJsonLd(origin, [CLI_REPO, MCP_REPO]),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'CLI', url: canonical },
       ]),
     ]),

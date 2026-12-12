@@ -29,11 +29,11 @@ export interface EmployerCompanyProfileInput {
   subindustry?: string;
 }
 
-/** How a candidate applies to an employer's vacancy: through its own link, or on freehire.
+/** How a candidate applies to an employer's vacancy: through its own link, or on AI Job Copilot.
  *  Chosen when the vacancy is created and fixed after. */
 export type EmployerApplyMode = 'external' | 'freehire';
 
-/** One question an employer asks with a vacancy that takes applications on freehire. */
+/** One question an employer asks with a vacancy that takes applications on AI Job Copilot. */
 export interface EmployerQuestion {
   label: string;
   type: 'text' | 'boolean' | 'select';
@@ -42,7 +42,7 @@ export interface EmployerQuestion {
   options?: string[];
 }
 
-/** The application form of a vacancy that takes applications on freehire
+/** The application form of a vacancy that takes applications on AI Job Copilot
  *  (GET /jobs/:slug/direct-apply). `prefill` and `applied` are the signed-in caller's own. */
 export type DirectApplyForm = components['schemas']['DirectApplyForm'];
 
@@ -54,7 +54,7 @@ export type DirectApplication = ({ resume: true } | { cv_id: string }) & {
   note?: string;
 };
 
-/** One application sent on freehire to one of the employer's vacancies, as the applicant
+/** One application sent on AI Job Copilot to one of the employer's vacancies, as the applicant
  *  inbox lists it (GET /employer/applications). */
 export type EmployerApplication = components['schemas']['EmployerApplication'];
 
@@ -109,7 +109,7 @@ export interface EmployerVacancyInput {
 /** PATCH /employer/jobs/:slug body: a nil/absent field is left unchanged. The URL and
  *  company identity are not present — neither is editable after creation. */
 export interface EmployerVacancyPatch {
-  /** Replaces the questions of a vacancy that takes applications on freehire. */
+  /** Replaces the questions of a vacancy that takes applications on AI Job Copilot. */
   questions?: EmployerQuestion[];
   title?: string;
   location?: string;

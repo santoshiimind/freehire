@@ -152,7 +152,7 @@ describe('Google Analytics bootstrap', () => {
     // plain-node test environment.
     Object.assign(globalThis, {
       window: globalThis,
-      location: { hostname: 'freehire.me' },
+      location: { hostname: 'aijobcopilot.in' },
       document: { createElement: () => ({}), head: { appendChild: () => {} } },
     });
 
@@ -176,7 +176,7 @@ describe('track → Google Analytics', () => {
     vi.resetModules();
     Object.assign(globalThis, {
       window: globalThis,
-      location: { hostname: 'freehire.me' },
+      location: { hostname: 'aijobcopilot.in' },
       document: { createElement: () => ({}), head: { appendChild: () => {} } },
       dataLayer: [],
     });
@@ -247,7 +247,7 @@ describe('trackSignupIfNew → GA4 sign-up', () => {
     const store = new Map<string, string>();
     Object.assign(globalThis, {
       window: globalThis,
-      location: { hostname: 'freehire.me' },
+      location: { hostname: 'aijobcopilot.in' },
       document: { createElement: () => ({}), head: { appendChild: () => {} }, cookie: '' },
       dataLayer: [],
       localStorage: {
@@ -300,10 +300,10 @@ describe('trackSignupIfNew → GA4 sign-up', () => {
 
 describe('redactBookingToken', () => {
   it('replaces a booking-link token in a URL and leaves other paths alone', () => {
-    expect(redactBookingToken('https://freehire.me/booking/abcDEF_123-x?month=2026-11')).toBe(
-      'https://freehire.me/booking/:token?month=2026-11',
+    expect(redactBookingToken('https://aijobcopilot.in/booking/abcDEF_123-x?month=2026-11')).toBe(
+      'https://aijobcopilot.in/booking/:token?month=2026-11',
     );
     expect(redactBookingToken('/booking/abc')).toBe('/booking/:token');
-    expect(redactBookingToken('https://freehire.me/jobs/x')).toBe('https://freehire.me/jobs/x');
+    expect(redactBookingToken('https://aijobcopilot.in/jobs/x')).toBe('https://aijobcopilot.in/jobs/x');
   });
 });

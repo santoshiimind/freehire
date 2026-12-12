@@ -57,7 +57,7 @@
   const line = (points: typeof left) => points.map((point, i) => `${x(i)},${y(point.new_jobs)}`).join(' ');
 </script>
 
-<Seo title="Compare Hiring Demand · freehire" {description} canonical={`${page.url.origin}/insights/compare`} />
+<Seo title="Compare Hiring Demand · AI Job Copilot" {description} canonical={`${page.url.origin}/insights/compare`} />
 
 <div class="mx-auto w-full max-w-4xl px-4 py-8">
   <nav aria-label="Breadcrumb" class="text-sm">

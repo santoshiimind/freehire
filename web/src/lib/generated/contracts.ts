@@ -189,7 +189,7 @@ export interface Job {
    */
   url: string;
   /**
-   * ApplyURL is the freehire redirect to URL (outboundurl.ApplyURL, src=web), which counts
+   * ApplyURL is the AI Job Copilot redirect to URL (outboundurl.ApplyURL, src=web), which counts
    * the click. Every link a person is sent out by uses it; URL is for matching, not clicking.
    * Another surface rewrites src with outboundurl.ApplyURL(PublicSlug, src). Empty with URL.
    */
@@ -205,7 +205,7 @@ export interface Job {
   location: string;
   description: string;
   /**
-   * DirectApply marks an employer vacancy that takes applications on freehire instead
+   * DirectApply marks an employer vacancy that takes applications on AI Job Copilot instead
    * of linking out (job.IsDirectApply); its URL is empty. Omitted rather than served
    * false, to keep the search index small.
    */

@@ -3,9 +3,7 @@
   import { resolve } from '$app/paths';
   import Seo from '#lib/components/Seo.svelte';
 
-  const repoUrl = 'https://github.com/strelov1/freehire';
-  const telegramUrl = 'https://t.me/freehiredev';
-  const contactEmail = 'hello@freehire.me';
+  const contactEmail = 'hello@aijobcopilot.in';
 
   const canonical = $derived(`${page.url.origin}/terms`);
 
@@ -28,8 +26,8 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      AI Job Copilot (<a href="https://freehire.me" class="font-medium text-foreground underline-offset-4 hover:underline"
-        >freehire.me</a
+      AI Job Copilot (<a href="https://aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
+        >aijobcopilot.in</a
       >), including our mobile app, is a free, open-source IT job aggregator. By using it, you agree to these terms.
     </p>
 
@@ -133,10 +131,7 @@
         Questions about these terms? Reach us at
         <a href="mailto:{contactEmail}" class="font-medium text-foreground underline-offset-4 hover:underline"
           >{contactEmail}</a
-        >, on
-        <a href={telegramUrl} class="font-medium text-foreground underline-offset-4 hover:underline">Telegram</a>, or
-        via
-        <a href={repoUrl} class="font-medium text-foreground underline-offset-4 hover:underline">GitHub</a>.
+        >.
       </p>
     </section>
   </div>

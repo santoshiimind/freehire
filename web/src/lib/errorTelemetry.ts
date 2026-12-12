@@ -199,7 +199,7 @@ type ErrorTelemetry = ReturnType<typeof createErrorTelemetry>;
 // outside /_app/: everything we ship to the window is a module there (see foreignParseError
 // for the one inline script, which every e2e run executes). A script a visitor's extension or
 // in-app browser INJECTS into the page has no file of its own, so its frames carry the page's
-// URL — "global code@https://freehire.me/jobs/<slug>:1:16" for a wallet probing
+// URL — "global code@https://aijobcopilot.in/jobs/<slug>:1:16" for a wallet probing
 // window.ethereum, or a recursion at line 236 of a 134-line document. Those two families
 // filled the client stream with ~70 events a day and were read as a release regression.
 const EXTENSION_FRAME = /^(?:chrome|moz|safari|safari-web|edge)-extension:\/\//i;

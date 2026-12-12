@@ -15,11 +15,11 @@ describe('captureFirstTouch', () => {
     const store = memory();
     captureFirstTouch(
       {
-        href: 'https://freehire.me/jobs?utm_source=linkedin&utm_medium=social&token=secret',
+        href: 'https://aijobcopilot.in/jobs?utm_source=linkedin&utm_medium=social&token=secret',
         referrer: 'https://www.linkedin.com/feed/?x=1',
       },
       store,
-      'freehire.me',
+      'aijobcopilot.in',
       never,
     );
     expect(readFirstTouch(store)).toEqual({
@@ -33,11 +33,11 @@ describe('captureFirstTouch', () => {
 
   it('is first-touch: the OAuth redirect back does not overwrite it', () => {
     const store = memory();
-    captureFirstTouch({ href: 'https://freehire.me/?utm_source=ph', referrer: '' }, store, 'freehire.me', never);
+    captureFirstTouch({ href: 'https://aijobcopilot.in/?utm_source=ph', referrer: '' }, store, 'aijobcopilot.in', never);
     captureFirstTouch(
-      { href: 'https://freehire.me/auth/callback', referrer: 'https://accounts.google.com/' },
+      { href: 'https://aijobcopilot.in/auth/callback', referrer: 'https://accounts.google.com/' },
       store,
-      'freehire.me',
+      'aijobcopilot.in',
       (r) => new URL(r).hostname === 'accounts.google.com',
     );
     expect(readFirstTouch(store).utm_source).toBe('ph');
@@ -45,13 +45,13 @@ describe('captureFirstTouch', () => {
 
   it('ignores the site itself and handoff hosts as a source', () => {
     const a = memory();
-    captureFirstTouch({ href: 'https://freehire.me/', referrer: 'https://freehire.me/jobs' }, a, 'freehire.me', never);
+    captureFirstTouch({ href: 'https://aijobcopilot.in/', referrer: 'https://aijobcopilot.in/jobs' }, a, 'aijobcopilot.in', never);
     expect(readFirstTouch(a).referrer_host).toBeUndefined();
     const b = memory();
     captureFirstTouch(
-      { href: 'https://freehire.me/', referrer: 'https://accounts.google.com/' },
+      { href: 'https://aijobcopilot.in/', referrer: 'https://accounts.google.com/' },
       b,
-      'freehire.me',
+      'aijobcopilot.in',
       () => true,
     );
     expect(readFirstTouch(b).referrer_host).toBeUndefined();
@@ -67,7 +67,7 @@ describe('captureFirstTouch', () => {
       },
     };
     expect(() =>
-      captureFirstTouch({ href: 'https://freehire.me/', referrer: '' }, broken, 'freehire.me', never),
+      captureFirstTouch({ href: 'https://aijobcopilot.in/', referrer: '' }, broken, 'aijobcopilot.in', never),
     ).not.toThrow();
     expect(readFirstTouch(broken)).toEqual({});
   });

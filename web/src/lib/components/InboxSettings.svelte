@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The inbox's Settings pane: the freehire mailbox, the one source it still owns
+  // The inbox's Settings pane: the AI Job Copilot mailbox, the one source it still owns
   // (claim/release). It reports the outcome upward — the mail list, its filters and
   // its pager live in InboxView and stay there.
   //

@@ -97,10 +97,6 @@
         {/each}
       </div>
       <div class="mt-9 flex flex-wrap items-center gap-3">
-        <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="lg">
-          <ProviderIcon provider="chrome" class="size-4" />
-          Add to Chrome
-        </Button>
         <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
           <ProviderIcon provider="firefox" class="size-4" />
           Add to Firefox
@@ -132,10 +128,6 @@
           than offered and then failing.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="lg">
-            <ProviderIcon provider="chrome" class="size-4" />
-            Add to Chrome
-          </Button>
           <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
             <ProviderIcon provider="firefox" class="size-4" />
             Add to Firefox
@@ -367,10 +359,6 @@
         Free, and it works on whatever page you are already on — including the ones AI Job Copilot does not track.
       </p>
       <div class="flex flex-wrap gap-3">
-        <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="lg">
-          <ProviderIcon provider="chrome" class="size-4" />
-          Add to Chrome
-        </Button>
         <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
           <ProviderIcon provider="firefox" class="size-4" />
           Add to Firefox

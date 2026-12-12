@@ -16,7 +16,7 @@
   // The description is the page's own sentence, so it is also the meta description —
   // one claim, not a summary of a summary. The posting count trails it as a fact about
   // the catalogue, stated whether or not the list below is shown.
-  const metaDescription = $derived(`${data.description} ${count(data.total)} open ${data.label} jobs on freehire.`);
+  const metaDescription = $derived(`${data.description} ${count(data.total)} open ${data.label} jobs on AI Job Copilot.`);
   // Where "the open X jobs" goes. A collection pinning exactly this skill is the same
   // set behind a self-canonical URL, so it wins: /jobs?skills=X answers the reader fine
   // but its own canonical names /jobs, and this page's most-followed link should not
@@ -37,7 +37,7 @@
       // term, that paragraph defines it, and both belong to one glossary.
       definedTermJsonLd({ slug: data.slug, label: data.label, description: data.description }, origin),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Skills', url: `${origin}/skills` },
         { name: data.label, url: canonical },
       ]),
@@ -45,7 +45,7 @@
   );
 </script>
 
-<Seo title={`What is ${data.label}? · freehire`} description={metaDescription} {canonical} />
+<Seo title={`What is ${data.label}? · AI Job Copilot`} description={metaDescription} {canonical} />
 <svelte:head>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- non-executable JSON-LD from jsonLdScript, which escapes `<` -->
   {@html jsonLd}

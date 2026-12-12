@@ -29,8 +29,7 @@
     Users,
   } from '@lucide/svelte';
   import { sourceLabel } from '#lib/sourceLabels.js';
-  import { GITHUB_URL } from '#lib/github.svelte.js';
-  import { JOBS_API_FAQ } from '#lib/jobsApiFaq.js';
+    import { JOBS_API_FAQ } from '#lib/jobsApiFaq.js';
   import { SOURCE_TYPE_LABELS } from '#lib/labels.js';
   import { SOURCE_LOGO_DOMAINS, sourceLogoUrl } from '#lib/logo.js';
   import type { PlansMatrix, ProviderKind } from '#lib/types.js';
@@ -157,13 +156,6 @@
 
   const proof = [
     {
-      icon: GitBranch,
-      title: 'Open source',
-      body: 'Every adapter, the de-duplication and the API itself are public on GitHub.',
-      href: GITHUB_URL,
-      external: true,
-    },
-    {
       icon: CircleGauge,
       title: 'Public status',
       body: 'Crawl health and freshness, measured and published rather than promised.',
@@ -188,7 +180,7 @@
     },
   ];
 
-  const keylessCurl = 'curl "https://freehire.me/api/v1/jobs/search?q=python&countries=us&limit=10"';
+  const keylessCurl = 'curl "https://aijobcopilot.in/api/v1/jobs/search?q=python&countries=us&limit=10"';
 </script>
 
 <div class="jobs-api">
@@ -219,7 +211,7 @@
         </ul>
         <!-- Datacircle's own badge, re-laid out wide and short (static/brands/datacircle-ranked.svg):
              their live SVG is a fixed 240x162 card, too tall beside the hero copy.
-             shortcut: the rank is frozen in that file (their glyph paths, "freehire" dropped)
+             shortcut: the rank is frozen in that file (their glyph paths, "AI Job Copilot" dropped)
              and typed in the footer;
              rebuild it from the live SVG if the ranking moves. -->
         <!-- eslint-disable svelte/no-navigation-without-resolve -- external ranking page opened in a new tab; not an internal route -->
@@ -420,7 +412,6 @@
         <!-- eslint-disable svelte/no-navigation-without-resolve -- internal hrefs are built with resolve() above, the repository link is external -->
         <a
           href={p.href}
-          rel={p.external ? 'noopener' : undefined}
           class="rounded-xl border border-border p-6 transition-colors hover:border-foreground/30 hover:bg-secondary/40"
         >
           <span class="flex items-center gap-2.5 font-semibold">
@@ -439,8 +430,8 @@
         <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Before you ask.</h2>
         <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
           Something missing? Write to
-          <a href="mailto:hello@freehire.me" class="font-medium text-foreground underline-offset-4 hover:underline"
-            >hello@freehire.me</a
+          <a href="mailto:hello@aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
+            >hello@aijobcopilot.in</a
           >
           — we add features on request.
         </p>

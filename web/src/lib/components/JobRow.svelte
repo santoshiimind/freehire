@@ -102,8 +102,8 @@
   // The Apply shortcut in the action row below. Only `jobview.Job` carries the `url` key and
   // the outbound `apply_url` (and the `source` the apply-intent event reports), not
   // `jobview.Card` (saved / lists / tracking board), so those surfaces render no button
-  // (freehire#2755). The public API fills `url` only on a job without a redirect (a private
-  // job read by its owner), so it is the fallback. Neither link means a vacancy taking applications on freehire: its Apply opens
+  // (AI Job Copilot#2755). The public API fills `url` only on a job without a redirect (a private
+  // job read by its owner), so it is the fallback. Neither link means a vacancy taking applications on AI Job Copilot: its Apply opens
   // its own job page, where the form is. A closed posting takes no applications, so it offers
   // no Apply at all.
   const applyJob = $derived('url' in job && (job.apply_url || job.url) && !job.closed_at ? job : null);

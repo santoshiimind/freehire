@@ -23,7 +23,7 @@
   const where = $derived(data.countryLabel);
   const heading = $derived(`${what} Jobs in ${where}`);
   const pageTitle = $derived(
-    data.pageNumber > 1 ? `${heading} — page ${data.pageNumber} · freehire` : `${heading} · freehire`,
+    data.pageNumber > 1 ? `${heading} — page ${data.pageNumber} · AI Job Copilot` : `${heading} · AI Job Copilot`,
   );
 
   /** Facet distribution → the rows a strip renders, biggest first. */
@@ -46,7 +46,7 @@
     jsonLdScript([
       collectionPageJsonLd(heading, data.intro, canonical, jobListItems(data.initial.items, origin)),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Roles', url: `${origin}/roles` },
         { name: what, url: `${origin}/roles/${data.categorySlug}` },
         { name: heading, url: base },

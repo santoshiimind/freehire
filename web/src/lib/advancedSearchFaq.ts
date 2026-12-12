@@ -25,6 +25,6 @@ export const ADVANCED_SEARCH_FAQ: FaqItem[] = [
   {
     question: 'Do the same filters work outside the browser?',
     answer:
-      'Yes. The public API and the freehire CLI use the same parameter names as the filter panel — role, regions, skills, company_type and the rest. `freehire facets` prints the live vocabulary before you search from a terminal or a script.',
+      'Yes. The public API and the AI Job Copilot CLI use the same parameter names as the filter panel — role, regions, skills, company_type and the rest. `AI Job Copilot facets` prints the live vocabulary before you search from a terminal or a script.',
   },
 ];

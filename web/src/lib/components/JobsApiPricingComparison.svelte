@@ -57,7 +57,7 @@
   ];
 </script>
 
-<!-- The /jobs-api landing's pricing comparison: freehire beside a record-metered API and a
+<!-- The /jobs-api landing's pricing comparison: AI Job Copilot beside a record-metered API and a
      crawler of your own. -->
 {#snippet cell(c: Cell, strong = false)}
   <span class="flex items-start gap-2 {strong ? 'text-foreground' : 'text-muted-foreground'}">

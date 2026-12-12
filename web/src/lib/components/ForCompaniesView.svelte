@@ -3,7 +3,7 @@
   import { FOR_COMPANIES_FAQ } from '#lib/forCompaniesFaq.js';
   import { Button } from '#lib/ui/index.js';
 
-  const repoUrl = 'https://github.com/strelov1/freehire';
+  const repoUrl = 'https://github.com/santoshiimind/freehire';
   const telegramUrl = 'https://t.me/freehiredev';
 
   // Self-serve ATS platforms: the multi-tenant boards where a company maps to a
@@ -70,7 +70,6 @@
       your own. AI Job Copilot crawls it regularly and folds the roles into one clean, searchable feed of tech jobs.
     </p>
     <div class="flex flex-wrap items-center gap-3">
-      <Button href={repoUrl} variant="primary" size="lg">Add your board on GitHub</Button>
       <Button href={resolve('/companies')} variant="outline" size="lg">Browse companies</Button>
     </div>
   </section>
@@ -118,8 +117,6 @@
           it as a pull request, or open an issue asking for the platform and point us at your careers page.
         </p>
         <div class="flex flex-wrap gap-3">
-          <Button href={repoUrl} variant="outline" size="sm">View the source</Button>
-          <Button href="{repoUrl}/issues/new" variant="ghost" size="sm">Request a platform</Button>
         </div>
       </div>
     </div>
@@ -157,7 +154,7 @@
         class="overflow-x-auto rounded-lg border border-border bg-secondary/60 p-3 font-mono text-sm leading-relaxed"><span
           class="text-muted-foreground"># POST a vacancy — goes to moderation review</span
         >
-curl -X POST https://freehire.me/api/v1/submissions \
+curl -X POST https://aijobcopilot.in/api/v1/submissions \
   -H <span class="text-foreground">"Authorization: Bearer $FREEHIRE_API_KEY"</span> \
   -H <span class="text-foreground">"Content-Type: application/json"</span> \
   -d '&#123;"url": "https://acme.com/careers/go",
@@ -209,8 +206,6 @@ curl -X POST https://freehire.me/api/v1/submissions \
       Open an issue on GitHub and we'll take it from there. Questions first? Reach the community on Telegram.
     </p>
     <div class="flex flex-wrap gap-3">
-      <Button href="{repoUrl}/issues/new" variant="primary" size="lg">Open an issue on GitHub</Button>
-      <Button href={telegramUrl} variant="outline" size="lg">Join on Telegram</Button>
     </div>
   </section>
 </div>

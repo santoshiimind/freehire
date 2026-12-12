@@ -2,8 +2,7 @@
   import { resolve } from '$app/paths';
   import { HOME_FAQ } from '#lib/homeFaq.js';
   import { Button, SectionLabel } from '#lib/ui/index.js';
-  import { CLI, GITHUB, ISSUES } from './homeLinks';
-</script>
+  </script>
 
 <!-- The landing page's closing sections, split out of HomeView: the CLI for agents, the
      open-source invitation and the FAQ. -->
@@ -24,7 +23,6 @@
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
         <Button href={resolve('/cli')} variant="primary" size="lg">Explore the CLI</Button>
-        <Button href={CLI} target="_blank" rel="noopener noreferrer" variant="ghost" size="lg">View on GitHub ↗</Button>
       </div>
     </div>
 
@@ -36,35 +34,16 @@
       <pre class="overflow-x-auto p-4 leading-relaxed"><span class="text-muted-foreground"
           ># install — no Go needed</span
         >
-curl -fsSL <span class="text-foreground">https://freehire.me/install.sh</span> | sh
+curl -fsSL <span class="text-foreground">https://aijobcopilot.in/install.sh</span> | sh
 
 <span class="text-muted-foreground"># authenticate once, then search &amp; track</span>
-AI Job Copilot auth login --token <span class="text-foreground">fhk_…</span>
-AI Job Copilot search <span class="text-foreground">"golang"</span> --remote --region eu
-AI Job Copilot save <span class="text-foreground">&lt;slug&gt;</span></pre>
+freehire auth login --token <span class="text-foreground">fhk_…</span>
+freehire search <span class="text-foreground">"golang"</span> --remote --region eu
+freehire save <span class="text-foreground">&lt;slug&gt;</span></pre>
     </figure>
   </div>
 </section>
 
-<!-- Open source / contribute. -->
-<section class="border-t border-border py-16 sm:py-20">
-  <SectionLabel text="Open source" />
-  <div class="mt-6">
-    <h2 class="max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">Built in the open. Add your own source.</h2>
-    <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-      Missing a company or source? Open an issue and we'll add it. A new ATS platform is one adapter. The backend is Go,
-      the frontend is Svelte, the license is MIT — issues and pull requests welcome.
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <Button href={ISSUES} target="_blank" rel="noopener noreferrer" variant="primary" size="lg">
-        Add a source ↗
-      </Button>
-      <Button href={GITHUB} target="_blank" rel="noopener noreferrer" variant="ghost" size="lg">
-        Star on GitHub ↗
-      </Button>
-    </div>
-  </div>
-</section>
 
 <!-- FAQ. Visible answers mirror the FAQPage JSON-LD (see homeFaq.ts) so the
      structured data always matches what's on the page. -->

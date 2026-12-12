@@ -6,7 +6,7 @@ import { countryLabel } from './locationOptions';
 // The ISO 3166-1 alpha-2 code set — the country vocabulary the location dictionary
 // draws from — plus 'xk', Kosovo's user-assigned code: ISO has not assigned it, but
 // the location dictionary emits it and Intl names it, so leaving it out made Kosovo
-// the one country a posting could carry and no picker could select (freehire#3847). The company country facet is a static searchable select over this
+// the one country a posting could carry and no picker could select (AI Job Copilot#3847). The company country facet is a static searchable select over this
 // (labelled via countryLabel), not a live distribution: the companies list is plain
 // SQL with no facet-count endpoint yet, so options carry no counts.
 export const ISO_COUNTRY_CODES = [

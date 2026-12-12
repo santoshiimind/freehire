@@ -98,11 +98,11 @@ a 30GB box — wasn't the story once we went looking for evidence instead of a n
 
 The dictionary at the root of all this — the one deciding what counts as a real category —
 only resolves what someone has explicitly taught it; it never guesses. The same is true one
-layer over, for the skills facet: [issue #1613](https://github.com/strelov1/freehire/issues/1613)
+layer over, for the skills facet: [issue #1613](https://github.com/santoshiimind/freehire/issues/1613)
 tracks entire professions (sales, support, product) where that dictionary has almost no
 vocabulary yet, so their skills filter works far worse than engineering's. It's a
 self-contained, one-file change if you want to fix a gap like this yourself.
 
 The whole pipeline is open source — the filter, the batching fix, and the timeout logic
 that caused the earlier outage are all in the repo. If that's your kind of thing, a
-[⭐ on GitHub](https://github.com/strelov1/freehire) helps others find it.
+[⭐ on GitHub](https://github.com/santoshiimind/freehire) helps others find it.

@@ -7,7 +7,7 @@
   import { BadgeCheck } from '@lucide/svelte';
   import { cn } from '#lib/ui/index.js';
 
-  // Marks a vacancy its employer published on freehire and takes applications for only
+  // Marks a vacancy its employer published on AI Job Copilot and takes applications for only
   // here (jobview `direct_apply`). The brand tone is the point: it is the one thing on a
   // card a visitor cannot find on the employer's own careers page.
   let { class: className = '' }: { class?: string } = $props();

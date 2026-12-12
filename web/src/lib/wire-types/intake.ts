@@ -80,13 +80,13 @@ export interface SubmissionInput {
   salary_period?: string;
 }
 
-/** What freehire could parse from a pasted job URL, for the submit form to prefill —
- *  never persisted. A field freehire's own dictionaries derive better than any source
+/** What AI Job Copilot could parse from a pasted job URL, for the submit form to prefill —
+ *  never persisted. A field AI Job Copilot's own dictionaries derive better than any source
  *  page states it (skills, cities) is not included. */
 export type PrefillResult = components['schemas']['SubmissionPrefill'];
 
 /** A related company on a company page: the parent that owns it, or a subsidiary it owns.
- *  A separate employer with its own page and jobs (freehire#3895). */
+ *  A separate employer with its own page and jobs (AI Job Copilot#3895). */
 export type CompanyRef = components['schemas']['CompanyRef'];
 
 /** What a person can claim about two companies: `same` (one employer under two names, the

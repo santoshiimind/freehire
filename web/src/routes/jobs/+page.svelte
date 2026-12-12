@@ -16,7 +16,7 @@
   // Page 2 onward says so, or every page competes for one SERP entry under one title.
   const title = $derived(
     data.pageNumber > 1
-      ? `Tech jobs — page ${data.pageNumber} · freehire`
+      ? `Tech jobs — page ${data.pageNumber} · AI Job Copilot`
       : 'Tech jobs — search 4.9M+ openings · AI Job Copilot',
   );
   // Who publishes this. The site-level WebSite + SearchAction pair stays on the

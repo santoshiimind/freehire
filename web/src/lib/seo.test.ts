@@ -471,7 +471,7 @@ describe('jobsFeedSeo', () => {
 });
 
 describe('companiesPageTitle', () => {
-  // "Companies · freehire" was 20 characters naming no subject — two thirds of the
+  // "Companies · AI Job Copilot" was 20 characters naming no subject — two thirds of the
   // SERP title width spent on the brand, and nothing a query could match.
   //
   // The comma grouping is asserted exactly because the helper pins 'en-US': this is

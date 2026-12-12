@@ -17,8 +17,8 @@
 </script>
 
 <Seo
-  title="AI Job Copilot — the job hunt partner that reads your CV"
-  description="Add your CV and get matched to tech jobs from company career pages and job boards. Search by stack, seniority and location, and get alerts on Telegram and email."
+  title="AI Job Copilot — upload your CV, get matched to jobs"
+  description="Upload your CV and see the jobs that match it, from company career pages and job boards. Set alerts and get new matches on Telegram and email. No account needed to start."
   canonical="{origin}/"
 />
 

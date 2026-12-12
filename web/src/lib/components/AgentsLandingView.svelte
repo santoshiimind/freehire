@@ -194,18 +194,16 @@
     </div>
     <div class="mt-5 flex flex-wrap gap-3">
       <Button
-        href="https://freehire.me/openapi.yaml"
+        href="https://aijobcopilot.in/openapi.yaml"
         target="_blank"
         rel="noopener noreferrer"
         variant="outline"
         size="sm">OpenAPI schema</Button
       >
-      <Button href="https://freehire.me/llms.txt" target="_blank" rel="noopener noreferrer" variant="outline" size="sm"
+      <Button href="https://aijobcopilot.in/llms.txt" target="_blank" rel="noopener noreferrer" variant="outline" size="sm"
         >llms.txt</Button
       >
       <Button href={resolve('/cli') + '#mcp'} variant="outline" size="sm">Local MCP setup</Button>
-      <Button href={CLI_REPO} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm">CLI source</Button>
-      <Button href={MCP_REPO} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm">MCP source</Button>
     </div>
   </div>
 </div>

@@ -82,7 +82,7 @@
   const description = $derived(
     band
       ? `${scopeName}: median advertised salary ${formatSalary(band.p50, band.currency)} per ${band.period} across ${band.sample_size.toLocaleString('en-US')} open postings, with its distribution and monthly trend.`
-      : `Advertised salaries for ${scopeName} on freehire: median, distribution and monthly trend, comparable across roles and countries.`,
+      : `Advertised salaries for ${scopeName} on AI Job Copilot: median, distribution and monthly trend, comparable across roles and countries.`,
   );
   // A distribution through a handful of postings is their list, not a shape: the
   // same floor a month needs on the chart.

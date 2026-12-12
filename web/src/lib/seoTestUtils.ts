@@ -24,4 +24,4 @@ export function company(overrides: Partial<Company> = {}): Company {
   };
 }
 
-export const ORIGIN = 'https://freehire.me';
+export const ORIGIN = 'https://aijobcopilot.in';

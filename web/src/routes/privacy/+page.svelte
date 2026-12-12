@@ -2,16 +2,14 @@
   import { page } from '$app/state';
   import Seo from '#lib/components/Seo.svelte';
 
-  const repoUrl = 'https://github.com/strelov1/freehire';
-  const telegramUrl = 'https://t.me/freehiredev';
   // Confirmed monitored. This is the address a data-subject request and the Google OAuth
   // review team both arrive at, so it has to stay a mailbox somebody actually reads —
   // the same string is published on /terms, /support and /delete-account.
-  const contactEmail = 'hello@freehire.me';
+  const contactEmail = 'hello@aijobcopilot.in';
 
   const canonical = $derived(`${page.url.origin}/privacy`);
 
-  // Static effective date — freehire has no Date.now-driven content, and a hard
+  // Static effective date — AI Job Copilot has no Date.now-driven content, and a hard
   // date is what a privacy policy needs. Bump this whenever the policy changes.
   const lastUpdated = 'November 19, 2026';
 </script>
@@ -31,8 +29,8 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      AI Job Copilot (<a href="https://freehire.me" class="font-medium text-foreground underline-offset-4 hover:underline"
-        >freehire.me</a
+      AI Job Copilot (<a href="https://aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
+        >aijobcopilot.in</a
       >) is a free, open-source IT job aggregator. This policy explains what data we collect, why, and who we share it
       with. We collect only what the product needs to work, and we never sell your data.
     </p>
@@ -190,7 +188,7 @@
         <li>
           <span class="font-medium text-foreground">Page content.</span> While the panel is open and only in service of what
           you asked for, it can read the current page's URL, title, and visible text (capped at 5,000 characters), or the
-          fields of a job-application form you asked it to fill. This is sent to freehire.me and nowhere else, and kept in
+          fields of a job-application form you asked it to fill. This is sent to aijobcopilot.in and nowhere else, and kept in
           that conversation's transcript, which you can read and delete from your account. A read is always named in the panel,
           and browser-internal pages, other extensions' pages, and local files are never read.
         </li>
@@ -336,13 +334,7 @@
         Questions or requests about your data? Reach us at
         <a href="mailto:{contactEmail}" class="font-medium text-foreground underline-offset-4 hover:underline"
           >{contactEmail}</a
-        >, on
-        <a href={telegramUrl} class="font-medium text-foreground underline-offset-4 hover:underline">Telegram</a>, or
-        via
-        <a href={repoUrl} class="font-medium text-foreground underline-offset-4 hover:underline">GitHub</a>. As an
-        open-source project, our data handling follows what the
-        <a href={repoUrl} class="font-medium text-foreground underline-offset-4 hover:underline">source code</a>
-        actually does.
+        >. Our data handling is described on this page.
       </p>
     </section>
   </div>

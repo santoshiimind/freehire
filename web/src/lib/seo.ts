@@ -11,7 +11,6 @@ export const SITE = 'AI Job Copilot';
 // Site-level facts reused across the homepage WebSite/Organization schema.
 const SITE_DESCRIPTION =
   'AI Job Copilot is the job hunt partner that reads your CV: it matches you to openings indexed straight from company career pages and job boards, tags each with stack, seniority and location, and alerts you on Telegram and email.';
-const SITE_GITHUB = 'https://github.com/strelov1/freehire';
 
 /** One question/answer pair; the shape shared by the visible FAQ and its schema. */
 export type FaqItem = { question: string; answer: string };
@@ -93,15 +92,15 @@ export function companyMetaDescription(company: Company, max = 200): string {
   return `${text.slice(0, max - 1).trimEnd()}…`;
 }
 
-/** "<title> — <company> · freehire" for the document title. */
+/** "<title> — <company> · AI Job Copilot" for the document title. */
 export function jobPageTitle(job: Job): string {
   const lead = job.company ? `${job.title} — ${job.company}` : job.title;
   return `${lead} · ${SITE}`;
 }
 
-/** "<name> — <n> open jobs · freehire" for a company page's document title.
+/** "<name> — <n> open jobs · AI Job Copilot" for a company page's document title.
  *
- *  The bare "<name> · freehire" it replaces ran as short as 18 characters, which
+ *  The bare "<name> · AI Job Copilot" it replaces ran as short as 18 characters, which
  *  left most of the SERP title width unused and read identically whether the
  *  company had one opening or six thousand. The count is the fact a searcher is
  *  actually weighing, and it is the same live total the page's own heading shows.
@@ -117,9 +116,9 @@ export function companyPageTitle(name: string, total: number | undefined): strin
   return `${name} — ${roles} · ${SITE}`;
 }
 
-/** "<n> companies hiring in tech · freehire" for the /companies directory title.
+/** "<n> companies hiring in tech · AI Job Copilot" for the /companies directory title.
  *
- *  The bare "Companies · freehire" it replaces was 20 characters that named no
+ *  The bare "Companies · AI Job Copilot" it replaces was 20 characters that named no
  *  subject: nothing in it could match a query, and most of the SERP title width went
  *  to the brand. The count is the fact a searcher weighs, and it is the same total
  *  the page's own heading and its ItemList describe.
@@ -298,7 +297,7 @@ export function websiteJsonLd(origin: string): Record<string, unknown> {
   };
 }
 
-/** schema.org Organization for freehire itself (the publisher) — names the entity
+/** schema.org Organization for AI Job Copilot itself (the publisher) — names the entity
  *  for search/AI engines. Distinct from `organizationJsonLd`, which describes a
  *  hiring company on its own page. */
 export function siteOrganizationJsonLd(origin: string): Record<string, unknown> {
@@ -309,7 +308,7 @@ export function siteOrganizationJsonLd(origin: string): Record<string, unknown> 
     url: `${origin}/`,
     logo: `${origin}/apple-touch-icon.png`,
     description: SITE_DESCRIPTION,
-    sameAs: [SITE_GITHUB],
+    sameAs: [],
   };
 }
 

@@ -7,7 +7,7 @@
   import { Button, Input } from '#lib/ui/index.js';
 
   const path = resolve('/recruiters/job-promotion');
-  const recipient = 'hello@freehire.me';
+  const recipient = 'hello@aijobcopilot.in';
   const subject = 'Job promotion pilot';
   const contactHref = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
 

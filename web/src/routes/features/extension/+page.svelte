@@ -17,7 +17,7 @@
       extensionApplicationJsonLd(origin, [EXTENSION_STORE_URL, EXTENSION_FIREFOX_URL]),
       faqPageJsonLd(EXTENSION_FAQ),
       breadcrumbJsonLd([
-        { name: 'freehire', url: `${origin}/` },
+        { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'Browser extension', url: canonical },
       ]),
     ]),

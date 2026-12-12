@@ -49,7 +49,7 @@ export const SOURCE_IS_THE_CANDIDATE: Record<ApplicationEventSource, boolean> = 
   mail_external: false,
   calendar_google: false,
   system: false,
-  // The employer moving the application in their pipeline on freehire: their action.
+  // The employer moving the application in their pipeline on AI Job Copilot: their action.
   employer: false,
 };
 

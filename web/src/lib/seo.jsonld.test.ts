@@ -44,7 +44,7 @@ describe('organizationJsonLd', () => {
 
     expect(ld['@type']).toBe('Organization');
     expect(ld.name).toBe('Acme');
-    expect(ld.url).toBe('https://freehire.me/companies/acme');
+    expect(ld.url).toBe('https://aijobcopilot.in/companies/acme');
     expect(ld.logo).toBe('https://logo.dev/acme.png');
     expect(ld.description).toBe('Acme builds rockets.');
     expect(ld.sameAs).toEqual(['https://acme.example', 'https://linkedin.com/company/acme']);
@@ -66,7 +66,7 @@ describe('organizationJsonLd', () => {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'Acme',
-      url: 'https://freehire.me/companies/acme',
+      url: 'https://aijobcopilot.in/companies/acme',
     });
   });
 
@@ -121,7 +121,7 @@ describe('organizationJsonLd', () => {
 });
 
 describe('collectionPageJsonLd', () => {
-  const URL = 'https://freehire.me/collections/react';
+  const URL = 'https://aijobcopilot.in/collections/react';
 
   it('wraps the jobs in a CollectionPage → ItemList of summary ListItems', () => {
     const ld = collectionPageJsonLd(
@@ -145,13 +145,13 @@ describe('collectionPageJsonLd', () => {
           '@type': 'ListItem',
           position: 1,
           name: 'Senior React Engineer',
-          url: 'https://freehire.me/jobs/senior-react-engineer-abc',
+          url: 'https://aijobcopilot.in/jobs/senior-react-engineer-abc',
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'React Native Dev',
-          url: 'https://freehire.me/jobs/react-native-dev-xyz',
+          url: 'https://aijobcopilot.in/jobs/react-native-dev-xyz',
         },
       ],
     });
@@ -169,7 +169,7 @@ describe('collectionPageJsonLd', () => {
     const ld = collectionPageJsonLd(
       'Companies hiring in tech',
       'Browse companies hiring in tech.',
-      'https://freehire.me/companies',
+      'https://aijobcopilot.in/companies',
       companyListItems(
         [
           { name: 'Acme', slug: 'acme' },
@@ -183,15 +183,15 @@ describe('collectionPageJsonLd', () => {
     expect(ld.mainEntity).toEqual({
       '@type': 'ItemList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Acme', url: 'https://freehire.me/companies/acme' },
-        { '@type': 'ListItem', position: 2, name: 'Globex', url: 'https://freehire.me/companies/globex' },
+        { '@type': 'ListItem', position: 1, name: 'Acme', url: 'https://aijobcopilot.in/companies/acme' },
+        { '@type': 'ListItem', position: 2, name: 'Globex', url: 'https://aijobcopilot.in/companies/globex' },
       ],
     });
   });
 });
 
 describe('datasetJsonLd', () => {
-  const URL = 'https://freehire.me/insights/salary/engineering';
+  const URL = 'https://aijobcopilot.in/insights/salary/engineering';
 
   // The insights pages are aggregate-only: an empty `distribution` array would be a
   // dead end for a crawler, so the key must be absent rather than empty.
@@ -213,7 +213,7 @@ describe('datasetJsonLd', () => {
         '@type': 'DataDownload',
         name: 'Jobs API',
         encodingFormat: 'application/json',
-        contentUrl: 'https://freehire.me/api/v1/jobs',
+        contentUrl: 'https://aijobcopilot.in/api/v1/jobs',
       },
     ]);
   });
@@ -226,7 +226,7 @@ describe('articleJsonLd', () => {
     expect(ld.headline).toBe('Launch');
     expect(ld.description).toBe('We shipped it.');
     expect(ld.datePublished).toBe('2026-01-15');
-    expect(ld.url).toBe('https://freehire.me/blog/launch');
+    expect(ld.url).toBe('https://aijobcopilot.in/blog/launch');
     expect(ld.keywords).toBe('product, launch');
   });
 
@@ -243,16 +243,16 @@ describe('definedTermJsonLd', () => {
   it('names the term, its definition and the set it belongs to', () => {
     const ld = definedTermJsonLd(
       { slug: 'dbt', label: 'dbt', description: 'A SQL transformation tool.' },
-      'https://freehire.me',
+      'https://aijobcopilot.in',
     ) as Record<string, unknown>;
 
     expect(ld['@type']).toBe('DefinedTerm');
     expect(ld.name).toBe('dbt');
     expect(ld.description).toBe('A SQL transformation tool.');
-    expect(ld['@id']).toBe('https://freehire.me/skills/dbt');
+    expect(ld['@id']).toBe('https://aijobcopilot.in/skills/dbt');
     expect(ld.inDefinedTermSet).toMatchObject({
       '@type': 'DefinedTermSet',
-      '@id': 'https://freehire.me/skills',
+      '@id': 'https://aijobcopilot.in/skills',
     });
   });
 });

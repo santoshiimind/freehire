@@ -33,6 +33,6 @@ export const TRACKING_FAQ: FaqItem[] = [
   {
     question: 'Can I track from the terminal?',
     answer:
-      'Yes. The freehire CLI drives the same board with one API key: `save` and `apply` add a job, `stage` moves it, and `note` attaches a private note — so a script or your own agent can keep the board current without a browser.',
+      'Yes. The AI Job Copilot CLI drives the same board with one API key: `save` and `apply` add a job, `stage` moves it, and `note` attaches a private note — so a script or your own agent can keep the board current without a browser.',
   },
 ];

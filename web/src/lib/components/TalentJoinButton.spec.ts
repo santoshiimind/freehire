@@ -51,7 +51,7 @@ describe('TalentJoinButton', () => {
     render(TalentJoinButton);
 
     const href = (await joinLink()).getAttribute('href') ?? '';
-    const url = new URL(href, 'https://freehire.me');
+    const url = new URL(href, 'https://aijobcopilot.in');
     expect(url.pathname).toBe('/signin');
     expect(url.searchParams.get('returnTo')).toBe('/my/profile');
     expect(getTalentNetwork).not.toHaveBeenCalled();

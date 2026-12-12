@@ -64,7 +64,7 @@ describe('buildGrid', () => {
 });
 
 describe('coverage jumps', () => {
-  // tw: 700 open now against 100 a window ago across its cells — freehire's coverage of
+  // tw: 700 open now against 100 a window ago across its cells — AI Job Copilot's coverage of
   // the country grew sevenfold, so no cell in it can say what the market did.
   // de: 130 against 100 — an ordinary month (the live range was ×0.92–×1.46).
   const grid = buildGrid(

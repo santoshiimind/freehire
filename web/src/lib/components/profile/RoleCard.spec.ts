@@ -49,7 +49,7 @@ describe('profile specialization discovery', () => {
   it('links to jobs with all selected specializations', () => {
     render(RoleCard, { profile });
     const href = screen.getByRole('link', { name: 'Find jobs in these specializations' }).getAttribute('href');
-    const url = new URL(href ?? '', 'https://freehire.me');
+    const url = new URL(href ?? '', 'https://aijobcopilot.in');
     expect(url.pathname).toBe('/jobs');
     expect(url.searchParams.get('category')).toBe('network_engineering,it_support');
     expect(url.searchParams.has('q')).toBe(false);

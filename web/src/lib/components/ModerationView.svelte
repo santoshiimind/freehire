@@ -59,7 +59,7 @@
     // purpose (rare, one-off; done directly via the API) — this tab is approve/reject only.
     { value: 'employer', label: 'Employer claims', icon: Briefcase },
     { value: 'conversations', label: 'Conversation reports', icon: UsersRound },
-    // Company merges and parent links people proposed from a company page (freehire#3895).
+    // Company merges and parent links people proposed from a company page (AI Job Copilot#3895).
     { value: 'companies', label: 'Company corrections', icon: Building2 },
     { value: 'sponsored', label: 'Sponsored campaigns', icon: Megaphone },
     // Manual account ban: find an account, ban it with a reason, lift the ban.

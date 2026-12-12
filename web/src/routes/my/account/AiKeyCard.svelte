@@ -28,7 +28,7 @@
     { id: 'custom', label: '', base_url: '', model: '' },
   ] as const;
 
-  let state = $state<AiKeyState | null>(null);
+  let keyState = $state<AiKeyState | null>(null);
   let loadFailed = $state(false);
   let editing = $state(false);
   let baseUrl = $state('');
@@ -40,10 +40,10 @@
 
   async function load() {
     try {
-      state = await api.aiKey();
-      baseUrl = state.base_url ?? '';
-      model = state.model ?? '';
-      editing = !state.configured;
+      keyState = await api.aiKey();
+      baseUrl = keyState.base_url ?? '';
+      model = keyState.model ?? '';
+      editing = !keyState.configured;
     } catch {
       loadFailed = true;
     }
@@ -63,7 +63,7 @@
     error = null;
     saved = false;
     try {
-      state = await api.saveAiKey({ base_url: baseUrl, model, api_key: apiKey });
+      keyState = await api.saveAiKey({ base_url: baseUrl, model, api_key: apiKey });
       apiKey = '';
       editing = false;
       saved = true;
@@ -89,19 +89,19 @@
   }
 </script>
 
-{#if state?.available || state?.required}
+{#if keyState?.available || keyState?.required}
   <section class="mb-8 rounded-lg border border-border p-4">
     <h2 class="mb-1 text-sm font-semibold">{s.heading}</h2>
     <p class="mb-4 max-w-prose text-sm text-muted-foreground">
-      {state?.required ? s.requiredIntro : s.optionalIntro}
+      {keyState?.required ? s.requiredIntro : s.optionalIntro}
     </p>
 
-    {#if !state?.available}
+    {#if !keyState?.available}
       <p class="text-sm text-muted-foreground">{s.unavailable}</p>
-    {:else if state.configured && !editing}
+    {:else if keyState.configured && !editing}
       <p class="text-sm">
-        <span class="font-medium">{state.model}</span>
-        <span class="text-muted-foreground"> · {state.base_url} · {s.keyEnding} {state.key_hint}</span>
+        <span class="font-medium">{keyState.model}</span>
+        <span class="text-muted-foreground"> · {keyState.base_url} · {s.keyEnding} {keyState.key_hint}</span>
       </p>
       {#if saved}<p role="status" class="mt-2 text-sm text-muted-foreground">{s.saved}</p>{/if}
       <div class="mt-4 flex flex-wrap gap-2">
@@ -135,8 +135,8 @@
           <Input
             type="password"
             bind:value={apiKey}
-            required={!state.configured}
-            placeholder={state.configured ? s.keyKeepPlaceholder : 'sk-…'}
+            required={!keyState.configured}
+            placeholder={keyState.configured ? s.keyKeepPlaceholder : 'sk-…'}
             autocomplete="off"
           />
         </label>
@@ -144,7 +144,7 @@
         {#if error}<p role="alert" class="text-sm text-destructive">{error}</p>{/if}
         <div class="flex flex-wrap gap-2">
           <Button type="submit" disabled={saving}>{saving ? s.verifying : s.save}</Button>
-          {#if state.configured}
+          {#if keyState.configured}
             <Button
               type="button"
               variant="outline"

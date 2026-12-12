@@ -12,8 +12,7 @@
   import { cn } from '#lib/ui/index.js';
   import { menuNav } from '#lib/actions/menuNav.js';
   import BrandMark from './BrandMark.svelte';
-  import GithubStars from './GithubStars.svelte';
-  import NotificationBell from './NotificationBell.svelte';
+    import NotificationBell from './NotificationBell.svelte';
   import HeaderProfileMenu from './HeaderProfileMenu.svelte';
   import WorkspaceSwitcher from './WorkspaceSwitcher.svelte';
   import { ensureAccountSetupLoaded, setupOutstanding } from '#lib/accountSetup.svelte.js';
@@ -21,8 +20,7 @@
   import { MATCHES_LINK, NAV } from '#lib/siteNav.js';
   import { PUBLIC_MATCHES } from '$app/env/public';
   import { matchesEnabled } from '#lib/features.js';
-  import { DISCORD_URL } from '#lib/socialLinks.js';
-  import { isAccountArea } from '#lib/shellLayout.js';
+    import { isAccountArea } from '#lib/shellLayout.js';
 
   // This menu carries the site nav and the theme toggle on every viewport; on
   // mobile it additionally carries the workspace switcher and the auth
@@ -197,18 +195,6 @@
        bell is how they learn something happened, and it cannot be a tap deeper than
        the menu that would tell them. -->
   {#if !inAccount}
-    <GithubStars outline class="hidden sm:inline-flex" />
-
-    <!-- eslint-disable svelte/no-navigation-without-resolve -- external Discord invite, not an internal route -->
-    <a
-      href={DISCORD_URL}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="AI Job Copilot on Discord"
-      class={cn('hidden sm:inline-flex', iconButton)}
-    >
-      <ProviderIcon provider="discord-outline" class="size-5" />
-    </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
   {/if}
 
   <NotificationBell />
@@ -393,19 +379,6 @@
 
       <!-- Mobile-only: GitHub + theme + auth pinned to the bottom of the drawer. -->
       <div class="shrink-0 border-t border-border p-2 sm:hidden">
-        <GithubStars variant="row" outline class={cn(rowBase, 'text-muted-foreground')} />
-        <!-- eslint-disable svelte/no-navigation-without-resolve -- external Discord invite, not an internal route -->
-        <a
-          href={DISCORD_URL}
-          target="_blank"
-          rel="noreferrer"
-          role="menuitem"
-          aria-label="AI Job Copilot on Discord"
-          class={cn(rowBase, 'text-muted-foreground')}
-        >
-          <ProviderIcon provider="discord-outline" class="size-4 shrink-0" />
-          <span>Discord</span>
-        </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
         {@render themeButton()}
         {@render authButton()}
       </div>

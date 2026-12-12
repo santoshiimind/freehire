@@ -97,7 +97,7 @@ export interface JobFilters {
   /** Apply the experience bound only to the jobs that carry no seniority level, so a
    *  labelled one passes it whatever years it states. Beside the included levels and
    *  `seniorityIncludeUnspecified` this reads "one of these levels, or no level and
-   *  within the bound" — the entry-level profile rule (freehire#3655). A modifier of the
+   *  within the bound" — the entry-level profile rule (AI Job Copilot#3655). A modifier of the
    *  bound: written to the URL only beside one, and never counted on its own. */
   experienceOnlySeniorityUnspecified: boolean;
   /** Also keep the jobs that carry no seniority level — most of the catalogue, which

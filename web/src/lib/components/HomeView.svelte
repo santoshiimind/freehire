@@ -31,8 +31,8 @@
     { value: '100%', label: 'open source' },
   ]);
 
-  // "Straight from the source" — the value prop that separates freehire from an
-  // aggregator. Mirrors the README "Why freehire?" points.
+  // "Straight from the source" — the value prop that separates AI Job Copilot from an
+  // aggregator. Mirrors the README "Why AI Job Copilot?" points.
   const sourced = [
     {
       n: '01',
@@ -184,9 +184,6 @@
 
         <div class="reveal mt-9 flex flex-wrap items-center gap-3" style="--d:240ms">
           <Button href={resolve('/jobs')} variant="primary" size="lg">Browse jobs</Button>
-          <Button href={GITHUB} target="_blank" rel="noopener noreferrer" variant="outline" size="lg">
-            View on GitHub ↗
-          </Button>
         </div>
       </div>
 
@@ -242,7 +239,7 @@
     </dl>
   </section>
 
-  <!-- Straight from the source — what separates freehire from an aggregator. -->
+  <!-- Straight from the source — what separates AI Job Copilot from an aggregator. -->
   <section class="border-t border-border py-16 sm:py-20">
     <SectionLabel text="Straight from the source" as="h2" />
     <NumberedGrid items={sourced} class="mt-10 sm:grid-cols-3" />
