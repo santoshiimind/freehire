@@ -4,7 +4,7 @@ import "testing"
 
 func TestTagEncodedSource(t *testing.T) {
 	got := Tag("https://example.com/?z=1&utm%5Fsource=indeed&a=x%2Fy")
-	want := "https://example.com/?z=1&a=x%2Fy&utm_source=freehire.me"
+	want := "https://example.com/?z=1&a=x%2Fy&utm_source=aijobcopilot.in"
 	if got != want {
 		t.Fatalf("Tag() = %q, want %q", got, want)
 	}
@@ -19,39 +19,39 @@ func TestTag(t *testing.T) {
 		{
 			name: "no query string appends with ?",
 			in:   "https://ats.example.com/job/123",
-			want: "https://ats.example.com/job/123?utm_source=freehire.me",
+			want: "https://ats.example.com/job/123?utm_source=aijobcopilot.in",
 		},
 		{
 			name: "existing query appends with &",
 			in:   "https://ats.example.com/job?id=123",
-			want: "https://ats.example.com/job?id=123&utm_source=freehire.me",
+			want: "https://ats.example.com/job?id=123&utm_source=aijobcopilot.in",
 		},
 		{
 			name: "existing utm_source is overwritten",
 			in:   "https://ats.example.com/job?utm_source=indeed",
-			want: "https://ats.example.com/job?utm_source=freehire.me",
+			want: "https://ats.example.com/job?utm_source=aijobcopilot.in",
 		},
 		{
 			name: "fragment is preserved after the query",
 			in:   "https://ats.example.com/job#apply",
-			want: "https://ats.example.com/job?utm_source=freehire.me#apply",
+			want: "https://ats.example.com/job?utm_source=aijobcopilot.in#apply",
 		},
 		{
 			// freehire#4003: ESS opens the posting only from this exact query. Re-encoding it
 			// (idp=3419120%2F) loads an empty page, and sorting would reorder the source's own.
 			name: "existing query bytes and order are kept verbatim",
 			in:   "https://www.ess.gov.si/iskanje-dela/?idp=3419120/#/pdm/3419120",
-			want: "https://www.ess.gov.si/iskanje-dela/?idp=3419120/&utm_source=freehire.me#/pdm/3419120",
+			want: "https://www.ess.gov.si/iskanje-dela/?idp=3419120/&utm_source=aijobcopilot.in#/pdm/3419120",
 		},
 		{
 			name: "parameter order is not sorted",
 			in:   "https://ats.example.com/job?z=1&a=2",
-			want: "https://ats.example.com/job?z=1&a=2&utm_source=freehire.me",
+			want: "https://ats.example.com/job?z=1&a=2&utm_source=aijobcopilot.in",
 		},
 		{
 			name: "every published utm_source is replaced, wherever it sits",
 			in:   "https://ats.example.com/job?utm_source=indeed&id=7&utm_source=x",
-			want: "https://ats.example.com/job?id=7&utm_source=freehire.me",
+			want: "https://ats.example.com/job?id=7&utm_source=aijobcopilot.in",
 		},
 		{
 			name: "empty url is returned unchanged",
@@ -87,7 +87,7 @@ func TestParseSrc(t *testing.T) {
 }
 
 func TestApplyURL(t *testing.T) {
-	if got, want := ApplyURL("acme-go-engineer-1a2b3c4d", SrcMCP), "https://freehire.me/api/v1/go/acme-go-engineer-1a2b3c4d?src=mcp"; got != want {
+	if got, want := ApplyURL("acme-go-engineer-1a2b3c4d", SrcMCP), "https://aijobcopilot.in/api/v1/go/acme-go-engineer-1a2b3c4d?src=mcp"; got != want {
 		t.Errorf("ApplyURL = %q, want %q", got, want)
 	}
 }

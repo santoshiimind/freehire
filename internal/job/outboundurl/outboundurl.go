@@ -15,11 +15,11 @@ import (
 
 // utmSource is the utm_source value stamped on every outbound link: the canonical
 // brand domain.
-const utmSource = "freehire.me"
+const utmSource = "aijobcopilot.in"
 
 // origin is the public site the redirect lives on. Fixed like utmSource: the brand domain, not a
 // per-deployment setting, because the link is handed to third parties (mail, agents, other sites).
-const origin = "https://freehire.me"
+const origin = "https://aijobcopilot.in"
 
 // goPath is the redirect route, mounted on the API (internal/api/handler/go_redirect.go).
 const goPath = "/api/v1/go/"
@@ -58,7 +58,7 @@ func ApplyURL(slug string, src Src) string {
 	return origin + goPath + slug + "?src=" + string(src)
 }
 
-// Tag returns raw with utm_source=freehire.me appended, after removing any utm_source
+// Tag returns raw with utm_source=aijobcopilot.in appended, after removing any utm_source
 // the source published. Every other byte of the query is kept as the source wrote it:
 // re-encoding through url.Values reorders parameters and escapes characters a source
 // may read raw (ESS opens "?idp=3419120/" but shows an empty page for "?idp=3419120%2F").

@@ -36,10 +36,10 @@ func TestApplicationDestinationPreservesSourcePosting(t *testing.T) {
 			if got.URL != want || got.Source != "linkedin" || domain.Fields().URL != source {
 				t.Fatalf("wire URL=%q source=%q stored URL=%q; want %q, linkedin, %q", got.URL, got.Source, domain.Fields().URL, want, source)
 			}
-			if got.ApplyURL != "https://freehire.me/api/v1/go/senior-java-1?src=web" || jobview.RowDestination(row) != want {
+			if got.ApplyURL != "https://aijobcopilot.in/api/v1/go/senior-java-1?src=web" || jobview.RowDestination(row) != want {
 				t.Fatalf("apply_url=%q destination=%q; want the redirect and %q", got.ApplyURL, jobview.RowDestination(row), want)
 			}
-			if destination != "" && got.SourceURL != source+"?utm_source=freehire.me" {
+			if destination != "" && got.SourceURL != source+"?utm_source=aijobcopilot.in" {
 				t.Fatalf("original posting = %q", got.SourceURL)
 			}
 		})
@@ -47,8 +47,8 @@ func TestApplicationDestinationPreservesSourcePosting(t *testing.T) {
 }
 
 func TestApplyURLForRetagsTheSurfaceAndStaysEmptyForDirectApply(t *testing.T) {
-	web := jobview.Job{PublicSlug: "x", ApplyURL: "https://freehire.me/api/v1/go/x?src=web"}
-	if got, want := web.ApplyURLFor(outboundurl.SrcAssistant), "https://freehire.me/api/v1/go/x?src=assistant"; got != want {
+	web := jobview.Job{PublicSlug: "x", ApplyURL: "https://aijobcopilot.in/api/v1/go/x?src=web"}
+	if got, want := web.ApplyURLFor(outboundurl.SrcAssistant), "https://aijobcopilot.in/api/v1/go/x?src=assistant"; got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 	// No ApplyURL (direct apply, private job): no redirect.
@@ -58,7 +58,7 @@ func TestApplyURLForRetagsTheSurfaceAndStaysEmptyForDirectApply(t *testing.T) {
 }
 
 func TestDirectApplyHasNoApplyURL(t *testing.T) {
-	row := db.Job{Source: job.EmployerSource, ExternalID: job.DirectApplyPrefix + "1", URL: "https://freehire.me/jobs/x", PublicSlug: "x"}
+	row := db.Job{Source: job.EmployerSource, ExternalID: job.DirectApplyPrefix + "1", URL: "https://aijobcopilot.in/jobs/x", PublicSlug: "x"}
 	domain, extras, err := job.FromRow(row)
 	if err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestHideOriginKeepsTheOnlyLinkOfAJobWithoutARedirect(t *testing.T) {
 	if private.URL == "" {
 		t.Error("a job without apply_url lost its only link")
 	}
-	public := jobview.Job{URL: "https://boards.example/1", SourceURL: "https://boards.example/p/1", ApplyURL: "https://freehire.me/api/v1/go/a?src=web"}
+	public := jobview.Job{URL: "https://boards.example/1", SourceURL: "https://boards.example/p/1", ApplyURL: "https://aijobcopilot.in/api/v1/go/a?src=web"}
 	public.HideOrigin()
 	if public.URL != "" || public.SourceURL != "" || public.ApplyURL == "" {
 		t.Errorf("got %+v, want url and source_url dropped, apply_url kept", public)
@@ -103,7 +103,7 @@ func TestHideOriginKeepsTheOnlyLinkOfAJobWithoutARedirect(t *testing.T) {
 
 // An Adzuna job's url is Adzuna's own market page, which its attribution must name.
 func TestHideOriginKeepsAdzunasOwnPage(t *testing.T) {
-	j := jobview.Job{Source: "adzuna", URL: "https://www.adzuna.de/land/ad/1", ApplyURL: "https://freehire.me/api/v1/go/a?src=web"}
+	j := jobview.Job{Source: "adzuna", URL: "https://www.adzuna.de/land/ad/1", ApplyURL: "https://aijobcopilot.in/api/v1/go/a?src=web"}
 	j.HideOrigin()
 	if j.URL == "" {
 		t.Error("an Adzuna job lost the page its attribution links")
