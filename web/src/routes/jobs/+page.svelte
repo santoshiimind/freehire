@@ -1,5 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import { resolve } from '$app/paths';
+  import { Button } from '#lib/ui/index.js';
   import JobsView from '#lib/components/JobsView.svelte';
   import Seo from '#lib/components/Seo.svelte';
   import { jobsFeedSeo, jsonLdScript, siteOrganizationJsonLd } from '#lib/seo.js';
@@ -39,10 +41,15 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl px-4 py-6">
-  <!-- Primary heading kept for search engines and assistive tech, but visually
-       hidden: the page's purpose is clear from the feed and onboarding banner, so
-       the on-screen title was redundant. sr-only takes no layout space. -->
-  <h1 class="sr-only">Tech jobs</h1>
+  <!-- The visible page header. Still the page's one h1, so search engines and assistive tech
+       read the same heading they always did. -->
+  <header class="mb-5 flex flex-col gap-3 rounded-2xl bg-brand-strong px-6 py-5 text-white sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Find your next job</h1>
+      <p class="mt-1 text-sm text-white/80">Upload your CV to rank every opening by how well it fits you.</p>
+    </div>
+    <Button href={resolve('/onboarding')} variant="cta" size="md" class="shrink-0">Upload your CV</Button>
+  </header>
   <h2 class="sr-only">Job listings</h2>
   <JobsView initial={data.initial} initialParams={data.filterParams} currentPage={data.pageNumber} />
 </div>
