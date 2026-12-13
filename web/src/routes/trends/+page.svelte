@@ -39,7 +39,7 @@
 <div class="mx-auto w-full max-w-6xl px-4 py-6">
   <ActivityPanel initial={data.initial} load={(g) => api.jobsActivity(g)}>
     {#snippet title()}
-      <h1 class="text-xl font-semibold tracking-tight">Trends</h1>
+      <h1 class="border-l-4 border-brand pl-3 text-xl font-semibold tracking-tight">Trends</h1>
       <p class="mt-1 text-sm text-muted-foreground">New vacancies added versus postings removed over time.</p>
     {/snippet}
   </ActivityPanel>

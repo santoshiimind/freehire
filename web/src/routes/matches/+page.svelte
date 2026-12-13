@@ -48,7 +48,7 @@
 </svelte:head>
 
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-5 sm:px-4 sm:py-6">
-  <header class="flex items-center justify-between gap-3">
+  <header class="flex items-center justify-between gap-3 rounded-2xl bg-brand-strong px-5 py-4 text-white">
     <div class="min-w-0">
       <h1 class="text-2xl font-semibold">Matches</h1>
     </div>

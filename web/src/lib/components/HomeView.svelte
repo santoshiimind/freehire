@@ -165,10 +165,10 @@
 <div class="landing">
   <!-- Hero. Left: the pitch. Right: a live-feeling feed of normalized postings
        that *is* the product. The dotted background fades out via a radial mask. -->
-  <section class="grid-bg relative -mx-4 px-4 pb-16 pt-14 sm:pt-20">
+  <section class="relative -mx-4 bg-brand-strong px-4 pb-16 pt-14 text-white sm:pt-20">
     <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
       <div>
-        <SectionLabel text="Open-source · free &amp; transparent" class="reveal" style="--d:0ms" />
+        <SectionLabel text="Open-source · free &amp; transparent" class="reveal text-white/70" style="--d:0ms" />
 
         <h1
           class="reveal mt-6 max-w-2xl text-balance text-5xl font-semibold leading-[0.95] tracking-tighter sm:text-7xl"
@@ -177,13 +177,13 @@
           Every tech job,<br />one search.
         </h1>
 
-        <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground" style="--d:160ms">
+        <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-white/80" style="--d:160ms">
           AI Job Copilot pulls openings straight from company career boards, strips the duplicates, and tags each one with
           stack, seniority and location — so you search jobs, not job boards.
         </p>
 
         <div class="reveal mt-9 flex flex-wrap items-center gap-3" style="--d:240ms">
-          <Button href={resolve('/jobs')} variant="primary" size="lg">Browse jobs</Button>
+          <Button href={resolve('/jobs')} variant="cta" size="lg">Browse jobs</Button>
         </div>
       </div>
 
