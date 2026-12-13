@@ -38,6 +38,7 @@ import (
 	"github.com/strelov1/freehire/internal/identity/auth"
 	"github.com/strelov1/freehire/internal/identity/billing"
 	"github.com/strelov1/freehire/internal/identity/promo"
+	"github.com/strelov1/freehire/internal/identity/razorpay"
 	"github.com/strelov1/freehire/internal/identity/userprofile"
 	"github.com/strelov1/freehire/internal/ingest/boardresolve"
 	"github.com/strelov1/freehire/internal/ingest/contribution"
@@ -330,6 +331,7 @@ func Register(app *fiber.App, cfg Config) {
 
 	mw := a.newMiddleware(cfg, plans, byokStore)
 	newBYOKHandlers(byokStore, llmKeys).register(api, mw)
+	newRazorpayHandlers(razorpay.New(razorpay.ConfigFromEnv(), cfg.Pool)).register(api, mw)
 
 	// Before any /api/v1 route: it hands them the rewritten request (signed_in_door.go).
 	mountSignedInDoor(app, mw.key)

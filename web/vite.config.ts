@@ -84,6 +84,8 @@ export default defineConfig({
             'https://app.dialora.ai',
             'https://www.google.com',
             'https://www.gstatic.com',
+            // Razorpay Checkout, loaded on demand when someone upgrades to Pro.
+            'https://checkout.razorpay.com',
           ],
           // Cheap defence-in-depth: pin the document base (no <base> injection) and
           // forbid legacy plugin/embed vectors.

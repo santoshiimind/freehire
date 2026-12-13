@@ -1,3 +1,4 @@
+import { API_INTERNAL_URL } from '$app/env/private';
 import { serverApi } from '#lib/server/api.js';
 import { PROMO_COOKIE } from '#lib/referral.js';
 import type { PageServerLoad } from './$types';
@@ -16,11 +17,17 @@ export const load: PageServerLoad = async ({ fetch, cookies }) => {
   // pressed, and the server validates it whatever this hands the field.
   const promo = cookies.get(PROMO_COOKIE) ?? '';
 
+  // Razorpay checkout settings (public: the key id, never the secret). Null when unreachable.
+  const razorpay = await fetch(`${API_INTERNAL_URL ?? ''}/api/v1/razorpay/config`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => (j?.data as { enabled: boolean; key_id?: string; monthly_paise: number; annual_paise: number } | undefined) ?? null)
+    .catch(() => null);
+
   try {
-    return { plans: await serverApi(fetch).plans(), promo };
+    return { plans: await serverApi(fetch).plans(), promo, razorpay };
   } catch {
     // The page still renders: the comparison is the point, and a missing price is better
     // than a stale one. The buy buttons simply do not appear.
-    return { plans: null, promo };
+    return { plans: null, promo, razorpay };
   }
 };

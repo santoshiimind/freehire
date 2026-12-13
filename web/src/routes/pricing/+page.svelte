@@ -13,12 +13,15 @@
   import { Check } from '@lucide/svelte';
   import type { PageData } from './$types';
   import ApiPlans from '#lib/components/ApiPlans.svelte';
+  import RazorpayPlans from '#lib/components/RazorpayPlans.svelte';
   import { tablist } from '#lib/actions/tablist.js';
 
   const { data }: { data: PageData } = $props();
 
   const origin = $derived(page.url.origin);
   const plans = $derived(data.plans);
+  // When Razorpay is configured it is the checkout, and the Stripe-shaped plan grid is not shown.
+  const razorpay = $derived(data.razorpay?.enabled ? data.razorpay : null);
 
   // Monthly and annual, whichever the backend actually offers. Nothing here assumes both
   // exist: a deployment selling only one shows no toggle rather than a dead tab.
@@ -216,6 +219,14 @@
   <header class="flex flex-col items-center gap-3 rounded-2xl bg-brand-strong px-6 py-10 text-center text-white">
     <!-- The headline states the offer, with the Pro price read from the plans the backend
          sells, so it can never quote a price checkout does not charge. -->
+    {#if razorpay}
+      <h1 class="max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+        Free to start. Pro for ₹{razorpay.monthly_paise / 100} a month.
+      </h1>
+      <p class="max-w-2xl text-balance text-white/80">
+        Get your top job matches every day for free, or go Pro for unlimited matches and instant alerts.
+      </p>
+    {:else}
     <h1 class="max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
       Free to find a job. {monthly ? `${money(monthly)} a month` : 'Pro'} for the AI that applies with you.
     </h1>
@@ -223,8 +234,12 @@
       Finding and tracking jobs is free, for good — on the site, in your AI agent and from the CLI. Pro adds the AI that
       does the applying with you; the Jobs API is for building on the catalogue.
     </p>
+    {/if}
   </header>
 
+  {#if razorpay}
+    <RazorpayPlans config={razorpay} />
+  {:else}
   <SectionLabel text="For job seekers" class="-mb-6 text-center" />
 
   {#if monthly && annual}
@@ -486,4 +501,5 @@
     withdrawn when a plan lapses. Not what you expected? Email us within 14 days and we'll refund it, no questions
     asked.
   </p>
+  {/if}
 </div>
