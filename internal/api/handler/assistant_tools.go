@@ -259,7 +259,7 @@ const mcpSearchExcerptRunes = 400
 // rehydrated, since its turn caps a tool result. MCP serves the catalogue's own search_jobs.
 func (h *assistantHandlers) searchJobs() assistant.Tool {
 	description := "Search open vacancies by keyword and facet filters. Every result carries its full " +
-		"description as markdown and its public_slug — link a vacancy as https://freehire.me/jobs/<public_slug>. " +
+		"description as markdown and its public_slug — link a vacancy as https://aijobcopilot.in/jobs/<public_slug>. " +
 		"Take filter names and values from the facets tool."
 	return assistant.Tool{
 		Name:        "search_jobs",

@@ -199,7 +199,7 @@ func (w *Worker) queue(ctx context.Context, row db.ClaimInterviewSchedulingThrea
 	body = w.compose(ctx, row, kind, parent.ID, body)
 	return w.q.ScheduleInterviewReply(ctx, db.ScheduleInterviewReplyParams{
 		ID: row.ID, Kind: kind, Body: body, ParentID: parent.ID, ProcessedID: parent.ID,
-		MessageID: "<" + uuid.NewString() + "@freehire.me>", OfferedStarts: offers,
+		MessageID: "<" + uuid.NewString() + "@aijobcopilot.in>", OfferedStarts: offers,
 		OfferZone: zone, Language: language(lang),
 	})
 }

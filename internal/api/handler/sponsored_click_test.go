@@ -74,7 +74,7 @@ func TestSponsoredClickChargesAndRedirectsToTheJob(t *testing.T) {
 	ch := &fakeCharger{}
 	app := clickApp(ch, fakeClickQueries{job: clickJob(), campaignJob: 7})
 	status, loc := getClick(t, app, clickToken(), clickUA)
-	if status != 302 || loc != "https://ats.example/jobs/7?utm_source=freehire.me" {
+	if status != 302 || loc != "https://ats.example/jobs/7?utm_source=aijobcopilot.in" {
 		t.Fatalf("got %d %q", status, loc)
 	}
 	if len(ch.calls) != 1 || ch.ids[0] != 3 {
@@ -113,7 +113,7 @@ func TestSponsoredClickHeadIsNotCharged(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = resp.Body.Close()
-	if resp.StatusCode != fiber.StatusFound || resp.Header.Get("Location") != "https://ats.example/jobs/7?utm_source=freehire.me" {
+	if resp.StatusCode != fiber.StatusFound || resp.Header.Get("Location") != "https://ats.example/jobs/7?utm_source=aijobcopilot.in" {
 		t.Fatalf("got %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	if len(ch.calls) != 0 {
@@ -158,7 +158,7 @@ func TestSponsoredClickRateLimitFromThe21st(t *testing.T) {
 func TestSponsoredClickCampaignOfAnotherJobIsNotCharged(t *testing.T) {
 	ch := &fakeCharger{}
 	app := clickApp(ch, fakeClickQueries{job: clickJob(), campaignJob: 99})
-	if status, loc := getClick(t, app, clickToken(), clickUA); status != 302 || loc != "https://ats.example/jobs/7?utm_source=freehire.me" {
+	if status, loc := getClick(t, app, clickToken(), clickUA); status != 302 || loc != "https://ats.example/jobs/7?utm_source=aijobcopilot.in" {
 		t.Errorf("got %d %q", status, loc)
 	}
 	if len(ch.calls) != 0 {
@@ -180,7 +180,7 @@ func TestSponsoredClickGoneJobGoesToJobsPage(t *testing.T) {
 func TestSponsoredClickChargeErrorStillRedirects(t *testing.T) {
 	ch := &fakeCharger{err: errors.New("db down")}
 	app := clickApp(ch, fakeClickQueries{job: clickJob(), campaignJob: 7})
-	if status, loc := getClick(t, app, clickToken(), clickUA); status != 302 || loc != "https://ats.example/jobs/7?utm_source=freehire.me" {
+	if status, loc := getClick(t, app, clickToken(), clickUA); status != 302 || loc != "https://ats.example/jobs/7?utm_source=aijobcopilot.in" {
 		t.Errorf("got %d %q", status, loc)
 	}
 }

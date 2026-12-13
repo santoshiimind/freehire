@@ -399,7 +399,7 @@ func TestSupportPromptAnswersSupportMessageQuestionsFromItsOwnField(t *testing.T
 // API keys page and was told there was no link (2026-11-09). Both facts must stay in the FAQ.
 func TestSupportPromptKnowsTheMCPConnectorAndTheIntegrationsLink(t *testing.T) {
 	p := SystemPrompt(PresetSupport, "en")
-	for _, want := range []string{"https://freehire.me/api/v1/mcp", "https://freehire.me/mcp", "https://freehire.me/my/integrations/api-keys"} {
+	for _, want := range []string{"https://aijobcopilot.in/api/v1/mcp", "https://aijobcopilot.in/mcp", "https://aijobcopilot.in/my/integrations/api-keys"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("support prompt lacks %q", want)
 		}

@@ -10,7 +10,7 @@ import (
 func inboxDigestSample(baseURL string) (Sample, error) {
 	return sample("inbox-digest", "Inbox / Daily hiring mail", func(c *capture) error {
 		at := time.Date(2026, 11, 13, 9, 30, 0, 0, time.UTC)
-		message, err := inboxdigest.NewMailer("alerts@freehire.me", baseURL, previewSecret).Render(
+		message, err := inboxdigest.NewMailer("alerts@aijobcopilot.in", baseURL, previewSecret).Render(
 			inboxdigest.Candidate{UserID: previewUserID, Email: "someone@example.com", Timezone: "Europe/London"},
 			inboxdigest.Snapshot{Total: 4, Items: []inboxdigest.Item{
 				{ID: 1, Subject: "Backend engineering opportunity", Sender: "Acme recruiting", Signal: "screening", Snippet: "Would you be interested in discussing our backend engineering role?", ReceivedAt: at},

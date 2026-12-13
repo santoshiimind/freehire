@@ -78,7 +78,7 @@ func TestGoRedirectsToTheStoredDestinationAndCountsTheClick(t *testing.T) {
 	if resp.StatusCode != fiber.StatusFound {
 		t.Fatalf("status = %d, want 302", resp.StatusCode)
 	}
-	if got, want := resp.Header.Get("Location"), "https://boards.greenhouse.io/acme/jobs/1?utm_source=freehire.me"; got != want {
+	if got, want := resp.Header.Get("Location"), "https://boards.greenhouse.io/acme/jobs/1?utm_source=aijobcopilot.in"; got != want {
 		t.Errorf("Location = %q, want %q", got, want)
 	}
 	if len(store.clicks) != 1 {
@@ -98,7 +98,7 @@ func TestGoUsesTheVerifiedApplicationDestination(t *testing.T) {
 	j.ApplicationUrl = "https://apply.example.com/form?id=9"
 	store := &fakeGoStore{jobs: map[string]db.Job{j.PublicSlug: j}}
 	resp := goGet(t, goApp(store), "/api/v1/go/"+j.PublicSlug, nil)
-	if got, want := resp.Header.Get("Location"), "https://apply.example.com/form?id=9&utm_source=freehire.me"; got != want {
+	if got, want := resp.Header.Get("Location"), "https://apply.example.com/form?id=9&utm_source=aijobcopilot.in"; got != want {
 		t.Errorf("Location = %q, want %q", got, want)
 	}
 }
@@ -154,7 +154,7 @@ func TestGoClosedJobStillRedirects(t *testing.T) {
 func TestGoShowsAPageWhereThereIsNowhereToSend(t *testing.T) {
 	private := openJob()
 	private.PublicSlug, private.IsPrivate = "private-1", true
-	direct := db.Job{ID: 7, Source: job.EmployerSource, ExternalID: job.DirectApplyPrefix + "1", PublicSlug: "direct-1", URL: "https://freehire.me/jobs/direct-1"}
+	direct := db.Job{ID: 7, Source: job.EmployerSource, ExternalID: job.DirectApplyPrefix + "1", PublicSlug: "direct-1", URL: "https://aijobcopilot.in/jobs/direct-1"}
 	badScheme := openJob()
 	badScheme.PublicSlug, badScheme.URL = "bad-1", "javascript:alert(1)"
 	store := &fakeGoStore{jobs: map[string]db.Job{"private-1": private, "direct-1": direct, "bad-1": badScheme}}

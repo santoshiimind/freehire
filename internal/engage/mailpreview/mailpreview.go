@@ -36,7 +36,7 @@ import (
 // DefaultBaseURL is what the committed previews link to: the preview directory
 // itself, so the logo travels with the files and the output renders off disk and in
 // Storybook. Real URLs show in each preview's plain-text panel; pass
-// -base=https://freehire.me to see them in the markup.
+// -base=https://aijobcopilot.in to see them in the markup.
 const DefaultBaseURL = "."
 
 // Sample is one rendered mail.
@@ -160,7 +160,7 @@ func campaignSample(name, title, campaignName, baseURL string) (Sample, error) {
 		if !ok {
 			return fmt.Errorf("campaign %q is not registered", campaignName)
 		}
-		return broadcast.NewMailer(c, "notifications@freehire.me", "ilya@freehire.me", baseURL, previewLinks(baseURL)).
+		return broadcast.NewMailer(c, "notifications@aijobcopilot.in", "hello@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), campaign, previewUserID, "someone@example.com")
 	})
 }
@@ -178,7 +178,7 @@ func interviewBuddiesSample(baseURL string) (Sample, error) {
 // The signup sequence, the only mails that ask for an answer (Reply-To).
 func onboardingSample(name, title string, step onboarding.Step, baseURL string) (Sample, error) {
 	return sample(name, title, func(c *capture) error {
-		return onboarding.NewMailer(c, "notifications@freehire.me", "ilya@freehire.me", baseURL, previewLinks(baseURL)).
+		return onboarding.NewMailer(c, "notifications@aijobcopilot.in", "hello@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), step, previewUserID, "someone@example.com")
 	})
 }
@@ -213,28 +213,28 @@ func buddiesSample(baseURL string) (Sample, error) {
 
 func verificationSample(baseURL string) (Sample, error) {
 	return sample("verify-email", "Account / Verify email", func(c *capture) error {
-		return emailnotify.NewAuthMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewAuthMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendVerificationCode(context.Background(), "someone@example.com", "418205")
 	})
 }
 
 func passwordResetSample(baseURL string) (Sample, error) {
 	return sample("password-reset", "Account / Password reset", func(c *capture) error {
-		return emailnotify.NewAuthMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewAuthMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendPasswordResetCode(context.Background(), "someone@example.com", "730914")
 	})
 }
 
 func emailChangeSample(baseURL string) (Sample, error) {
 	return sample("email-change", "Account / Change email", func(c *capture) error {
-		return emailnotify.NewAuthMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewAuthMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendEmailChangeCode(context.Background(), "someone.new@example.com", "264083")
 	})
 }
 
 func emailChangedSample(baseURL string) (Sample, error) {
 	return sample("email-changed", "Account / Email changed (old address)", func(c *capture) error {
-		return emailnotify.NewAuthMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewAuthMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendEmailChangedNotice(context.Background(), "someone@example.com")
 	})
 }
@@ -243,7 +243,7 @@ func emailChangedSample(baseURL string) (Sample, error) {
 // list answer, a free-text one and a note — so the preview carries the whole layout.
 func directApplicationSample(baseURL string) (Sample, error) {
 	return sample("direct-application", "Employer / New application", func(c *capture) error {
-		return emailnotify.NewApplicationMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewApplicationMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendApplication(context.Background(), emailnotify.ApplicationMail{
 				To:             "hiring@acme.example",
 				CandidateEmail: "someone@example.com",
@@ -267,7 +267,7 @@ func directApplicationSample(baseURL string) (Sample, error) {
 // tone matters most, and the one carrying every part (lead, quoted message, link).
 func applicationStatusSample(baseURL string) (Sample, error) {
 	return sample("application-status", "Candidate / Employer's answer", func(c *capture) error {
-		return emailnotify.NewApplicationMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewApplicationMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendStatusUpdate(context.Background(), emailnotify.ApplicationStatusMail{
 				To:          "someone@example.com",
 				ReplyTo:     "hiring@acme.example",
@@ -283,7 +283,7 @@ func applicationStatusSample(baseURL string) (Sample, error) {
 // teamInviteSample is the invitation a colleague receives to join a company's team.
 func teamInviteSample(baseURL string) (Sample, error) {
 	return sample("team-invite", "Employer / Team invitation", func(c *capture) error {
-		return emailnotify.NewTeamInviteMailer(c, "hi@freehire.me", baseURL).
+		return emailnotify.NewTeamInviteMailer(c, "hi@aijobcopilot.in", baseURL).
 			SendTeamInvitation(context.Background(), emailnotify.TeamInvitation{
 				To:          "someone@acme.example",
 				CompanyName: "Acme",
@@ -310,7 +310,7 @@ func digestSample(baseURL string) (Sample, error) {
 					SalaryMin: 90000, SalaryMax: 110000, SalaryCurrency: "USD", SalaryPeriod: "year"},
 			},
 		}
-		return emailnotify.NewNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return emailnotify.NewNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", notify.Message{UserID: previewUserID, Digests: []notify.Digest{d}})
 	})
 }
@@ -339,14 +339,14 @@ func digestBundleSample(baseURL string) (Sample, error) {
 				},
 			},
 		}}
-		return emailnotify.NewNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return emailnotify.NewNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", m)
 	})
 }
 
 func savedJobReminderSample(baseURL string) (Sample, error) {
 	return sample("saved-job-reminder", "Tracking / Saved-job reminder", func(c *capture) error {
-		return reminder.NewEmailNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return reminder.NewEmailNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", []reminder.ReminderMessage{{
 				UserID:   previewUserID,
 				JobTitle: "Senior Backend Engineer (Go)",
@@ -359,7 +359,7 @@ func savedJobReminderSample(baseURL string) (Sample, error) {
 // savedJobReminderBatchSample is the shape a day of saves produces.
 func savedJobReminderBatchSample(baseURL string) (Sample, error) {
 	return sample("saved-job-reminder-batch", "Tracking / Saved-job reminders (batch)", func(c *capture) error {
-		return reminder.NewEmailNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return reminder.NewEmailNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", []reminder.ReminderMessage{
 				{UserID: previewUserID, JobTitle: "Senior Backend Engineer (Go)", Company: "Fingerprint", Slug: "senior-backend-engineer-go-fingerprint"},
 				{UserID: previewUserID, JobTitle: "Staff Platform Engineer", Company: "Vercel", Slug: "staff-platform-engineer-vercel"},
@@ -370,7 +370,7 @@ func savedJobReminderBatchSample(baseURL string) (Sample, error) {
 
 func followUpNudgeSample(baseURL string) (Sample, error) {
 	return sample("nudge-follow-up", "Tracking / Nudge: follow up", func(c *capture) error {
-		return nudge.NewEmailNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return nudge.NewEmailNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", []nudge.Message{{
 				UserID:     previewUserID,
 				Kind:       nudge.KindFollowUp,
@@ -385,7 +385,7 @@ func followUpNudgeSample(baseURL string) (Sample, error) {
 // followUpNudgeBatchSample is the shape a pass with several quiet applications produces.
 func followUpNudgeBatchSample(baseURL string) (Sample, error) {
 	return sample("nudge-follow-up-batch", "Tracking / Nudge: follow up (batch)", func(c *capture) error {
-		return nudge.NewEmailNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return nudge.NewEmailNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", []nudge.Message{
 				{UserID: previewUserID, Kind: nudge.KindFollowUp, JobTitle: "Staff Engineer, Platform", Company: "Speechify", Slug: "staff-engineer-platform-speechify", DaysSilent: 12},
 				{UserID: previewUserID, Kind: nudge.KindFollowUp, JobTitle: "Backend Engineer", Company: "Monzo", Slug: "backend-engineer-monzo", DaysSilent: 24},
@@ -396,7 +396,7 @@ func followUpNudgeBatchSample(baseURL string) (Sample, error) {
 
 func jobClosedNudgeSample(baseURL string) (Sample, error) {
 	return sample("nudge-job-closed", "Tracking / Nudge: job closed", func(c *capture) error {
-		return nudge.NewEmailNotifier(c, "alerts@freehire.me", baseURL, previewLinks(baseURL)).
+		return nudge.NewEmailNotifier(c, "alerts@aijobcopilot.in", baseURL, previewLinks(baseURL)).
 			Send(context.Background(), notify.ChannelEmail, "someone@example.com", []nudge.Message{{
 				UserID:   previewUserID,
 				Kind:     nudge.KindJobClosed,
@@ -409,7 +409,7 @@ func jobClosedNudgeSample(baseURL string) (Sample, error) {
 
 func referralRequestSample(baseURL string) (Sample, error) {
 	return sample("referral-request", "Referrals / New request", func(c *capture) error {
-		return referral.NewChannelPinger(c, "hi@freehire.me", nil, baseURL, previewLinks(baseURL), nil).
+		return referral.NewChannelPinger(c, "hi@aijobcopilot.in", nil, baseURL, previewLinks(baseURL), nil).
 			PingReferrer(context.Background(),
 				referral.Recipient{UserID: 1, Email: "someone@example.com"},
 				baseURL+"/my/referrals/incoming")
@@ -420,7 +420,7 @@ func referralRequestSample(baseURL string) (Sample, error) {
 // version of this mail.
 func reportRemovedSample(baseURL string) (Sample, error) {
 	return sample("report-job-removed", "Moderation / Report: job removed", func(c *capture) error {
-		return report.NewMailNotifier(c, "hi@freehire.me", baseURL, previewLinks(baseURL), nil).
+		return report.NewMailNotifier(c, "hi@aijobcopilot.in", baseURL, previewLinks(baseURL), nil).
 			NotifyDecision(context.Background(), report.Decision{
 				UserID:    previewUserID,
 				Email:     "someone@example.com",
@@ -436,7 +436,7 @@ func reportRemovedSample(baseURL string) (Sample, error) {
 
 func reportDismissedSample(baseURL string) (Sample, error) {
 	return sample("report-dismissed", "Moderation / Report: no change", func(c *capture) error {
-		return report.NewMailNotifier(c, "hi@freehire.me", baseURL, previewLinks(baseURL), nil).
+		return report.NewMailNotifier(c, "hi@aijobcopilot.in", baseURL, previewLinks(baseURL), nil).
 			NotifyDecision(context.Background(), report.Decision{
 				UserID:   previewUserID,
 				Email:    "someone@example.com",

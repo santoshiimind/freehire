@@ -63,7 +63,7 @@ var emailChangeHTML = template.Must(mailtpl.Partials().New("email-change").Parse
 var emailChangedHTML = template.Must(mailtpl.Partials().New("email-changed").Parse(`
 {{template "p" "The email address on your freehire account was just changed, so we will no longer write to this one."}}
 {{template "p" "If you did this, there is nothing else to do."}}
-{{template "muted" "If you did not, write to hello@freehire.me from this address and we will help you get the account back."}}
+{{template "muted" "If you did not, write to hello@aijobcopilot.in from this address and we will help you get the account back."}}
 `))
 
 var employerClaimHTML = template.Must(mailtpl.Partials().New("employer-claim").Parse(`
@@ -112,7 +112,7 @@ func (m *AuthMailer) SendEmailChangedNotice(ctx context.Context, email string) e
 		Heading:   "Your email address was changed",
 	},
 		"The email address on your freehire account was just changed, so we will no longer write to this one."+
-			"\nIf you did not do this, write to hello@freehire.me from this address and we will help you get the account back.")
+			"\nIf you did not do this, write to hello@aijobcopilot.in from this address and we will help you get the account back.")
 }
 
 // SendClaimVerificationCode mails a company-account claim's work-email verification code —

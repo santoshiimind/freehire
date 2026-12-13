@@ -25,7 +25,7 @@ const (
 	supportMaxSteps = 3
 	// supportMaxPrompt bounds one support message; a support question is a few sentences.
 	supportMaxPrompt = 1500
-	supportEmail     = "hello@freehire.me"
+	supportEmail     = "hello@aijobcopilot.in"
 )
 
 // supportDeps is what the support agent runs on, held apart from the paid assistant's model

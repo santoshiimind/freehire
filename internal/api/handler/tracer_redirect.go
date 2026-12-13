@@ -54,7 +54,7 @@ a{display:inline-block;margin-top:1.5rem;color:#3f3f46;font-size:.875rem}
 </style></head><body><main>
 <h1>This link is no longer active</h1>
 <p>` + why + `</p>
-<a href="https://freehire.me">freehire.me</a>
+<a href="https://aijobcopilot.in">aijobcopilot.in</a>
 </main></body></html>`
 }
 

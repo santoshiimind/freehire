@@ -126,7 +126,7 @@ func RenderCatalogCard(heading, tagline string, stats Stats) ([]byte, error) {
 	drawStatStrip(img, numberFace, labelFace, stats)
 
 	// The domain sits on the wordmark's line: a four-figure strip runs to the right margin.
-	domain := "freehire.me"
+	domain := "aijobcopilot.in"
 	drawText(img, labelFace, colorMuted, width-marginX-textWidth(labelFace, domain), 96, domain)
 
 	var buf bytes.Buffer

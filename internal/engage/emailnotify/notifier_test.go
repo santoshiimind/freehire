@@ -36,7 +36,7 @@ func (s *fakeSender) Send(_ context.Context, m Message) error {
 // testLinks signs the unsubscribe URLs the digest carries. The secret only has to
 // clear emailprefs' length floor.
 func testLinks() *emailprefs.Links {
-	return emailprefs.NewLinks("notifier-test-secret-padded-to-32b", "https://freehire.me")
+	return emailprefs.NewLinks("notifier-test-secret-padded-to-32b", "https://aijobcopilot.in")
 }
 
 // testUnsubscribeURL is what testLinks mints for the digest sample, so a render
@@ -74,7 +74,7 @@ func mustRender(t *testing.T, n *Notifier, m notify.Message, unsubscribeURL stri
 }
 
 func TestNotifier_RenderSubject(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me/", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in/", testLinks())
 
 	got := mustRender(t, n, msgOf(digest()), testUnsubscribeURL(t))
 	if want := `3 new jobs for "Go & <remote>"`; got.subject != want {
@@ -88,7 +88,7 @@ func TestNotifier_RenderSubject(t *testing.T) {
 }
 
 func TestNotifier_RenderHTML(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me/", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in/", testLinks())
 	got := mustRender(t, n, msgOf(digest()), testUnsubscribeURL(t)).html
 
 	// The saved-search name and a hostile title are auto-escaped by html/template.
@@ -102,7 +102,7 @@ func TestNotifier_RenderHTML(t *testing.T) {
 		t.Errorf("raw unescaped title leaked into HTML: %q", got)
 	}
 	// Each job links through the click redirect, counted as an email click.
-	if !strings.Contains(got, "https://freehire.me/api/v1/go/go-dev-acme?src=email") {
+	if !strings.Contains(got, "https://aijobcopilot.in/api/v1/go/go-dev-acme?src=email") {
 		t.Errorf("missing job link: %q", got)
 	}
 	// Company + salary render for the first job.
@@ -113,13 +113,13 @@ func TestNotifier_RenderHTML(t *testing.T) {
 	if !strings.Contains(got, "1 more") {
 		t.Errorf("missing overflow tail: %q", got)
 	}
-	if !strings.Contains(got, "https://freehire.me/my/notifications") {
+	if !strings.Contains(got, "https://aijobcopilot.in/my/notifications") {
 		t.Errorf("missing manage-alerts footer link: %q", got)
 	}
 }
 
 func TestNotifier_RenderTextAlternative(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 	got := mustRender(t, n, msgOf(digest()), testUnsubscribeURL(t)).text
 
 	// The text alternative carries the same content in plain form (unescaped).
@@ -129,7 +129,7 @@ func TestNotifier_RenderTextAlternative(t *testing.T) {
 	if !strings.Contains(got, "Acme") || !strings.Contains(got, "$130K—$170K / year") {
 		t.Errorf("text missing company/salary: %q", got)
 	}
-	if !strings.Contains(got, "https://freehire.me/api/v1/go/go-dev-acme?src=email") {
+	if !strings.Contains(got, "https://aijobcopilot.in/api/v1/go/go-dev-acme?src=email") {
 		t.Errorf("text missing job link: %q", got)
 	}
 	if !strings.Contains(got, "1 more") {
@@ -139,7 +139,7 @@ func TestNotifier_RenderTextAlternative(t *testing.T) {
 
 func TestNotifier_Send(t *testing.T) {
 	fs := &fakeSender{}
-	n := NewNotifier(fs, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(fs, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 
 	err := n.Send(context.Background(), notify.ChannelEmail, "user@acme.com", msgOf(digest()))
 	if err != nil {
@@ -149,7 +149,7 @@ func TestNotifier_Send(t *testing.T) {
 		t.Fatalf("sender calls = %d, want 1", fs.calls)
 	}
 	// From carries a display name over the configured address — see emailnotify.From.
-	if !strings.Contains(fs.from, "notifications@freehire.me") || !strings.Contains(fs.from, "AI Job Copilot") {
+	if !strings.Contains(fs.from, "notifications@aijobcopilot.in") || !strings.Contains(fs.from, "AI Job Copilot") {
 		t.Errorf("from = %q, want the configured address behind a readable name", fs.from)
 	}
 	if fs.to != "user@acme.com" {
@@ -165,7 +165,7 @@ func TestNotifier_Send(t *testing.T) {
 
 func TestNotifier_SendPropagatesError(t *testing.T) {
 	fs := &fakeSender{err: errors.New("ses throttled")}
-	n := NewNotifier(fs, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(fs, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 
 	if err := n.Send(context.Background(), notify.ChannelEmail, "user@acme.com", msgOf(digest())); err == nil {
 		t.Error("Send should propagate the sender error so the delivery retries")
@@ -185,7 +185,7 @@ func bigDigest(n int, notificationID int64) notify.Digest {
 }
 
 func TestNotifier_ListsAtMostTenJobs(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 	got := mustRender(t, n, msgOf(bigDigest(67, 42)), testUnsubscribeURL(t))
 
 	if c := strings.Count(got.html, "/api/v1/go/job-"); c != notify.ListLimit {
@@ -203,10 +203,10 @@ func TestNotifier_ListsAtMostTenJobs(t *testing.T) {
 }
 
 func TestNotifier_TailLinksToTheDigestsOwnPage(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 	got := mustRender(t, n, msgOf(bigDigest(67, 42)), testUnsubscribeURL(t))
 
-	const want = "https://freehire.me/my/notifications/42/jobs?utm_source=email"
+	const want = "https://aijobcopilot.in/my/notifications/42/jobs?utm_source=email"
 	if !strings.Contains(got.html, want) {
 		t.Errorf("HTML tail does not link to %q: %s", want, got.html)
 	}
@@ -216,13 +216,13 @@ func TestNotifier_TailLinksToTheDigestsOwnPage(t *testing.T) {
 }
 
 func TestNotifier_TailFallsBackWithoutANotificationID(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 	got := mustRender(t, n, msgOf(bigDigest(67, 0)), testUnsubscribeURL(t))
 
 	if strings.Contains(got.html, "/my/notifications/0/jobs") {
 		t.Errorf("a zero notification id must not be rendered as a URL: %s", got.html)
 	}
-	if !strings.Contains(got.html, "https://freehire.me/my/notifications") {
+	if !strings.Contains(got.html, "https://aijobcopilot.in/my/notifications") {
 		t.Errorf("missing the fallback destination: %s", got.html)
 	}
 	if !strings.Contains(got.text, "57 more") {
@@ -234,17 +234,17 @@ func TestNotifier_TailFallsBackWithoutANotificationID(t *testing.T) {
 // page — that page lists only the recorded snapshot. The tail leads to the saved
 // search's live results instead.
 func TestNotifier_OverflowedTailLinksToTheSavedSearch(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 	d := bigDigest(67, 42)
 	d.Total = 600
 	d.SearchQuery = "seniority=senior"
 	got := mustRender(t, n, msgOf(d), testUnsubscribeURL(t))
 
-	const want = "https://freehire.me/jobs?seniority=senior&utm_source=email"
+	const want = "https://aijobcopilot.in/jobs?seniority=senior&utm_source=email"
 	if !strings.Contains(got.text, "+ 590 more at "+want) {
 		t.Errorf("text tail does not link to %q: %s", want, got.text)
 	}
-	if !strings.Contains(got.html, "https://freehire.me/jobs?seniority=senior&amp;utm_source=email") {
+	if !strings.Contains(got.html, "https://aijobcopilot.in/jobs?seniority=senior&amp;utm_source=email") {
 		t.Errorf("HTML tail does not link to the saved search: %s", got.html)
 	}
 	if strings.Contains(got.html, "/my/notifications/42/jobs") {
@@ -258,7 +258,7 @@ func msgOf(d notify.Digest) notify.Message {
 }
 
 func TestRender_BundleSubjectCountsAlertsAndSectionsNameThem(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me/", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in/", testLinks())
 	a := digest()
 	b := notify.Digest{SavedSearchName: "My profile", Total: 1, Jobs: []notify.DigestJob{{Title: "Frontend", Slug: "frontend"}}}
 	got := mustRender(t, n, notify.Message{UserID: digestUserID, Digests: []notify.Digest{a, b}}, testUnsubscribeURL(t))
@@ -281,7 +281,7 @@ func TestRender_BundleSubjectCountsAlertsAndSectionsNameThem(t *testing.T) {
 // dead-lettering it.
 func TestNotifier_SendSoftSkipsWhenSendingIsPaused(t *testing.T) {
 	fs := &fakeSender{err: ErrSendingPaused}
-	n := NewNotifier(fs, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(fs, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 
 	err := n.Send(context.Background(), notify.ChannelEmail, "user@acme.com", msgOf(digest()))
 	if !errors.Is(err, notify.ErrChannelNotConfigured) {
@@ -290,7 +290,7 @@ func TestNotifier_SendSoftSkipsWhenSendingIsPaused(t *testing.T) {
 }
 
 func TestNotifier_RenderSponsoredJob(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me/", testLinks())
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in/", testLinks())
 	d := digest()
 	d.Sponsored = &notify.SponsoredSlot{
 		Job:  notify.DigestJob{Title: "Paid <role>", Company: "Ad Co", Slug: "paid"},
@@ -298,7 +298,7 @@ func TestNotifier_RenderSponsoredJob(t *testing.T) {
 	}
 	got := mustRender(t, n, msgOf(d), testUnsubscribeURL(t))
 
-	link := "https://freehire.me/api/v1/sponsored/go/TOKEN"
+	link := "https://aijobcopilot.in/api/v1/sponsored/go/TOKEN"
 	for _, want := range []string{"Sponsored", link, "Paid &lt;role&gt;"} {
 		if !strings.Contains(got.html, want) {
 			t.Errorf("html missing %q", want)
@@ -325,8 +325,8 @@ func TestNotifier_RenderSponsoredJob(t *testing.T) {
 // A job with no employer destination (direct-apply or private) keeps the
 // freehire page.
 func TestNotifier_PageOnlyJobKeepsItsPage(t *testing.T) {
-	n := NewNotifier(&fakeSender{}, "notifications@freehire.me", "https://freehire.me", testLinks())
-	if got, want := n.jobURL(notify.DigestJob{Slug: "native-acme", StaysOnSite: true}), "https://freehire.me/jobs/native-acme?utm_source=email"; got != want {
+	n := NewNotifier(&fakeSender{}, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
+	if got, want := n.jobURL(notify.DigestJob{Slug: "native-acme", StaysOnSite: true}), "https://aijobcopilot.in/jobs/native-acme?utm_source=email"; got != want {
 		t.Errorf("jobURL = %q, want %q", got, want)
 	}
 }
@@ -336,7 +336,7 @@ func TestNotifier_PageOnlyJobKeepsItsPage(t *testing.T) {
 // body while every send reported success.
 func TestNotifier_TemplateErrorSendsNothing(t *testing.T) {
 	fs := &fakeSender{}
-	n := NewNotifier(fs, "notifications@freehire.me", "https://freehire.me", testLinks())
+	n := NewNotifier(fs, "notifications@aijobcopilot.in", "https://aijobcopilot.in", testLinks())
 
 	// Swap the body for one whose partial is missing: Parse accepts an unresolved
 	// {{template}} and only Execute reports it, which is the error being dropped.
