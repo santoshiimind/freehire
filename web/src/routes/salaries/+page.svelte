@@ -93,10 +93,12 @@
 <Seo title="{scopeName} salaries · AI Job Copilot" {description} {canonical} />
 
 <div class="mx-auto w-full max-w-5xl px-4 py-6">
+  <header class="mb-5 rounded-2xl bg-brand-strong px-6 py-5 text-white">
   <h1 class="text-2xl font-semibold tracking-tight">Salaries</h1>
-  <p class="mt-1 text-sm text-muted-foreground">
+  <p class="mt-1 text-sm text-white/80">
     What open postings on AI Job Copilot advertise, by role, grade and country. Compare roles and countries over time.
   </p>
+  </header>
 
   <div class="mt-4 flex flex-wrap items-end gap-3" role="group" aria-label="Scope">
     <label class="flex flex-col gap-1 text-xs text-muted-foreground"

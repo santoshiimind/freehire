@@ -158,7 +158,7 @@
          top border and first row of controls for the whole scroll. The max-height is
          then what is left of the viewport, less the same 24px at the bottom. -->
     <div
-      class="sticky top-header-air max-h-[calc(100vh-6.5rem)] overflow-y-auto rounded-xl border border-border bg-card p-4"
+      class="sticky top-header-air max-h-[calc(100vh-6.5rem)] overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-sm"
     >
       <CompanyFilterSummary store={filters} onOpen={() => (modalOpen = true)} />
     </div>
@@ -186,7 +186,7 @@
           {@const hq = company.hq_country ? countryLabel(company.hq_country) : null}
           <a
             href={resolve('/companies/[slug]', { slug: company.slug })}
-            class="flex items-start gap-2.5 rounded-lg border border-border px-4 py-3 transition-colors hover:bg-accent"
+            class="flex items-start gap-2.5 rounded-xl border border-border bg-card px-4 py-3 shadow-sm transition-colors hover:bg-accent"
           >
             <EntityLogo name={company.name} src={companyLogoUrl(company.name) ?? undefined} shape="square" size="sm" />
             <div class="flex min-w-0 flex-1 flex-col gap-1">

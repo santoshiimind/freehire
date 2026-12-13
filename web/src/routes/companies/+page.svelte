@@ -64,6 +64,9 @@
   <!-- Primary heading kept for search engines and assistive tech, but visually
        hidden: the list and filters make the page's purpose clear, so the on-screen
        title was redundant. sr-only takes no layout space. Mirrors /jobs. -->
-  <h1 class="sr-only">Companies hiring in tech</h1>
+  <header class="mb-5 rounded-2xl bg-brand-strong px-6 py-5 text-white">
+    <h1 class="text-2xl font-semibold tracking-tight">Companies hiring in tech</h1>
+    <p class="mt-1 text-sm text-white/80">Browse employers with open roles and see every job they have posted.</p>
+  </header>
   <CompaniesView initial={data.initial} currentPage={data.pageNumber} />
 </div>

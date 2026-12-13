@@ -23,9 +23,9 @@
 
 <div class="mx-auto w-full max-w-3xl px-4 py-6">
   <div class="flex flex-col gap-8">
-    <header class="flex flex-col gap-3">
-      <p class="font-mono text-xs text-muted-foreground">// support</p>
-      <h1 class="text-4xl font-semibold leading-none tracking-tighter sm:text-5xl">Support</h1>
+    <header class="flex flex-col gap-3 rounded-2xl bg-brand-strong px-6 py-8 text-white">
+      <p class="text-xs font-semibold uppercase tracking-wider text-white/70">Support</p>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">How can we help?</h1>
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">

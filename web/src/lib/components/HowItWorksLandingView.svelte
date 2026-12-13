@@ -16,18 +16,18 @@
 </script>
 
 <article class="flex flex-col gap-14">
-  <header class="flex flex-col items-start gap-5">
-    <SectionLabel text="How it works" />
+  <header class="flex flex-col items-start gap-5 rounded-2xl bg-brand-strong px-6 py-8 text-white sm:px-10 sm:py-12">
+    <p class="text-xs font-semibold uppercase tracking-wider text-white/70">How it works</p>
     <h1 class="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
       Five steps before a posting reaches you.
     </h1>
-    <p class="max-w-xl text-base leading-relaxed text-muted-foreground">
+    <p class="max-w-xl text-base leading-relaxed text-white/80">
       Crawled, tagged, checked for duplicates, and rebuilt into the index you search — automatically, with no person
       touching an individual listing.
     </p>
     <div class="flex flex-wrap gap-3">
-      <Button href={resolve('/jobs')} variant="primary" size="lg">Browse jobs</Button>
-      <Button href={resolve('/open')} variant="ghost" size="lg">See the live catalogue</Button>
+      <Button href={resolve('/jobs')} variant="cta" size="lg">Browse jobs</Button>
+      <a href={resolve('/open')} class="inline-flex h-11 items-center rounded-md border border-white/40 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10">See the live catalogue</a>
     </div>
   </header>
 
@@ -95,7 +95,7 @@
     </div>
   </section>
 
-  <section class="flex flex-col items-start gap-4 rounded-lg border border-border p-6">
+  <section class="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
     <h2 class="text-lg font-semibold tracking-tight">See it running on the real catalogue</h2>
     <p class="max-w-2xl text-sm leading-relaxed text-muted-foreground">
       This pipeline runs on every job you'll find here.

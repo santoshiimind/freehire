@@ -60,17 +60,17 @@
 
 <div class="flex flex-col gap-16">
   <!-- Hero -->
-  <section class="dot-grid -mx-4 flex flex-col gap-7 px-4 pb-4 pt-2">
-    <p class="font-mono text-xs text-muted-foreground">// for companies &amp; employers</p>
-    <h1 class="max-w-2xl text-balance text-4xl font-semibold leading-[1.0] tracking-tighter sm:text-6xl">
+  <section class="flex flex-col gap-6 rounded-2xl bg-brand-strong px-6 py-10 text-white sm:px-10 sm:py-14">
+    <p class="text-xs font-semibold uppercase tracking-wider text-white/70">For companies &amp; employers</p>
+    <h1 class="max-w-2xl text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
       Get your whole job board indexed.
     </h1>
-    <p class="max-w-xl text-lg leading-relaxed text-muted-foreground">
+    <p class="max-w-xl text-lg leading-relaxed text-white/80">
       Want your openings here? If you use a supported ATS, add your board with one line — or contribute an adapter for
       your own. AI Job Copilot crawls it regularly and folds the roles into one clean, searchable feed of tech jobs.
     </p>
     <div class="flex flex-wrap items-center gap-3">
-      <Button href={resolve('/companies')} variant="outline" size="lg">Browse companies</Button>
+      <Button href={resolve('/companies')} variant="cta" size="lg">Browse companies</Button>
     </div>
   </section>
 
