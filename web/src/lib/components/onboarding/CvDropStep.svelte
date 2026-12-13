@@ -69,7 +69,7 @@
     ondrop={onDrop}
     class={[
       'flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors sm:px-6 sm:py-10',
-      dragActive ? 'border-brand bg-brand-muted' : 'border-border',
+      dragActive ? 'border-brand bg-brand-muted' : 'border-brand/40 bg-brand/[0.04]',
     ]}
   >
     <p class="text-sm font-medium pointer-coarse:hidden">Drop your CV here, or</p>

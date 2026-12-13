@@ -428,14 +428,14 @@
 </svelte:head>
 
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 sm:py-14">
-  <header class="flex flex-col gap-2 text-center">
+  <header class="flex flex-col gap-2 rounded-2xl bg-brand-strong px-6 py-8 text-center text-white">
     <h1 class="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Find the jobs your CV fits</h1>
-    <p class="text-sm text-muted-foreground text-balance sm:text-base">
+    <p class="text-sm text-white/80 text-balance sm:text-base">
       Drop your CV, answer three quick questions, and see matching open jobs. No account needed.
     </p>
   </header>
 
-  <Card class="p-5 sm:p-6">
+  <Card class="p-5 shadow-sm sm:p-6">
     {#if phase === 'drop'}
       <CvDropStep {dropError} {limited} {here} {returnTo} onfile={(f) => void read(f)} onskip={skipToSignUp} />
     {:else}
