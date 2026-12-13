@@ -209,27 +209,6 @@
             </li>
           {/each}
         </ul>
-        <!-- Datacircle's own badge, re-laid out wide and short (static/brands/datacircle-ranked.svg):
-             their live SVG is a fixed 240x162 card, too tall beside the hero copy.
-             shortcut: the rank is frozen in that file (their glyph paths, "AI Job Copilot" dropped)
-             and typed in the footer;
-             rebuild it from the live SVG if the ranking moves. -->
-        <!-- eslint-disable svelte/no-navigation-without-resolve -- external ranking page opened in a new tab; not an internal route -->
-        <a
-          href="https://datacircle.dev/best-full-job-posting-api"
-          target="_blank"
-          rel="noopener"
-          class="mt-8 inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <img
-            src="/brands/datacircle-ranked.svg"
-            alt="Ranked #1 Best Overall job postings API by Datacircle"
-            width="397"
-            height="64"
-            loading="lazy"
-            class="h-auto max-w-full"
-          />
-        </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
       </div>
 
       <JobsApiPlayground sources={sources?.top ?? []} />

@@ -11,10 +11,10 @@
   import { countryLabel } from '#lib/locationOptions.js';
   import { emptyFilters, filtersToParams } from '#lib/facetModel.js';
   import type { StagedFilters } from '#lib/stagedFilters.svelte.js';
-  import { EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
+  import { EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
   import ExtensionPanelPreview from './ExtensionPanelPreview.svelte';
   import { starterSuggestions } from '#lib/suggestions.js';
-  import { Button, ProviderIcon, SectionLabel } from '#lib/ui/index.js';
+  import { Button, SectionLabel } from '#lib/ui/index.js';
   import McpSetup from './McpSetup.svelte';
   import ChatExample from './ChatExample.svelte';
   import type { CatalogScale, FacetCounts } from '#lib/types.js';
@@ -399,12 +399,6 @@
            sits around the preview instead of as one empty band above the buttons. -->
       <div class="flex flex-1 items-center"><div class="w-full [zoom:0.7]"><ExtensionPanelPreview /></div></div>
 
-      <div class="mt-auto flex flex-wrap items-center justify-end gap-3">
-        <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="md">
-          <ProviderIcon provider="firefox" class="size-4" />
-          Add to Firefox
-        </Button>
-      </div>
     </div>
   </div>
 </section>

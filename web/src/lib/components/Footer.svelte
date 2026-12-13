@@ -1,7 +1,6 @@
 <script lang="ts">
     import { PUBLIC_MATCHES } from '$app/env/public';
   import { resolve } from '$app/paths';
-  import { Trophy } from '@lucide/svelte';
   import { reopen } from '#lib/consent.svelte.js';
     import { matchesEnabled } from '#lib/features.js';
   import { POPULAR_COLLECTIONS } from '#lib/popularCollections.js';
@@ -111,21 +110,6 @@
     { label: 'Terms', href: resolve('/terms') },
   ];
 
-  // Where the product can be installed, in the footer rather than in
-  // a link column: these are downloads, not navigation, and a store button among a
-  // list of page links reads as neither.
-  //
-  // Drawn from the design system's own marks and tokens instead of each store's
-  // official badge artwork — the two vendors' badges disagree about height, corner
-  // radius and dark-mode treatment, so side by side they look like two pasted
-  // screenshots. One shape in the site's own colours matches the footer around it
-  // and follows the theme without a second asset per mode; ProviderIcon already
-  // ships both marks, so this needs no image at all.
-  //
-  // Neither store URL is spelled here: #lib/extensionLinks and #lib/appLinks own them,
-  // since the extension landing and the onboarding tour link the same listings.
-  const stores: { provider: string; kicker: string; name: string; href: string }[] = [];
-
   // Compact: the account shell (/my/*) is an app-like surface with its own sidebar
   // nav, so the four link columns, the popular-collections strip and the Product
   // Hunt badge below give way to a short list of essential site links and the
@@ -178,51 +162,6 @@
           {/each}
         </ul>
       </nav>
-
-      <!-- The badge and the store buttons are one size, w-64 h-14 (256x56): the
-           badge is a 250x54 image, so object-contain scales it to the box instead
-           of an arbitrary h-[54px], which check:tokens refuses. They never wrap: a wide
-           viewport splits one row into five equal columns; a narrower one scrolls them
-           sideways as a carousel, bleeding to the screen edge. -->
-      <div
-        class="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0"
-      >
-        <!-- Datacircle's benchmark ranking, drawn like the store buttons: their own badge
-             is a 240x162 card that does not fit this strip. shortcut: "#1" is typed here
-             (as in /jobs-api's static/brands/datacircle-ranked.svg); change both if the
-             ranking moves. -->
-        <!-- eslint-disable svelte/no-navigation-without-resolve -- external ranking page opened in a new tab; not an internal route -->
-        <a
-          href="https://datacircle.dev/best-full-job-posting-api"
-          target="_blank"
-          rel="noopener"
-          class="inline-flex h-14 w-64 shrink-0 xl:w-auto snap-start items-center gap-3 rounded-lg border border-border px-4 text-foreground transition-colors hover:bg-muted"
-        >
-          <Trophy class="size-7 shrink-0" aria-hidden="true" />
-          <span class="flex flex-col leading-tight">
-            <span class="text-xs text-muted-foreground">Ranked by Datacircle</span>
-            <span class="text-sm font-semibold">#1 Job Postings API</span>
-          </span>
-        </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
-
-        {#each stores as store (store.href)}
-          <!-- eslint-disable svelte/no-navigation-without-resolve -- external store listing opened in a new tab; not an internal route -->
-          <a
-            href={store.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex h-14 w-64 shrink-0 xl:w-auto snap-start items-center gap-3 rounded-lg border border-border px-4 text-foreground transition-colors hover:bg-muted"
-          >
-            <ProviderIcon provider={store.provider} class="size-7 shrink-0" />
-            <span class="flex flex-col leading-tight">
-              <span class="text-xs text-muted-foreground">
-                {store.kicker}
-              </span>
-              <span class="text-sm font-semibold">{store.name}</span>
-            </span>
-          </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
-        {/each}
-      </div>
     </div>
   {/if}
 
