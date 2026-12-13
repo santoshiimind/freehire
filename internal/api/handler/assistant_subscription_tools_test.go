@@ -122,6 +122,7 @@ func TestAlertSavedSearchError_GivesUserCausedRefusalsACode(t *testing.T) {
 		{"malformed query", fmt.Errorf("%w: visa_sponsorship must be true or false", search.ErrBadQuery), "invalid_request"},
 		{"no push device", subscription.ErrNoPushDevice, "conflict"},
 		{"unsupported channel", subscription.ErrInvalidChannel, "invalid_request"},
+		{"telegram is pro", subscription.ErrTelegramProOnly, "conflict"},
 		{"duplicate name", savedsearch.ErrDuplicateName, "conflict"},
 		{"a real fault", errors.New("connection reset"), "internal_error"},
 	} {

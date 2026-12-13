@@ -68,7 +68,7 @@ const alertExample = "e.g. remote senior Go roles in the EU paying at least 80k 
 const unfilteredRefusal = "add at least one filter or a query — an unfiltered search would notify the person about every job"
 
 func (h *assistantHandlers) subscriptions() *subscription.Service {
-	return subscription.New(subscription.NewQueriesRepository(h.queries))
+	return subscription.New(subscription.NewQueriesRepository(h.queries)).WithPaidCheck(paidChecker(h.queries))
 }
 
 func (h *assistantHandlers) savedSearches() *savedsearch.Service {

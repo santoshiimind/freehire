@@ -19,7 +19,7 @@ type subscriptionHandlers struct {
 }
 
 func newSubscriptionHandlers(queries *db.Queries) *subscriptionHandlers {
-	return &subscriptionHandlers{subscription: subscription.New(subscription.NewQueriesRepository(queries))}
+	return &subscriptionHandlers{subscription: subscription.New(subscription.NewQueriesRepository(queries)).WithPaidCheck(paidChecker(queries))}
 }
 
 func (h *subscriptionHandlers) register(api fiber.Router, mw middleware, contract fiber.Handler) {
@@ -56,6 +56,9 @@ func subscriptionError(err error) error {
 	case errors.Is(err, subscription.ErrUnfilteredSearch):
 		return fiber.NewError(fiber.StatusBadRequest,
 			"add at least one filter before subscribing — an unfiltered search would notify you about every job")
+	case errors.Is(err, subscription.ErrTelegramProOnly):
+		return fiber.NewError(fiber.StatusConflict,
+			"Telegram alerts are part of Pro. On the Free plan, alerts arrive by email.")
 	case errors.Is(err, subscription.ErrNoPushDevice):
 		return fiber.NewError(fiber.StatusConflict,
 			"push alerts need the freehire mobile app — sign in there and allow notifications first")

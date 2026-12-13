@@ -264,3 +264,28 @@ func TestCreateAndResumeAcceptValidOrAbsentVisaFilters(t *testing.T) {
 		}
 	}
 }
+
+func TestCreate_TelegramIsProOnly(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		channel string
+		paid    bool
+		err     error
+	}{
+		{"free cannot add telegram", notify.ChannelTelegram, false, ErrTelegramProOnly},
+		{"pro can add telegram", notify.ChannelTelegram, true, nil},
+		{"free can add email", notify.ChannelEmail, false, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := filteredRepo()
+			svc := New(repo).WithPaidCheck(func(context.Context, int64) (bool, error) { return tc.paid, nil })
+			_, err := svc.Create(context.Background(), 1, 2, tc.channel)
+			if !errors.Is(err, tc.err) {
+				t.Fatalf("err = %v, want %v", err, tc.err)
+			}
+			if tc.err != nil && repo.created != nil {
+				t.Error("a refused subscription must not reach the repository")
+			}
+		})
+	}
+}

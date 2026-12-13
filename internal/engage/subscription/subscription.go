@@ -40,6 +40,10 @@ var (
 	ErrDuplicate = errors.New("subscription: already subscribed on this channel")
 	// ErrNotFound is a missing or non-owned subscription (mapped to 404).
 	ErrNotFound = errors.New("subscription: not found")
+
+	// ErrTelegramProOnly is a new Telegram subscription from an account without a live paid plan.
+	// Free alerts go by email; subscriptions made before this rule keep working.
+	ErrTelegramProOnly = errors.New("subscription: telegram alerts are part of Pro")
 )
 
 // Supported delivery channels. The values live in internal/engage/notify (the vocabulary shared
@@ -89,6 +93,14 @@ type Repository interface {
 // Service implements the subscription use cases.
 type Service struct {
 	repo Repository
+	paid func(ctx context.Context, userID int64) (bool, error)
+}
+
+// WithPaidCheck makes Telegram a Pro feature for new subscriptions. Without it every plan may
+// subscribe on Telegram. A failed lookup refuses rather than guesses.
+func (s *Service) WithPaidCheck(f func(ctx context.Context, userID int64) (bool, error)) *Service {
+	s.paid = f
+	return s
 }
 
 // New creates a Service backed by the given Repository.
@@ -112,6 +124,15 @@ func (s *Service) List(ctx context.Context, userID int64) ([]SubscriptionListIte
 func (s *Service) Create(ctx context.Context, userID, savedSearchID int64, channel string) (Subscription, error) {
 	if !notify.ValidChannel(channel) {
 		return Subscription{}, ErrInvalidChannel
+	}
+	if channel == notify.ChannelTelegram && s.paid != nil {
+		paid, err := s.paid(ctx, userID)
+		if err != nil {
+			return Subscription{}, err
+		}
+		if !paid {
+			return Subscription{}, ErrTelegramProOnly
+		}
 	}
 	query, err := s.repo.SavedSearchQuery(ctx, userID, savedSearchID)
 	if err != nil {
