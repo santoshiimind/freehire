@@ -213,13 +213,13 @@
 />
 
 <div class="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-12 sm:py-16">
-  <header class="flex flex-col items-center gap-3 text-center">
+  <header class="flex flex-col items-center gap-3 rounded-2xl bg-brand-strong px-6 py-10 text-center text-white">
     <!-- The headline states the offer, with the Pro price read from the plans the backend
          sells, so it can never quote a price checkout does not charge. -->
     <h1 class="max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
       Free to find a job. {monthly ? `${money(monthly)} a month` : 'Pro'} for the AI that applies with you.
     </h1>
-    <p class="max-w-2xl text-balance text-muted-foreground">
+    <p class="max-w-2xl text-balance text-white/80">
       Finding and tracking jobs is free, for good — on the site, in your AI agent and from the CLI. Pro adds the AI that
       does the applying with you; the Jobs API is for building on the catalogue.
     </p>
@@ -312,7 +312,7 @@
   >
     <!-- Free. As tall as its own content (`self-start`): stretched to Pro's height it opened a
          hollow band between its list and its button. -->
-    <section class="flex flex-col gap-4 self-start rounded-xl border border-border p-6">
+    <section class="flex flex-col gap-4 self-start rounded-xl border border-border bg-card p-6 shadow-sm">
       <div class="flex flex-col gap-1">
         <h2 class="text-lg font-semibold">Free</h2>
         <p class="text-3xl font-semibold tracking-tight">$0</p>
@@ -332,7 +332,7 @@
     </section>
 
     <!-- Pro -->
-    <section class="flex flex-col gap-4 rounded-xl border border-brand/40 bg-brand/[0.03] p-6 shadow-sm">
+    <section class="flex flex-col gap-4 rounded-xl border-2 border-brand bg-card p-6 shadow-lg">
       <div class="flex flex-col gap-1">
         <h2 class="text-lg font-semibold">Pro</h2>
         {#if chosen}
@@ -437,7 +437,7 @@
     <!-- Ultra. Rendered only when the deployment actually sells it: a column with no price
          behind it is a plan nobody can buy, which is worse than two plans. -->
     {#if ultraChosen}
-      <section class="flex flex-col gap-4 rounded-xl border border-border p-6">
+      <section class="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm">
         <div class="flex flex-col gap-1">
           <h2 class="text-lg font-semibold">Ultra</h2>
           <p class="text-3xl font-semibold tracking-tight">
