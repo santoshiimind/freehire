@@ -17,14 +17,14 @@
 />
 
 <div class="mx-auto w-full max-w-4xl px-4 py-10 sm:py-14">
-  <header class="mb-10">
-    <p class="font-mono text-xs text-muted-foreground">// sources</p>
-    <h1 class="mt-4 text-4xl font-semibold tracking-tighter sm:text-5xl">Where the jobs come from.</h1>
-    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+  <header class="mb-10 flex flex-col gap-3 rounded-2xl bg-brand-strong px-6 py-8 text-white">
+    <p class="text-xs font-semibold uppercase tracking-wider text-white/70">sources</p>
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Where the jobs come from.</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-white/80">
       Every place we read postings from, what each one currently carries, and when we last read it. For aggregators we
       also show how much of what they carry we had already found at the employer's own applicant tracking system.
     </p>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
       Job counts are the de-duplicated figures search itself shows, so a source's number and the search it links to
       agree. Crawl health in more detail lives on
       <a href={resolve('/status')} class="underline underline-offset-4">the status page</a>.

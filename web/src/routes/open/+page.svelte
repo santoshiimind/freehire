@@ -226,10 +226,10 @@
 
 <div class="mx-auto w-full max-w-4xl px-4 py-10 sm:py-14">
   <!-- Intro -->
-  <header class="dot-grid -mx-4 mb-12 px-4 pb-8 pt-4">
-    <p class="font-mono text-xs text-muted-foreground">// open startup</p>
-    <h1 class="mt-4 text-4xl font-semibold tracking-tighter sm:text-5xl">All our numbers, live.</h1>
-    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+  <header class="flex flex-col gap-3 rounded-2xl bg-brand-strong px-6 py-8 text-white">
+    <p class="text-xs font-semibold uppercase tracking-wider text-white/70">open startup</p>
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">All our numbers, live.</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-white/80">
       AI Job Copilot is an open, free search engine for jobs — so our metrics are open too. Every figure below is pulled live
       from the same public API anyone (or any AI agent) can query. No dashboards behind a login, no vanity rounding.
     </p>

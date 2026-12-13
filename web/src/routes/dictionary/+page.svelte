@@ -126,9 +126,9 @@
 {#snippet missingIndustry(term: string)}{@render missing('industry', term)}{/snippet}
 
 <div class="mx-auto w-full max-w-4xl px-4 py-6">
-  <header class="mb-6">
-    <h1 class="text-2xl font-semibold tracking-tight">Explore the dictionaries</h1>
-    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+  <header class="mb-6 flex flex-col gap-2 rounded-2xl bg-brand-strong px-6 py-8 text-white">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Explore the dictionaries</h1>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">
       Search the specializations and skills we recognize in job posts, or the industries we use to classify companies.
       If a term is missing, request it for review.
     </p>

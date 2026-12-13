@@ -32,9 +32,9 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-5xl px-4 py-6">
-  <header class="mb-8">
-    <h1 class="text-2xl font-semibold tracking-tight">Jobs by Role and Country</h1>
-    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+  <header class="mb-8 flex flex-col gap-2 rounded-2xl bg-brand-strong px-6 py-8 text-white">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Jobs by Role and Country</h1>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">{description}</p>
   </header>
 
   <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

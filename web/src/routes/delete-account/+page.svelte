@@ -14,9 +14,9 @@
 
 <div class="mx-auto w-full max-w-3xl px-4 py-6">
   <div class="flex flex-col gap-8">
-    <header class="flex flex-col gap-3">
-      <p class="font-mono text-xs text-muted-foreground">// legal</p>
-      <h1 class="text-4xl font-semibold leading-[1.0] tracking-tighter sm:text-5xl">Delete Your Account</h1>
+    <header class="flex flex-col gap-3 rounded-2xl bg-brand-strong px-6 py-8 text-white">
+      <p class="text-xs font-semibold uppercase tracking-wider text-white/70">legal</p>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Delete Your Account</h1>
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">

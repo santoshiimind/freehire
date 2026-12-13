@@ -95,7 +95,7 @@
         <!-- top-header-air clears the sticky site header (h-14), the offset every other sticky
              side panel uses; at top-6 the collapse toggle sat behind it. Capped to the
              window and scrollable, so on a short window the last links stay reachable. -->
-        <div class="sticky top-header-air flex max-h-[calc(100vh-6.5rem)] flex-col gap-1 overflow-y-auto">
+        <div class="sticky top-header-air flex max-h-[calc(100vh-6.5rem)] flex-col gap-1 overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-sm">
           <nav aria-label={s.shell.accountSections} class="flex flex-col gap-1">
             <AccountNavGroups variant="sidebar" iconOnly={collapsed} />
           </nav>

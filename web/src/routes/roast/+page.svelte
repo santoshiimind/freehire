@@ -149,9 +149,9 @@
 />
 
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-12 sm:py-16">
-  <header class="flex flex-col items-center gap-3 text-center">
-    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Roast my CV</h1>
-    <p class="max-w-xl text-balance text-muted-foreground">
+  <header class="mb-6 flex flex-col gap-2 rounded-2xl bg-brand-strong px-6 py-8 text-white items-center text-center">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Roast my CV</h1>
+    <p class="max-w-xl text-balance text-white/80">
       Drop your CV for an instant, no-account ATS score — and see how many open roles your skills actually reach.
     </p>
   </header>
