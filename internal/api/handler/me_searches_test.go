@@ -25,6 +25,8 @@ func TestSavedSearchError_MapsEverySentinel(t *testing.T) {
 		{"query too long", savedsearch.ErrQueryTooLong, fiber.StatusBadRequest},
 		{"duplicate name", savedsearch.ErrDuplicateName, fiber.StatusConflict},
 		{"cap exceeded", savedsearch.ErrCapExceeded, fiber.StatusConflict},
+		{"free plan cap", savedsearch.ErrFreeCap, fiber.StatusConflict},
+		{"pro plan cap", savedsearch.ErrProCap, fiber.StatusConflict},
 		{"profile search exists", savedsearch.ErrProfileSearchExists, fiber.StatusConflict},
 		{"not found", savedsearch.ErrNotFound, fiber.StatusNotFound},
 	}

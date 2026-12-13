@@ -17,6 +17,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/strelov1/freehire/internal/ai/plan"
 	"github.com/strelov1/freehire/internal/engage/applicationdigest"
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/emailprefs"
@@ -30,6 +31,9 @@ import (
 	"github.com/strelov1/freehire/internal/platform/worker"
 	"github.com/strelov1/freehire/internal/search/search"
 )
+
+// freeDigestJobs is how many jobs an alert lists for an account without a live paid plan.
+const freeDigestJobs = 5
 
 func main() {
 	worker.Main(run)
@@ -106,7 +110,15 @@ func run() int {
 	// buffered and written once the pass is over.
 	impressions := sponsored.NewImpressions(queries)
 	runner := notify.New(queries, searcher, router, notify.DefaultConfig()).
-		WithSponsored(queries, sponsored.ClickKeyFromEnv(), impressions)
+		WithSponsored(queries, sponsored.ClickKeyFromEnv(), impressions).
+		// The free plan lists the five newest matches in an alert; Pro lists them all.
+		WithFreeDigestCap(freeDigestJobs, func(ctx context.Context, userID int64) (bool, error) {
+			u, err := queries.GetPlanUntils(ctx, userID)
+			if err != nil {
+				return false, err
+			}
+			return plan.TierOf(u.ProUntil.Time, u.UltraUntil.Time, time.Now()).Paid(), nil
+		})
 
 	stats, err := runner.Run(ctx)
 	if ferr := impressions.Flush(context.WithoutCancel(ctx)); ferr != nil {

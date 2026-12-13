@@ -75,6 +75,7 @@ func (r *Runner) deliverMessage(ctx context.Context, subIDs []int64, claims map[
 		p.covered = r.countCovered(ctx, p.subID, p.claim)
 		p.digest = buildDigest(p.info.SavedSearchName, jobs, p.covered)
 		p.digest.SearchQuery = p.info.SavedSearchQuery
+		r.capFreeDigest(ctx, info.UserID, &p.digest)
 		p.digest.Sponsored = r.sponsoredSlot(ctx, info.Channel, info.UserID, p.digest)
 		// Record the in-app notification BEFORE sending, so the digest carries its row's id and each
 		// channel's "and N more" tail can link to the full match set. A recording failure is not a
@@ -167,4 +168,20 @@ func (r *Runner) deliverMessage(ctx context.Context, subIDs []int64, claims map[
 		}
 	}
 	stats.Delivered++
+}
+
+// capFreeDigest trims the jobs an alert lists to the free plan's daily limit. Total is left alone,
+// so the message still says how many matched and the tail leads to the full list on the site.
+func (r *Runner) capFreeDigest(ctx context.Context, userID int64, d *Digest) {
+	if r.isPaid == nil || r.freeCap <= 0 || len(d.Jobs) <= r.freeCap {
+		return
+	}
+	paid, err := r.isPaid(ctx, userID)
+	if err != nil {
+		log.Printf("notify: plan lookup for user %d: %v (digest left uncapped)", userID, err)
+		return
+	}
+	if !paid {
+		d.Jobs = d.Jobs[:r.freeCap]
+	}
 }

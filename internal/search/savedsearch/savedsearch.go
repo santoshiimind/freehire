@@ -7,6 +7,7 @@ package savedsearch
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -24,6 +25,10 @@ var (
 	ErrDuplicateName = errors.New("savedsearch: a saved search with this name already exists")
 	// ErrCapExceeded is a create past the per-user limit (mapped to 409).
 	ErrCapExceeded = errors.New("savedsearch: saved-search limit reached")
+	// ErrFreeCap and ErrProCap are a create past the plan's own limit (mapped to 409). Both are
+	// ErrCapExceeded too, so a caller that only knows the generic cap still handles them.
+	ErrFreeCap = fmt.Errorf("%w: the free plan includes %d", ErrCapExceeded, FreeMaxSearches)
+	ErrProCap  = fmt.Errorf("%w: the pro plan includes %d", ErrCapExceeded, ProMaxSearches)
 	// ErrNotFound is a missing or non-owned target (mapped to 404).
 	ErrNotFound = errors.New("savedsearch: not found")
 	// ErrQueryTooLong is a query string over maxQueryLen (mapped to 400).
@@ -35,6 +40,10 @@ var (
 )
 
 const (
+	// FreeMaxSearches and ProMaxSearches are how many saved searches (one role and city each) a plan
+	// may create. Accounts already above the limit keep what they have; only new ones are refused.
+	FreeMaxSearches = 1
+	ProMaxSearches  = 5
 	// maxNameLen bounds a saved-search name; the migration's CHECK is the backstop.
 	maxNameLen = 100
 	// maxPerUser caps how many saved searches a single user may keep.
@@ -68,9 +77,19 @@ type Repository interface {
 	Delete(ctx context.Context, id, userID int64) error
 }
 
+// PaidFunc reports whether a user holds a live paid plan.
+type PaidFunc func(ctx context.Context, userID int64) (bool, error)
+
 // Service implements the saved-search use cases.
 type Service struct {
 	repo Repository
+	paid PaidFunc
+}
+
+// WithPaidCheck turns on the per-plan limit. Without it only the overall cap applies.
+func (s *Service) WithPaidCheck(f PaidFunc) *Service {
+	s.paid = f
+	return s
 }
 
 // New creates a Service backed by the given Repository.
@@ -96,6 +115,20 @@ func (s *Service) Create(ctx context.Context, userID int64, name, query string, 
 	count, err := s.repo.Count(ctx, userID)
 	if err != nil {
 		return SavedSearch{}, err
+	}
+	// A search derived from the person's profile is exempt: onboarding creates it, and refusing it
+	// would break sign-up for an account that already saved one by hand.
+	if s.paid != nil && !derivedFromProfile {
+		paid, err := s.paid(ctx, userID)
+		if err != nil {
+			return SavedSearch{}, err
+		}
+		if paid && count >= ProMaxSearches {
+			return SavedSearch{}, ErrProCap
+		}
+		if !paid && count >= FreeMaxSearches {
+			return SavedSearch{}, ErrFreeCap
+		}
 	}
 	if count >= maxPerUser {
 		return SavedSearch{}, ErrCapExceeded

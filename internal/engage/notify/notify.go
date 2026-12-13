@@ -353,11 +353,23 @@ type Runner struct {
 	cfg      Config
 	now      func() time.Time
 	ads      adConfig
+	// freeCap and isPaid limit how many jobs one alert carries for an account without a live paid
+	// plan (see WithFreeDigestCap). Zero or nil leaves digests uncapped.
+	freeCap int
+	isPaid  func(ctx context.Context, userID int64) (bool, error)
 }
 
 // New builds a Runner.
 func New(store Store, searcher Searcher, notifier Notifier[Message], cfg Config) *Runner {
 	return &Runner{store: store, searcher: searcher, notifier: notifier, cfg: cfg, now: time.Now}
+}
+
+// WithFreeDigestCap lists at most n jobs in an alert to an account that does not hold a live paid
+// plan; the rest stay counted in the digest's "and N more" tail. isPaid is asked per delivery,
+// and an error leaves that digest uncapped rather than withholding mail over a failed lookup.
+func (r *Runner) WithFreeDigestCap(n int, isPaid func(ctx context.Context, userID int64) (bool, error)) *Runner {
+	r.freeCap, r.isPaid = n, isPaid
+	return r
 }
 
 // Run executes one MATCH-then-DELIVER pass. MATCH records new matches; DELIVER

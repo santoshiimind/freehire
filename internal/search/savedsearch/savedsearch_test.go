@@ -333,3 +333,44 @@ func TestDelete_NotFound(t *testing.T) {
 		t.Errorf("err = %v, want ErrNotFound", err)
 	}
 }
+
+func TestCreate_PlanLimits(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		paid    bool
+		count   int64
+		derived bool
+		want    error
+	}{
+		{"free with none may create", false, 0, false, nil},
+		{"free at the limit is refused", false, 1, false, savedsearch.ErrFreeCap},
+		{"free over the limit is refused", false, 3, false, savedsearch.ErrFreeCap},
+		{"free profile-derived search is exempt", false, 1, true, nil},
+		{"pro below the limit may create", true, 4, false, nil},
+		{"pro at the limit is refused", true, 5, false, savedsearch.ErrProCap},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := &fakeRepo{count: tc.count, createRet: savedsearch.SavedSearch{ID: 1}}
+			svc := savedsearch.New(repo).WithPaidCheck(func(context.Context, int64) (bool, error) { return tc.paid, nil })
+			_, err := svc.Create(context.Background(), 7, "Go in Pune", "", tc.derived)
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("err = %v, want %v", err, tc.want)
+			}
+			if tc.want != nil && !errors.Is(err, savedsearch.ErrCapExceeded) {
+				t.Errorf("a plan limit must also be an ErrCapExceeded: %v", err)
+			}
+			if (tc.want == nil) != repo.createCalled {
+				t.Errorf("createCalled = %v with err %v", repo.createCalled, err)
+			}
+		})
+	}
+}
+
+func TestCreate_PlanLookupErrorRefusesInsteadOfGuessing(t *testing.T) {
+	repo := &fakeRepo{count: 0}
+	boom := errors.New("db down")
+	svc := savedsearch.New(repo).WithPaidCheck(func(context.Context, int64) (bool, error) { return false, boom })
+	if _, err := svc.Create(context.Background(), 7, "Go", "", false); !errors.Is(err, boom) || repo.createCalled {
+		t.Fatalf("err = %v, createCalled = %v", err, repo.createCalled)
+	}
+}

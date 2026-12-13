@@ -72,7 +72,7 @@ func (h *assistantHandlers) subscriptions() *subscription.Service {
 }
 
 func (h *assistantHandlers) savedSearches() *savedsearch.Service {
-	return savedsearch.New(savedsearch.NewQueriesRepository(h.queries))
+	return savedsearch.New(savedsearch.NewQueriesRepository(h.queries)).WithPaidCheck(paidChecker(h.queries))
 }
 
 // alertChannelsHelp says where a person connects a delivery channel or turns alert mail

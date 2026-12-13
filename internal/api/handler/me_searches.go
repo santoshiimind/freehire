@@ -7,6 +7,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
+	"github.com/strelov1/freehire/internal/ai/plan"
 	"github.com/strelov1/freehire/internal/api/apigen"
 	"github.com/strelov1/freehire/internal/platform/db"
 	"github.com/strelov1/freehire/internal/search/savedsearch"
@@ -19,7 +20,7 @@ type savedSearchHandlers struct {
 }
 
 func newSavedSearchHandlers(queries *db.Queries) *savedSearchHandlers {
-	return &savedSearchHandlers{savedSearch: savedsearch.New(savedsearch.NewQueriesRepository(queries))}
+	return &savedSearchHandlers{savedSearch: savedsearch.New(savedsearch.NewQueriesRepository(queries)).WithPaidCheck(paidChecker(queries))}
 }
 
 func (h *savedSearchHandlers) register(api fiber.Router, mw middleware, contract fiber.Handler) {
@@ -60,6 +61,10 @@ func savedSearchError(err error) error {
 		return fiber.NewError(fiber.StatusBadRequest, "name must be 1-100 characters")
 	case errors.Is(err, savedsearch.ErrDuplicateName):
 		return fiber.NewError(fiber.StatusConflict, "a saved search with this name already exists")
+	case errors.Is(err, savedsearch.ErrFreeCap):
+		return fiber.NewError(fiber.StatusConflict, "The Free plan includes 1 saved search (one role and city). Upgrade to Pro for up to 5.")
+	case errors.Is(err, savedsearch.ErrProCap):
+		return fiber.NewError(fiber.StatusConflict, "Pro includes up to 5 saved searches. Delete one to add another.")
 	case errors.Is(err, savedsearch.ErrCapExceeded):
 		return fiber.NewError(fiber.StatusConflict, "saved-search limit reached")
 	case errors.Is(err, savedsearch.ErrNotFound):
@@ -137,4 +142,16 @@ func (h *savedSearchHandlers) DeleteSavedSearch(ctx context.Context, params apig
 		return err
 	}
 	return savedSearchError(h.savedSearch.Delete(ctx, userID, id))
+}
+
+// paidChecker reports whether a user holds a live Pro or Ultra plan, from the one row that
+// decides it. A read error is returned, not guessed: a limit must not flip on a database hiccup.
+func paidChecker(q *db.Queries) savedsearch.PaidFunc {
+	return func(ctx context.Context, userID int64) (bool, error) {
+		u, err := q.GetPlanUntils(ctx, userID)
+		if err != nil {
+			return false, err
+		}
+		return plan.TierOf(u.ProUntil.Time, u.UltraUntil.Time, time.Now()).Paid(), nil
+	}
 }
