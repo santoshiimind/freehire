@@ -3,8 +3,7 @@
   // application forms is Pro. The claims follow /features/extension.
   import { resolve } from '$app/paths';
   import { ArrowRight, Keyboard, ListChecks, MousePointerClick, ScanText } from '@lucide/svelte';
-  import { EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
-  import { Button, ProviderIcon } from '#lib/ui/index.js';
+  import { EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
   import ExtensionPanelPreview from '#lib/components/ExtensionPanelPreview.svelte';
   import FeatureGrid from './FeatureGrid.svelte';
   import ProBar from './ProBar.svelte';
@@ -30,9 +29,6 @@
 />
 
 <div class="mt-6 flex flex-wrap items-center gap-3">
-  <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="sm">
-    <ProviderIcon provider="firefox" class="size-4" /> Add to Firefox
-  </Button>
   <a
     href={resolve('/features/extension')}
     target="_blank"

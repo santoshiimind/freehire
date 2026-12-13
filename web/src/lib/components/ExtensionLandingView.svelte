@@ -1,9 +1,9 @@
 <script lang="ts">
   import ExtensionPanelPreview from './ExtensionPanelPreview.svelte';
   import { resolve } from '$app/paths';
-  import { Button, NumberedGrid, ProviderIcon, SectionLabel } from '#lib/ui/index.js';
+  import { Button, NumberedGrid, SectionLabel } from '#lib/ui/index.js';
   import { EXTENSION_FAQ } from '#lib/extensionFaq.js';
-  import { EXTENSION_CLAIMS, EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
+  import { EXTENSION_CLAIMS, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
 
   // The three claims the panel makes, in the order it makes them on a posting:
   // it reads, it scores, it fills.
@@ -61,7 +61,7 @@
     {
       n: '01',
       title: 'Add it to your browser',
-      body: 'One click from the Chrome Web Store or Firefox Add-ons. The panel lives behind the toolbar icon and opens beside whatever tab you are on.',
+      body: 'One click from the Chrome Web Store. The panel lives behind the toolbar icon and opens beside whatever tab you are on.',
     },
     {
       n: '02',
@@ -97,13 +97,9 @@
         {/each}
       </div>
       <div class="mt-9 flex flex-wrap items-center gap-3">
-        <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
-          <ProviderIcon provider="firefox" class="size-4" />
-          Add to Firefox
-        </Button>
         <Button href={resolve('/jobs')} variant="outline" size="lg">Browse jobs</Button>
       </div>
-      <p class="mt-4 text-sm text-muted-foreground">Free. Chrome, Chromium browsers with a side panel, and Firefox.</p>
+      <p class="mt-4 text-sm text-muted-foreground">Free. Chrome and Chromium browsers with a side panel.</p>
     </div>
 
     <ExtensionPanelPreview />
@@ -128,10 +124,6 @@
           than offered and then failing.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
-            <ProviderIcon provider="firefox" class="size-4" />
-            Add to Firefox
-          </Button>
           <Button href={resolve('/features/tailor')} variant="ghost" size="lg">Then tailor the CV</Button>
         </div>
       </div>
@@ -359,10 +351,6 @@
         Free, and it works on whatever page you are already on — including the ones AI Job Copilot does not track.
       </p>
       <div class="flex flex-wrap gap-3">
-        <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
-          <ProviderIcon provider="firefox" class="size-4" />
-          Add to Firefox
-        </Button>
         <Button href={resolve('/jobs')} variant="outline" size="lg">Browse jobs</Button>
       </div>
     </div>
