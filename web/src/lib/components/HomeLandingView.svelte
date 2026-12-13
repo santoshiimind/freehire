@@ -227,9 +227,9 @@
      `dot-grid-centred` (also in app.css) is its one variant: the same grid, the same
      fade from the top, moved to the horizontal centre because this hero is not a left
      column beside a visual. -->
-<section class="-mx-4 bg-brand-strong px-4 py-10 text-white sm:py-14">
-  <div class="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
-    <div class="flex flex-col gap-5">
+<section class="-mx-5 bg-brand-strong px-5 py-10 text-white sm:-mx-4 sm:px-4 sm:py-14">
+  <div class="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
+    <div class="flex min-w-0 flex-col gap-5">
       <h1 class="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
         Upload your CV. See the jobs that match.
       </h1>
