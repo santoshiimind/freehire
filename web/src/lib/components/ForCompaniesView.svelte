@@ -155,7 +155,7 @@
           class="text-muted-foreground"># POST a vacancy — goes to moderation review</span
         >
 curl -X POST https://aijobcopilot.in/api/v1/submissions \
-  -H <span class="text-foreground">"Authorization: Bearer $JOBCOPILOT_API_KEY"</span> \
+  -H <span class="text-foreground">"Authorization: Bearer $FREEHIRE_API_KEY"</span> \
   -H <span class="text-foreground">"Content-Type: application/json"</span> \
   -d '&#123;"url": "https://acme.com/careers/go",
        "title": "Senior Go Engineer",

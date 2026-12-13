@@ -12,8 +12,8 @@
   // browser (freehire-cli v0.24+), so a new user never handles an API key.
   const steps = [
     { n: 1, label: 'Install — no Go needed', cmd: CLI_INSTALL },
-    { n: 2, label: 'Sign in — opens your browser, no key to paste', cmd: 'jobcopilot auth login' },
-    { n: 3, label: 'Search', cmd: 'jobcopilot search "golang" --remote --region eu' },
+    { n: 2, label: 'Sign in — opens your browser, no key to paste', cmd: 'freehire auth login' },
+    { n: 3, label: 'Search', cmd: 'freehire search "golang" --remote --region eu' },
   ];
 
   // Agent skills, one per task rather than one per tool, so a host loads what the
@@ -257,8 +257,8 @@
         <p class="mt-4 max-w-md leading-relaxed text-muted-foreground">
           One request — <span class="text-foreground"
             >“find senior remote Golang backend jobs in Europe and pick the 3 best”</span
-          >. Claude Code searches with <code class="font-mono text-foreground">jobcopilot search</code>, reads the
-          postings with <code class="font-mono text-foreground">jobcopilot job</code>, and explains its picks.
+          >. Claude Code searches with <code class="font-mono text-foreground">freehire search</code>, reads the
+          postings with <code class="font-mono text-foreground">freehire job</code>, and explains its picks.
         </p>
         <p class="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           A real, unedited session against the live catalogue, sped up 1.5×.
@@ -267,7 +267,7 @@
       <figure class="overflow-hidden rounded-xl border border-border shadow-sm lg:col-span-3">
         <img
           src="/cli-demo-claude-code.gif"
-          alt="Claude Code running jobcopilot search and jobcopilot job, then listing three senior remote Go backend roles in Europe with reasons for each."
+          alt="Claude Code running freehire search and freehire job, then listing three senior remote Go backend roles in Europe with reasons for each."
           width="918"
           height="735"
           loading="lazy"
@@ -337,10 +337,10 @@
           <code class="font-mono text-foreground">npx</code> — no global install.
         </p>
         <p class="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-          It reads the CLI's sign-in from <code class="font-mono text-foreground">~/.jobcopilot/creds.json</code>. On a
+          It reads the CLI's sign-in from <code class="font-mono text-foreground">~/.freehire/creds.json</code>. On a
           machine without it, add
           <code class="whitespace-nowrap font-mono text-foreground"
-            >"env": &lbrace; "JOBCOPILOT_TOKEN": "fhk_…" &rbrace;</code
+            >"env": &lbrace; "FREEHIRE_TOKEN": "fhk_…" &rbrace;</code
           >
           with a key from
           <a
