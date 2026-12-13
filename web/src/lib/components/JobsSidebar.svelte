@@ -30,7 +30,7 @@
     {@render top?.()}
     <!-- Card chrome only once there are filters to list: around one "All filters" button it
          was a framed box holding nothing. -->
-    <div class={filters.active > 0 ? 'rounded-xl border border-border bg-card p-4' : 'px-1'}>
+    <div class="rounded-xl border border-border bg-card p-4 shadow-sm">
       <FilterSummary store={filters} {exclude} {onOpen} {canSave} {matchAvailable} />
     </div>
   </div>
