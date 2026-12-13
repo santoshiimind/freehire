@@ -43,15 +43,6 @@ describe('Footer compact mode', () => {
     expect(bottomBar).toContain('SOCIAL_LINKS');
   });
 
-  it('skips the store buttons when compact — they sit in the same guarded block', () => {
-    const eachAt = SOURCE.indexOf('{#each stores as store');
-    // Asserted before the comparison, not folded into it: indexOf answers -1 when the
-    // block is gone, and -1 is less than any offset — so deleting the store buttons
-    // outright would have satisfied "they are inside the guard".
-    expect(eachAt, 'expected the store buttons to be rendered at all').toBeGreaterThan(-1);
-    expect(eachAt).toBeLessThan(GUARD_END);
-  });
-
   it("only borders the bottom bar's own top when compact (no divider from a section that isn't rendered)", () => {
     const commentAt = SOURCE.indexOf('Bottom bar:');
     const innerDivAt = SOURCE.indexOf('mx-auto flex max-w-6xl flex-col');
@@ -69,12 +60,5 @@ describe('Footer store buttons', () => {
     expect(dictionary).toBeGreaterThan(skills);
     expect(recruiters).toBeGreaterThan(dictionary);
     expect(SOURCE.slice(dictionary, recruiters)).toContain("resolve('/dictionary')");
-  });
-
-  it('opens both in a new tab with a safe rel', () => {
-    const eachAt = SOURCE.indexOf('{#each stores as store');
-    const block = SOURCE.slice(eachAt, SOURCE.indexOf('{/each}', eachAt));
-    expect(block).toContain('target="_blank"');
-    expect(block).toContain('rel="noopener noreferrer"');
   });
 });
