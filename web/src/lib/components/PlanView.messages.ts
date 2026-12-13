@@ -10,7 +10,7 @@ export const messages = defineMessages(
     signedOut: 'Sign in to view your plan.',
     title: 'Your plan',
     description:
-      'Free covers reading your CV and AI search. Pro unlocks every AI feature for your job search, each with a daily allowance that starts over every night. An API plan is a separate product: it licenses our job data for use in your own software and does not need Pro.',
+      'Free covers reading your CV, AI search, one saved search and your top 5 job matches a day by email. Pro (₹499 a month or ₹3,999 a year) adds unlimited matches, instant Telegram and email alerts, up to 5 saved searches and every AI feature for your job search, each with a daily allowance that starts over every night. An API plan is a separate product: it licenses our job data for use in your own software and does not need Pro.',
     planStrip: {
       pro: 'Pro',
       ultra: 'Ultra',
