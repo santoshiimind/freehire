@@ -216,7 +216,26 @@
         </span>
       </div>
     {:else if tab === 'payments'}
-      <div class="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+      <ul class="flex flex-col gap-3 sm:hidden">
+        {#each payments as p (p.order_id)}
+          <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <p class="min-w-0 break-all text-sm font-medium">{p.email}</p>
+              <span class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong">{p.status}</span>
+            </div>
+            <p class="mt-2 text-xl font-semibold tracking-tight">{rupees(p.amount_paise)}</p>
+            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+              <div><dt class="text-muted-foreground">Plan</dt><dd class="capitalize">{p.plan_interval}</dd></div>
+              <div><dt class="text-muted-foreground">Started</dt><dd>{date(p.created_at)}</dd></div>
+              <div><dt class="text-muted-foreground">Paid</dt><dd>{date(p.paid_at)}</dd></div>
+              <div class="col-span-2"><dt class="text-muted-foreground">Order</dt><dd class="break-all font-mono">{p.order_id}</dd></div>
+            </dl>
+          </li>
+        {:else}
+          <li class="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">No payments yet.</li>
+        {/each}
+      </ul>
+      <div class="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-sm sm:block">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-border text-xs text-muted-foreground">
             <tr><th class="p-3">User</th><th class="p-3">Plan</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Started</th><th class="p-3">Paid</th><th class="p-3">Order</th></tr>
