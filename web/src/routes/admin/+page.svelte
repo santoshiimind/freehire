@@ -167,7 +167,26 @@
         />
         <button type="submit" class="rounded-lg bg-brand px-4 text-sm font-medium text-white">Search</button>
       </form>
-      <div class="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+      <ul class="flex flex-col gap-3 sm:hidden">
+        {#each users as u (u.id)}
+          <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <p class="min-w-0 break-all text-sm font-medium">{u.email}</p>
+              <span class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong">{u.plan}</span>
+            </div>
+            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+              <div><dt class="text-muted-foreground">Role</dt><dd>{u.role}</dd></div>
+              <div><dt class="text-muted-foreground">Status</dt><dd>{u.banned ? 'Banned' : 'Active'}</dd></div>
+              <div><dt class="text-muted-foreground">Joined</dt><dd>{date(u.created_at)}</dd></div>
+              <div><dt class="text-muted-foreground">Verified</dt><dd>{u.email_verified ? 'Yes' : 'No'}</dd></div>
+              <div><dt class="text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
+            </dl>
+          </li>
+        {:else}
+          <li class="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">No users found.</li>
+        {/each}
+      </ul>
+      <div class="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-sm sm:block">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-border text-xs text-muted-foreground">
             <tr><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Role</th><th class="p-3">Verified</th><th class="p-3">Joined</th><th class="p-3">Pro until</th><th class="p-3">Status</th></tr>
