@@ -72,6 +72,8 @@ type middleware struct {
 	// callbacks, which are browser navigations: a 401 there would render JSON in the address bar.
 	optionalCookie fiber.Handler
 	moderator      fiber.Handler
+	// admin gates the /admin dashboard on exactly the admin role (a moderator is refused).
+	admin fiber.Handler
 	// paidAI is the paid-entitlement gate (paid_ai.go) every route that makes a model call for its
 	// caller mounts AFTER its authentication gate. Takes the metered feature (zero Feature for an
 	// action with no allowance of its own). An unpaid caller is a 402 before the handler runs; an

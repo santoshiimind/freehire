@@ -30,6 +30,7 @@ func (a *API) newMiddleware(cfg Config, plans *plan.Store, own *byok.Store) midd
 		cookie:         cookieAuth,
 		optionalCookie: auth.OptionalCookieAuth(a.issuer, a.queries),
 		moderator:      requireModerator,
+		admin:          auth.RequireRole(a.queries, "admin"),
 		paidAI:         paidAIGate(withBYOK(entitlementOf(plans), own, cfg.RequireBYOK)),
 		dataPlan:       dataPlanGate(a.queries),
 	}
