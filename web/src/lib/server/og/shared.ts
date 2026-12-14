@@ -13,7 +13,7 @@ export const OG_HEIGHT = 630;
 // images). Coloured #0a0a0a to match the footer wordmark beside it.
 const MARK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-  '<path fill-rule="evenodd" clip-rule="evenodd" d="M256 56C366.457 56 456 145.543 456 256C456 366.457 366.457 456 256 456C145.543 456 56 366.457 56 256C56 145.543 145.543 56 256 56ZM256 166L346 256L256 346L166 256L256 166Z" fill="#0a0a0a"/>' +
+  '<path fill-rule="evenodd" clip-rule="evenodd" d="M256 36a220 220 0 1 0 0 440a220 220 0 1 0 0-440ZM108 372L188 140H238L318 372H262L247 330H179L164 372ZM193 288H233L213 222ZM346 140H398V372H346Z" fill="#0a0a0a"/>' +
   '</svg>';
 export const MARK_DATA_URI = `data:image/svg+xml;base64,${Buffer.from(MARK_SVG).toString('base64')}`;
 
@@ -70,7 +70,7 @@ export function brandFooter(): string {
   <div style="display:flex;align-items:center;justify-content:space-between">
     <div style="display:flex;align-items:center;gap:14px">
       <img src="${MARK_DATA_URI}" style="width:34px;height:34px" />
-      <div style="display:flex;font-size:30px;font-weight:700;letter-spacing:-0.03em">AI Job Copilot</div>
+      <div style="display:flex;font-size:30px;font-weight:700;letter-spacing:-0.03em">Job Copilot</div>
     </div>
     <div style="display:flex;font-size:22px;color:#a3a3a3">aijobcopilot.in</div>
   </div>`;

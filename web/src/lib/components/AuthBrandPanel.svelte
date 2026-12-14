@@ -79,7 +79,7 @@
 >
   <a href={resolve('/')} class="flex items-center gap-2 text-sm font-semibold tracking-tight">
     <BrandMark />
-    AI Job Copilot
+    Job Copilot
   </a>
 
   <!-- `my-auto` (not the parent's justify-between) centers this block vertically: it

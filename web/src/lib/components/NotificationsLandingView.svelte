@@ -20,7 +20,7 @@
 {#snippet mailHeader()}
   <div class="flex items-center gap-2">
     <BrandMark class="size-5 text-foreground" />
-    <span class="text-sm font-bold">AI Job Copilot</span>
+    <span class="text-sm font-bold">Job Copilot</span>
   </div>
 {/snippet}
 
