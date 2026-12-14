@@ -28,7 +28,7 @@ vi.mock('#lib/auth.svelte.js', () => ({
           created_at: auth.createdAt ?? new Date().toISOString(),
         },
 }));
-vi.mock('#lib/analytics.js', () => ({ track() {} }));
+vi.mock('#lib/analytics.js', () => ({ track() {}, cvUploadReason: () => 'other' }));
 
 const h = vi.hoisted(() => ({
   api: {

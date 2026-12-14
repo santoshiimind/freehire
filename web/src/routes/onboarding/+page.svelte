@@ -22,6 +22,7 @@
   import { page } from '$app/state';
   import { ArrowRight, MessageCircleQuestionMark, RotateCcw, Search, UserRound } from '@lucide/svelte';
   import { api, ApiError } from '#lib/api.js';
+  import { cvUploadReason, track } from '#lib/analytics.js';
   import { currentUser, isAuthenticated } from '#lib/auth.svelte.js';
   import { filtersToParams } from '#lib/facetModel.js';
   import { filtersFromProfile } from '#lib/profileFilters.js';
@@ -165,12 +166,20 @@
       const result = await api.onboardingParseCv(f);
       if (gen !== readGen) return;
       parse = result;
+      // Public (no-account) CV parsing counts as a completed CV upload for activation.
+      track('cv_upload', { ok: true, origin: 'onboarding' });
       answers = {};
       reopened = null;
       step('parsed');
       loadCatalog();
     } catch (e) {
       if (gen !== readGen) return;
+      // Public (no-account) CV parsing counts as a CV upload attempt, even before sign-in.
+      track('cv_upload', {
+        ok: false,
+        origin: 'onboarding',
+        reason: e instanceof ApiError ? cvUploadReason(e.message) : 'other',
+      });
       file = null;
       limited = e instanceof ApiError && e.status === 429;
       dropError =
@@ -267,6 +276,8 @@
     days = FIRST_WINDOW_DAYS;
     loadCatalog();
     const skills = matchSkills(parse);
+    // Public CV-first matching counts as a match run and subsequent job search.
+    track('match_run', { slug: 'onboarding', q: matchQuery(parse, answers, days) });
     try {
       let res = await api.onboardingMatches(skills, matchQuery(parse, answers, days));
       const wider = widenedWindow(days, res.meta.total);
@@ -279,6 +290,8 @@
       matches = res.data;
       total = res.meta.total;
       searched = true;
+      // Public (no-account) CV matching ends in a searchable job feed.
+      track('search', { q: matchQuery(parse, answers, days), facets: 0 });
       step('found');
     } catch {
       if (gen !== searchGen) return;
