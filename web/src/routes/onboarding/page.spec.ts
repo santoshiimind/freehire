@@ -28,7 +28,8 @@ vi.mock('#lib/auth.svelte.js', () => ({
           created_at: auth.createdAt ?? new Date().toISOString(),
         },
 }));
-vi.mock('#lib/analytics.js', () => ({ track() {}, cvUploadReason: () => 'other' }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock('#lib/analytics.js', () => ({ track, cvUploadReason: () => 'other' }));
 
 const h = vi.hoisted(() => ({
   api: {
@@ -178,6 +179,38 @@ describe('/onboarding', () => {
     expect(screen.queryByRole('heading', { name: 'Keep these matches coming' })).toBeNull();
     // Nothing is parked in the browser until the visitor leaves for the sign-in page.
     expect(h.draft.save).not.toHaveBeenCalled();
+  });
+
+  it('tracks onboarding events without CV-derived q or filenames', async () => {
+    render(Page);
+    await dropCv();
+    await answerAll();
+
+    const matchRun = track.mock.calls.find(([event]) => event === 'match_run');
+    expect(matchRun).toBeTruthy();
+    const matchProps = matchRun?.[1] as Record<string, unknown> | undefined;
+    expect(matchProps).toBeTruthy();
+    expect(matchProps).not.toHaveProperty('q');
+    expect(matchProps).toEqual(
+      expect.objectContaining({
+        slug: 'onboarding',
+        posted_within_days: 7,
+        where: 'remote',
+        challenge_count: 0,
+        visa_sponsorship: false,
+        remote_flexible: false,
+        skills_count: 2,
+      }),
+    );
+    expect(JSON.stringify(matchProps)).not.toContain('cv.pdf');
+
+    const search = track.mock.calls.find(([event]) => event === 'search');
+    expect(search).toBeTruthy();
+    const searchProps = search?.[1] as Record<string, unknown> | undefined;
+    expect(searchProps).toBeTruthy();
+    expect(searchProps).not.toHaveProperty('q');
+    expect(searchProps).toEqual(expect.objectContaining({ jobs_found: 526, facets: 0 }));
+    expect(JSON.stringify(searchProps)).not.toContain('cv.pdf');
   });
 
   it('asks what is in the way: several picks, "just starting" alone, a note beside "something else"', async () => {

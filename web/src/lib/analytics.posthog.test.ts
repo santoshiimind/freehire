@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 // Captures the options the module hands to posthog.init, so before_send is exercised as wired.
 const init = vi.fn();
-vi.mock('posthog-js', () => ({ default: { init } }));
+const capture = vi.fn();
+vi.mock('posthog-js', () => ({ default: { init, capture } }));
 
 describe('PostHog before_send', () => {
   it('strips booking-link tokens from event and person URL properties', async () => {
@@ -29,5 +30,49 @@ describe('PostHog before_send', () => {
     expect(out.properties.$set_once.$initial_current_url).toBe('https://aijobcopilot.in/booking/:token?x=1');
     expect(out.$set_once.$initial_referrer).toBe('https://aijobcopilot.in/booking/:token?x=1');
     expect(out.properties.plan).toBe('pro');
+  });
+});
+
+describe('PostHog consent gating', () => {
+  async function freshAnalytics() {
+    vi.resetModules();
+    capture.mockClear();
+    init.mockClear();
+    return import('./analytics');
+  }
+
+  it('does not queue PostHog events before consent is allowed', async () => {
+    const analytics = await freshAnalytics();
+    analytics.setTrackingAllowed(false);
+    analytics.track('match_run', { slug: 'onboarding' });
+
+    analytics.initTrackers({ key: 'phc_test', apiHost: '/ingest' });
+    await vi.waitFor(() => expect(init).toHaveBeenCalled());
+
+    expect(capture).not.toHaveBeenCalled();
+  });
+
+  it('discards queued events when consent is denied before PostHog loads', async () => {
+    const analytics = await freshAnalytics();
+    analytics.setTrackingAllowed(true);
+    analytics.track('match_run', { slug: 'onboarding' });
+    analytics.setTrackingAllowed(false);
+
+    analytics.initTrackers({ key: 'phc_test', apiHost: '/ingest' });
+    await vi.waitFor(() => expect(init).toHaveBeenCalled());
+
+    expect(capture).not.toHaveBeenCalled();
+  });
+
+  it('drains queued events after consent is allowed', async () => {
+    const analytics = await freshAnalytics();
+    analytics.setTrackingAllowed(true);
+    analytics.track('match_run', { slug: 'onboarding' });
+
+    analytics.initTrackers({ key: 'phc_test', apiHost: '/ingest' });
+    await vi.waitFor(() => expect(init).toHaveBeenCalled());
+    await vi.waitFor(() => expect(capture).toHaveBeenCalled());
+
+    expect(capture).toHaveBeenCalledWith('match_run', { slug: 'onboarding' });
   });
 });

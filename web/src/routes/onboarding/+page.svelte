@@ -23,6 +23,7 @@
   import { ArrowRight, MessageCircleQuestionMark, RotateCcw, Search, UserRound } from '@lucide/svelte';
   import { api, ApiError } from '#lib/api.js';
   import { cvUploadReason, track } from '#lib/analytics.js';
+  import { matchRunTrackProps, searchTrackProps } from '#lib/onboardingAnalytics.js';
   import { currentUser, isAuthenticated } from '#lib/auth.svelte.js';
   import { filtersToParams } from '#lib/facetModel.js';
   import { filtersFromProfile } from '#lib/profileFilters.js';
@@ -277,7 +278,7 @@
     loadCatalog();
     const skills = matchSkills(parse);
     // Public CV-first matching counts as a match run and subsequent job search.
-    track('match_run', { slug: 'onboarding', q: matchQuery(parse, answers, days) });
+    track('match_run', matchRunTrackProps(parse, answers, days));
     try {
       let res = await api.onboardingMatches(skills, matchQuery(parse, answers, days));
       const wider = widenedWindow(days, res.meta.total);
@@ -291,7 +292,7 @@
       total = res.meta.total;
       searched = true;
       // Public (no-account) CV matching ends in a searchable job feed.
-      track('search', { q: matchQuery(parse, answers, days), facets: 0 });
+      track('search', searchTrackProps(res.meta.total));
       step('found');
     } catch {
       if (gen !== searchGen) return;

@@ -3,6 +3,7 @@
 // consent.ts (unit-tested); this module adds the $state runes on top, so it is
 // verified visually rather than in the plain-node vitest environment.
 import { browser } from '$app/env';
+import { setTrackingAllowed } from './analytics';
 import {
   clearGaCookies,
   type ConsentChoice,
@@ -54,6 +55,7 @@ export function grant(): void {
   choice = 'granted';
   forcedOpen = false;
   writeConsent('granted');
+  setTrackingAllowed(true);
 }
 
 /** Record refusal and close the banner. No tracker starts. */
@@ -61,6 +63,7 @@ export function deny(): void {
   choice = 'denied';
   forcedOpen = false;
   writeConsent('denied');
+  setTrackingAllowed(false);
   clearGaCookies();
 }
 
