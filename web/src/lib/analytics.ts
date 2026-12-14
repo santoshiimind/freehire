@@ -56,6 +56,11 @@ let loading = false;
 // "already settled" and "still waiting" distinguishable at the push site.
 let pending: Array<(sdk: PostHog) => void> | null = [];
 
+// Whether this visitor has granted permission for PostHog capture (or is in a
+// region where consent is not required). This is separate from “SDK loaded”: it
+// prevents queuing any events before consent is actually granted.
+let consentAllowed = false;
+
 // A visitor who never grants consent, or a deployment with no key, never drains the
 // queue — so it is bounded. Deep enough for a browsing session's worth of pageviews,
 // shallow enough that abandoning it costs nothing. Oldest entries are kept: the first
@@ -65,11 +70,28 @@ const PENDING_LIMIT = 50;
 /** Run `fn` against the SDK now, or as soon as it has loaded. A no-op forever once
  *  the queue has been abandoned (no key configured). */
 function withPostHog(fn: (sdk: PostHog) => void): void {
+  if (!consentAllowed) return;
   if (ph) {
     fn(ph);
     return;
   }
   if (pending && pending.length < PENDING_LIMIT) pending.push(fn);
+}
+
+/** Gate analytics capture at the consent level.
+ *
+ * Events fired while consent is missing or denied are never queued, and a
+ * subsequent consent grant cannot drain past events. */
+export function setTrackingAllowed(allowed: boolean): void {
+  consentAllowed = allowed;
+  if (!allowed) {
+    // Abandon any queued calls so a later acceptance cannot drain them.
+    pending = null;
+    return;
+  }
+
+  // Re-open the queue after a denial if PostHog hasn't been initialized yet.
+  if (!ph && pending === null) pending = [];
 }
 
 /** Hand the queued calls to the freshly initialized SDK, in the order they were made. */

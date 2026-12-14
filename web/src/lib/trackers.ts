@@ -4,7 +4,7 @@
 // visual pass. Both the boot hook and the banner's Accept action route through here
 // so the PostHog config is assembled in exactly one place.
 import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_KEY } from '$app/env/public';
-import { type AnalyticsConfig, initTrackers } from './analytics';
+import { type AnalyticsConfig, initTrackers, setTrackingAllowed } from './analytics';
 import { trackersAllowed } from './consent.svelte';
 
 function config(): AnalyticsConfig {
@@ -17,6 +17,7 @@ function config(): AnalyticsConfig {
 /** Start every non-essential tracker with the app's env config. Called on Accept
  *  and, at boot, only when consent already allows it. */
 export function startTrackers(): void {
+  setTrackingAllowed(true);
   initTrackers(config());
 }
 
@@ -39,6 +40,9 @@ const BOOT_IDLE_TIMEOUT_MS = 3000;
  *  #lib/analytics queues them and replays them in order once the SDK is up. */
 export function startTrackersIfAllowed(): void {
   if (!trackersAllowed()) return;
+  // Consent allows capture now; we can queue events safely while the SDK is
+  // still loading.
+  setTrackingAllowed(true);
   // requestIdleCallback is unsupported on older Safari; a plain timer is the
   // same deferral without the idle heuristic.
   if (typeof requestIdleCallback === 'function') {
