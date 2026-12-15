@@ -25,7 +25,7 @@ import (
 	"github.com/strelov1/freehire/internal/platform/safehttp"
 )
 
-// The X-Freehire-Event values: a real digest, or the probe Test sends.
+// The X-AI-Job-Copilot-Event values: a real digest, or the probe Test sends.
 const (
 	EventDigest = "saved_search.digest"
 	EventTest   = "webhook.test"

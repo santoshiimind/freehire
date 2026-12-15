@@ -5783,7 +5783,7 @@ type ChangeWebhookCreated struct {
 	// delivers.
 	DisabledAt     NilDateTime `json:"disabled_at"`
 	DisabledReason string      `json:"disabled_reason"`
-	// The HMAC key for `X-Freehire-Signature`. Store it now: it cannot be read again.
+	// The HMAC key for `X-AI-Job-Copilot-Signature`. Store it now: it cannot be read again.
 	Secret string `json:"secret"`
 }
 

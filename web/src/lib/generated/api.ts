@@ -7854,7 +7854,7 @@ export interface components {
             /** @description Set when the subscription was switched off after sustained failure or a `410`; null while it delivers. */
             disabled_at: string | null;
             disabled_reason: string;
-            /** @description The HMAC key for `X-Freehire-Signature`. Store it now: it cannot be read again. */
+            /** @description The HMAC key for `X-AI-Job-Copilot-Signature`. Store it now: it cannot be read again. */
             secret: string;
         };
         /**

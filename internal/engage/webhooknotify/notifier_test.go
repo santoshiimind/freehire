@@ -156,7 +156,7 @@ func msgOf(d notify.Digest) notify.Message {
 const testSecret = "whsec_test"
 
 // A receiver verifies a digest with the same check change webhooks document
-// (changehook.Verify), and tells a probe from a digest by X-Freehire-Event.
+// (changehook.Verify), and tells a probe from a digest by X-AI-Job-Copilot-Event.
 func TestSend_SignsTheBody(t *testing.T) {
 	var got []*http.Request
 	var bodies [][]byte

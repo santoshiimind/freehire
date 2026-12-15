@@ -63,7 +63,7 @@
   const path = $derived(`/api/v1/jobs/search?${query}`);
 
   const code = $derived(`curl "${ORIGIN}${path}"
-# with a plan: -H "Authorization: Bearer $FREEHIRE_API_KEY"`);
+# with a plan: -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"`);
 
   const SAMPLE = `{
   "data": [{

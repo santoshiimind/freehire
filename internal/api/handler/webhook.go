@@ -43,7 +43,7 @@ func (h *webhookHandlers) register(api fiber.Router, mw middleware) {
 // webhookResponse is the public shape of a webhook destination.
 type webhookResponse struct {
 	URL string `json:"url"`
-	// Secret signs every delivery; the owner verifies X-Freehire-Signature with it. Shown on
+	// Secret signs every delivery; the owner verifies X-AI-Job-Copilot-Signature with it. Shown on
 	// every read: management is cookie-only, so only the owner sees it.
 	Secret        string     `json:"secret"`
 	Enabled       bool       `json:"enabled"`

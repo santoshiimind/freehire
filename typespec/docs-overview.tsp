@@ -104,10 +104,10 @@ A delivery is a `POST` with a JSON body and these headers:
 
 | Header | Value |
 |---|---|
-| `X-Freehire-Timestamp` | Unix seconds when it was signed. |
-| `X-Freehire-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
-| `X-Freehire-Delivery` | An id, the same for a retry of the same batch. |
-| `X-Freehire-Event` | `job.changes`, or `webhook.test` for a test. |
+| `X-AI-Job-Copilot-Timestamp` | Unix seconds when it was signed. |
+| `X-AI-Job-Copilot-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
+| `X-AI-Job-Copilot-Delivery` | An id, the same for a retry of the same batch. |
+| `X-AI-Job-Copilot-Event` | `job.changes`, or `webhook.test` for a test. |
 
 ```json
 {"id": "7-4821-90210", "type": "job.changes", "changes": [

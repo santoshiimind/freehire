@@ -274,7 +274,7 @@ function curlFor(method, path, op, access, base) {
   const parts = ['curl'];
   if (method !== 'get') parts.push(`-X ${method.toUpperCase()}`);
   parts.push(`"${base}${path.replace(/\{(\w+)\}/g, '<$1>')}"`);
-  if (access === 'key') parts.push('-H "Authorization: Bearer $FREEHIRE_API_KEY"');
+  if (access === 'key') parts.push('-H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"');
   if (access === 'cookie' || access === 'moderator') parts.push('-b cookies.txt');
   const body = exampleOf(op.requestBody?.content);
   if (body?.type === 'application/json') {

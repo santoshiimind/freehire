@@ -48,7 +48,7 @@ async function main() {
   assert('internal omits GET /jobs', !internal.includes('### `GET /jobs`'));
   assert('a key-accepting route is external', extDoc.paths['/me/tracking']?.get);
   assert('a cookie-only route is internal', intDoc.paths['/me/searches']?.get && !extDoc.paths['/me/searches']);
-  assert('key routes show the Bearer header', external.includes('Authorization: Bearer $FREEHIRE_API_KEY'));
+  assert('key routes show the Bearer header', external.includes('Authorization: Bearer $AI_JOB_COPILOT_API_KEY'));
   assert('cross-links to the internal reference', external.includes('freehire.me/docs/api/internal'));
   assert('internal cross-links back', internal.includes('(https://freehire.me/docs/api)'));
 

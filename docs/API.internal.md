@@ -152,10 +152,10 @@ A delivery is a `POST` with a JSON body and these headers:
 
 | Header | Value |
 |---|---|
-| `X-Freehire-Timestamp` | Unix seconds when it was signed. |
-| `X-Freehire-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
-| `X-Freehire-Delivery` | An id, the same for a retry of the same batch. |
-| `X-Freehire-Event` | `job.changes`, or `webhook.test` for a test. |
+| `X-AI-Job-Copilot-Timestamp` | Unix seconds when it was signed. |
+| `X-AI-Job-Copilot-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
+| `X-AI-Job-Copilot-Delivery` | An id, the same for a retry of the same batch. |
+| `X-AI-Job-Copilot-Event` | `job.changes`, or `webhook.test` for a test. |
 
 ```json
 {"id": "7-4821-90210", "type": "job.changes", "changes": [
@@ -2700,7 +2700,7 @@ curl "https://freehire.me/api/v1/me/webhook" -b cookies.txt
 
 Create your webhook destination, or update its URL if one already exists.
 
-There is exactly one destination per account. Subscribe a saved search to the `webhook` channel (see `POST /me/subscriptions`) to receive its matches here. Every delivery is a signed HTTP POST, the same way change webhooks are: `X-Freehire-Timestamp` (unix seconds), `X-Freehire-Signature` = `v1=` + hex HMAC-SHA256(`secret`, timestamp + "." + raw body), and `X-Freehire-Event` (`saved_search.digest`, or `webhook.test` for a test). Compare the signature in constant time and refuse a timestamp more than 5 minutes off. The `secret` is created with the destination, shown in every response here, and kept when the URL changes. Before the URL is stored it receives a signed test delivery (`saved_search_name` "freehire webhook test", an empty `jobs` list); a URL that does not answer it with a 2xx is refused with 422, naming what it answered. On the very first save your endpoint does not know the secret yet, so let it answer the test event with a 2xx.
+There is exactly one destination per account. Subscribe a saved search to the `webhook` channel (see `POST /me/subscriptions`) to receive its matches here. Every delivery is a signed HTTP POST, the same way change webhooks are: `X-AI-Job-Copilot-Timestamp` (unix seconds), `X-AI-Job-Copilot-Signature` = `v1=` + hex HMAC-SHA256(`secret`, timestamp + "." + raw body), and `X-AI-Job-Copilot-Event` (`saved_search.digest`, or `webhook.test` for a test). Compare the signature in constant time and refuse a timestamp more than 5 minutes off. The `secret` is created with the destination, shown in every response here, and kept when the URL changes. Before the URL is stored it receives a signed test delivery (`saved_search_name` "freehire webhook test", an empty `jobs` list); a URL that does not answer it with a 2xx is refused with 422, naming what it answered. On the very first save your endpoint does not know the secret yet, so let it answer the test event with a 2xx.
 
 **Body**
 

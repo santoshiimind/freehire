@@ -19,10 +19,10 @@ import (
 
 // The headers of every delivery. The signature covers the timestamp and the exact body.
 const (
-	HeaderSignature = "X-Freehire-Signature"
-	HeaderTimestamp = "X-Freehire-Timestamp"
-	HeaderDelivery  = "X-Freehire-Delivery"
-	HeaderEvent     = "X-Freehire-Event"
+	HeaderSignature = "X-AI-Job-Copilot-Signature"
+	HeaderTimestamp = "X-AI-Job-Copilot-Timestamp"
+	HeaderDelivery  = "X-AI-Job-Copilot-Delivery"
+	HeaderEvent     = "X-AI-Job-Copilot-Event"
 
 	signatureVersion = "v1="
 )

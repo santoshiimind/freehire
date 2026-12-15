@@ -119,10 +119,10 @@ A delivery is a `POST` with a JSON body and these headers:
 
 | Header | Value |
 |---|---|
-| `X-Freehire-Timestamp` | Unix seconds when it was signed. |
-| `X-Freehire-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
-| `X-Freehire-Delivery` | An id, the same for a retry of the same batch. |
-| `X-Freehire-Event` | `job.changes`, or `webhook.test` for a test. |
+| `X-AI-Job-Copilot-Timestamp` | Unix seconds when it was signed. |
+| `X-AI-Job-Copilot-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
+| `X-AI-Job-Copilot-Delivery` | An id, the same for a retry of the same batch. |
+| `X-AI-Job-Copilot-Event` | `job.changes`, or `webhook.test` for a test. |
 
 ```json
 {"id": "7-4821-90210", "type": "job.changes", "changes": [
@@ -336,7 +336,7 @@ Lists the finished snapshots, newest first, each with a short-lived pre-signed d
 account gets `403`. `501` means bulk files are not set up on this deployment.
 
 ```bash
-curl "https://freehire.me/api/v1/catalogue/snapshots" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/catalogue/snapshots" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -384,7 +384,7 @@ Data): any other account gets `403`. Never cached: the answer is private to the 
 | `offset` | string | no | Rows to skip; `offset + limit` ≤ 10000. (e.g. `0`) |
 
 ```bash
-curl "https://freehire.me/api/v1/data/jobs/search" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/data/jobs/search" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /data/jobs/{slug}`
@@ -403,5 +403,5 @@ API plan (API or Data): any other account gets `403`.
 | `slug` | string | yes | The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`) |
 
 ```bash
-curl "https://freehire.me/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```

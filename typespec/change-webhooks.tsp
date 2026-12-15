@@ -39,7 +39,7 @@ model ChangeWebhook {
 model ChangeWebhookCreated {
   ...ChangeWebhook;
 
-  /** The HMAC key for `X-Freehire-Signature`. Store it now: it cannot be read again. */
+  /** The HMAC key for `X-AI-Job-Copilot-Signature`. Store it now: it cannot be read again. */
   secret: string;
 }
 

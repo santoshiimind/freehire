@@ -11,7 +11,7 @@ import (
 // carries.
 const pageSize = 100
 
-// Event types, in the X-Freehire-Event header and the body's `type`.
+// Event types, in the X-AI-Job-Copilot-Event header and the body's `type`.
 const (
 	EventChanges = "job.changes"
 	EventTest    = "webhook.test"

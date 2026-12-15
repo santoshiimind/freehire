@@ -154,10 +154,10 @@ A delivery is a `POST` with a JSON body and these headers:
 
 | Header | Value |
 |---|---|
-| `X-Freehire-Timestamp` | Unix seconds when it was signed. |
-| `X-Freehire-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
-| `X-Freehire-Delivery` | An id, the same for a retry of the same batch. |
-| `X-Freehire-Event` | `job.changes`, or `webhook.test` for a test. |
+| `X-AI-Job-Copilot-Timestamp` | Unix seconds when it was signed. |
+| `X-AI-Job-Copilot-Signature` | `v1=` plus the hex HMAC-SHA256, keyed by your secret, of the timestamp, a `.`, and the raw body. |
+| `X-AI-Job-Copilot-Delivery` | An id, the same for a retry of the same batch. |
+| `X-AI-Job-Copilot-Event` | `job.changes`, or `webhook.test` for a test. |
 
 ```json
 {"id": "7-4821-90210", "type": "job.changes", "changes": [
@@ -440,7 +440,7 @@ Get my availability.
 The caller's availability: hours, zone and booking-link settings.
 
 ```bash
-curl "https://freehire.me/api/v1/me/availability" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/availability" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PUT /me/availability/booking`
@@ -460,7 +460,7 @@ Save the zone, meeting length and notice of booking links. Pro or Ultra only (40
 | `notice_hours` | integer (int64) | yes |  |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/availability/booking" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/availability/booking" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/availability/overrides`
@@ -482,7 +482,7 @@ Add one dated override: a narrowed day, an extra day, or (equal start and end) a
 | `timezone` | string | no | IANA zone the hours are stated in; stored when present, 422 if invalid. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/availability/overrides" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/availability/overrides" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PUT /me/availability/weekly`
@@ -501,7 +501,7 @@ Swap the recurring week; dated overrides stay.
 | `timezone` | string | no | IANA zone the hours are stated in; stored when present, 422 if invalid. |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/availability/weekly" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/availability/weekly" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `DELETE /me/availability/{id}`
@@ -519,7 +519,7 @@ Remove one of the caller's own rules.
 | `id` | string | yes |  |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/availability/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/availability/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Catalogue export
@@ -537,7 +537,7 @@ Lists the finished snapshots, newest first, each with a short-lived pre-signed d
 account gets `403`. `501` means bulk files are not set up on this deployment.
 
 ```bash
-curl "https://freehire.me/api/v1/catalogue/snapshots" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/catalogue/snapshots" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -585,7 +585,7 @@ Data): any other account gets `403`. Never cached: the answer is private to the 
 | `offset` | string | no | Rows to skip; `offset + limit` ≤ 10000. (e.g. `0`) |
 
 ```bash
-curl "https://freehire.me/api/v1/data/jobs/search" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/data/jobs/search" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /data/jobs/{slug}`
@@ -604,7 +604,7 @@ API plan (API or Data): any other account gets `403`.
 | `slug` | string | yes | The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`) |
 
 ```bash
-curl "https://freehire.me/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Jobs
@@ -961,7 +961,7 @@ lookup is unavailable (try later, nothing was charged).
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/recruiter-contacts" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/recruiter-contacts" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -1068,7 +1068,7 @@ missing, plus a coverage percent. A caller without a saved profile is a 404.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl "https://freehire.me/api/v1/jobs/<slug>/match" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/jobs/<slug>/match" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -1115,7 +1115,7 @@ here.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl "https://freehire.me/api/v1/jobs/<slug>/match-analysis" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/jobs/<slug>/match-analysis" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -1184,7 +1184,7 @@ unconfigured LLM returns a null analysis (200).
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/match-analysis" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/match-analysis" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -1219,7 +1219,7 @@ page. A caller with no profile is a 404. No LLM, and it draws on no allowance.
 | `text` | string | no | The scraped posting text. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/match-text" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"title":"Senior Backend Engineer","text":"We are looking for …"}'
+curl -X POST "https://freehire.me/api/v1/me/match-text" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"title":"Senior Backend Engineer","text":"We are looking for …"}'
 ```
 
 ```json
@@ -1248,7 +1248,7 @@ score and verdict; `stale` marks an analysis whose CV, job, or model has changed
 `meta.allowance` reports where you stand on the day’s analyses. Never runs the LLM.
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/analyses" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/analyses" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -1293,7 +1293,7 @@ The same three-stage chain as `POST /jobs/{slug}/match-analysis`, streamed as SS
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl "https://freehire.me/api/v1/jobs/<slug>/match-analysis/stream" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/jobs/<slug>/match-analysis/stream" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```
@@ -1965,7 +1965,7 @@ The current user (cookie or API key).
 Readable with a session or an API key, narrow scope included.
 
 ```bash
-curl "https://freehire.me/api/v1/auth/me" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/auth/me" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2206,7 +2206,7 @@ before.
 | `applied_on` | string \| null | no | The day the application was sent, `2026-07-29`. Absent, null or empty means now. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/apply" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/apply" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2240,7 +2240,7 @@ and search. Idempotent.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/dismiss" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/dismiss" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2270,7 +2270,7 @@ Undismiss the job (no-op if not dismissed).
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/dismiss" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/dismiss" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2300,7 +2300,7 @@ Save (bookmark) the job.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/save" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/save" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2332,7 +2332,7 @@ Unsaving a job that was never saved answers with the empty interaction.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/save" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/save" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2364,7 +2364,7 @@ Drops the stage and the apply date; the saved mark, views and notes stay.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/stage" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/stage" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2406,7 +2406,7 @@ application nobody answered; nothing sets it for you.
 | `notes` | string \| null | no | Free-text notes. |
 
 ```bash
-curl -X PATCH "https://freehire.me/api/v1/jobs/<slug>/track" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PATCH "https://freehire.me/api/v1/jobs/<slug>/track" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2438,7 +2438,7 @@ Takes the job off the board; the view history stays.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/track" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/track" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2468,7 +2468,7 @@ Record that you viewed the job.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/view" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/view" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2509,7 +2509,7 @@ no slug left to address it by. Same `stage` vocabulary and body shape.
 | `notes` | string \| null | no | Free-text notes. |
 
 ```bash
-curl -X PATCH "https://freehire.me/api/v1/me/applications/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PATCH "https://freehire.me/api/v1/me/applications/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2539,7 +2539,7 @@ Remove the interaction record entirely, addressed by row id.
 | `id` | string | yes | The tracking row id. (e.g. `42`) |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/applications/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/applications/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2569,7 +2569,7 @@ Clear the application stage, addressed by row id.
 | `id` | string | yes | The tracking row id. (e.g. `42`) |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/applications/<id>/stage" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/applications/<id>/stage" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2605,7 +2605,7 @@ withheld. Both bounds are required, RFC3339.
 | `to` | string | no | Upper bound, inclusive. (e.g. `2026-08-31T23:59:59Z`) |
 
 ```bash
-curl "https://freehire.me/api/v1/me/interviews" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/interviews" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2655,7 +2655,7 @@ span at most 366 days.
 | `to` | string | no | Upper bound, inclusive. (e.g. `2026-08-31T23:59:59Z`) |
 
 ```bash
-curl "https://freehire.me/api/v1/me/timeline" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/timeline" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2717,7 +2717,7 @@ shrinks.
 | `offset` | string | no | Rows to skip. (e.g. `0`) |
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2778,7 +2778,7 @@ the posting's current company slug and resolved through company merges. Newest f
 drawn from your 1000 most recent applications.
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/applied-companies" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/applied-companies" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2797,7 +2797,7 @@ curl "https://freehire.me/api/v1/me/tracking/applied-companies" -H "Authorizatio
 The slugs you dismissed, so a client can hide them.
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/dismissed" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/dismissed" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2824,7 +2824,7 @@ only once both your own count and the global count reach a minimum sample size; 
 otherwise, never a zero or an estimate.
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/pipeline" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/pipeline" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2867,7 +2867,7 @@ Lets the SPA render the save toggle as filled without authenticating the public 
 reads.
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/saved" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/saved" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2888,7 +2888,7 @@ Slugs of jobs you have viewed.
 Every posting the caller has interacted with.
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/viewed" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/viewed" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2917,7 +2917,7 @@ Runs the same query as search (same facets, `q`, and sort), then excludes the jo
 | `offset` | integer | no | Rows to skip; `offset + limit` ≤ 10000. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/swipe" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/swipe" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -2951,7 +2951,7 @@ Tailoring conversations are not chats — each belongs to a CV — so they never
 here.
 
 ```bash
-curl "https://freehire.me/api/v1/assistant/sessions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/assistant/sessions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3000,7 +3000,7 @@ brief is local to the conversation.
 | `request_id` | string | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3028,7 +3028,7 @@ One owned conversation with its transcript.
 | `id` | string | yes | The session id. (e.g. `b2f1c2b0-6e2a-4c9e-9c2e-0a1b2c3d4e5f`) |
 
 ```bash
-curl "https://freehire.me/api/v1/assistant/sessions/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/assistant/sessions/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3075,7 +3075,7 @@ Returns `204 No Content`.
 | `id` | string | yes | The session id. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/assistant/sessions/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/assistant/sessions/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /assistant/sessions/{id}/cancel`
@@ -3094,7 +3094,7 @@ before asking.
 | `id` | string | yes | The session id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/cancel" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/cancel" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /assistant/sessions/{id}/extend`
@@ -3118,7 +3118,7 @@ same body every refusal carries.
 | `id` | string | yes | The session id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/extend" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/extend" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3157,7 +3157,7 @@ mode is not configured.
 | `id` | string | yes | The session id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/voice-token" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/voice-token" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3193,7 +3193,7 @@ forward in context. Returns `204 No Content`.
 | `content` | string | no | The transcribed/spoken text. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/voice-turns" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"role":"user","content":"I led the migration to Kubernetes."}'
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/voice-turns" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"role":"user","content":"I led the migration to Kubernetes."}'
 ```
 
 ### `POST /assistant/sessions/{id}/messages`
@@ -3217,7 +3217,7 @@ Body is `{"text": "..."}` (max ~8000 characters, deployment-configured). The res
 | `text` | string | yes | Your message. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/messages" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/messages" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```
@@ -3247,7 +3247,7 @@ Streams one turn under a server-side brief (no body), the same SSE shape as `...
 | `id` | string (uuid) | yes | The session id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/opening" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/opening" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /assistant/sessions/{id}/sync`
@@ -3265,7 +3265,7 @@ When the application has events the conversation has not narrated, streams one t
 | `id` | string (uuid) | yes | The session id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/sync" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/sync" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /assistant/sessions/{id}/retry`
@@ -3283,7 +3283,7 @@ Re-runs the loop over the existing history (no body) — the same SSE shape as `
 | `id` | string (uuid) | yes | The session id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/retry" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/assistant/sessions/<id>/retry" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Submissions
@@ -3297,7 +3297,7 @@ Any signed-in user can submit a vacancy for moderation and read their own queue.
 Your own submission queue.
 
 ```bash
-curl "https://freehire.me/api/v1/me/submissions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/submissions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3351,7 +3351,7 @@ existing job (`/jobs/<public_slug>`) in its error.
 | `salary_period` | string \| null | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/submissions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/submissions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3386,7 +3386,7 @@ and `POST /submissions` would refuse it.
 | `url` | string | no | The job posting URL to parse. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/submissions/prefill" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"url":"https://boards.greenhouse.io/acme/jobs/123"}'
+curl -X POST "https://freehire.me/api/v1/submissions/prefill" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"url":"https://boards.greenhouse.io/acme/jobs/123"}'
 ```
 
 ```json
@@ -3434,7 +3434,7 @@ Report a problem with a job.
 | `contact_telegram` | string | no | Optional contact handle. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/reports" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/reports" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3472,7 +3472,7 @@ Vote on a company.
 | `vote` | string | no | `up` or `down`; anything else is a 400. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/companies/<slug>/vote" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/companies/<slug>/vote" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3498,7 +3498,7 @@ Clear your vote on a company.
 | `slug` | string | yes | The company slug. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/companies/<slug>/vote" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/companies/<slug>/vote" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3533,7 +3533,7 @@ on this job is a `409`.
 | `applied_on` | string | no | The date the caller applied, YYYY-MM-DD. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/ghost-report" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"applied_on":"2026-07-29"}'
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/ghost-report" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"applied_on":"2026-07-29"}'
 ```
 
 ```json
@@ -3561,7 +3561,7 @@ A claim that is absent or already withdrawn is a `404`.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/ghost-report" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/ghost-report" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /jobs/{slug}/vote`
@@ -3583,7 +3583,7 @@ Vote on a job.
 | `vote` | string | no | `up` or `down`; anything else is a 400. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/<slug>/vote" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/<slug>/vote" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3609,7 +3609,7 @@ Clear your vote on a job.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/vote" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/jobs/<slug>/vote" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3644,7 +3644,7 @@ skill unlocks the most. `400` on empty skills, `503` when search is unavailable.
 | `skills` | string[] \| null | no | Required and at most 100 once blanks are dropped; anything else is a 400. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/market/coverage" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"skills":["go","postgresql"]}'
+curl -X POST "https://freehire.me/api/v1/market/coverage" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"skills":["go","postgresql"]}'
 ```
 
 ```json
@@ -3690,7 +3690,7 @@ curl -X POST "https://freehire.me/api/v1/market/coverage" -H "Authorization: Bea
 Readable with a session or an API key.
 
 ```bash
-curl "https://freehire.me/api/v1/me/agent-permissions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/agent-permissions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/auto-apply-settings`
@@ -3700,7 +3700,7 @@ curl "https://freehire.me/api/v1/me/agent-permissions" -H "Authorization: Bearer
 Readable with a session or an API key.
 
 ```bash
-curl "https://freehire.me/api/v1/me/auto-apply-settings" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/auto-apply-settings" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/profile`
@@ -3712,7 +3712,7 @@ Your career profile, or null if you have not saved one.
 `data` is null before the first save.
 
 ```bash
-curl "https://freehire.me/api/v1/me/profile" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/profile" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3759,7 +3759,7 @@ Your stored screening answers, or `null` if you have stated none.
 `data` is null before the first save.
 
 ```bash
-curl "https://freehire.me/api/v1/me/screening-answers" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/screening-answers" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3788,7 +3788,7 @@ curl "https://freehire.me/api/v1/me/screening-answers" -H "Authorization: Bearer
 Your stored survey answers. Every field is absent until you answer it.
 
 ```bash
-curl "https://freehire.me/api/v1/me/survey" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/survey" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -3818,7 +3818,7 @@ by `/me/plan` over this same day. Never fails for a reason you could act on: no 
 yet, or an unreachable gateway, both answer 200 with zeroes.
 
 ```bash
-curl "https://freehire.me/api/v1/me/usage" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/usage" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4198,7 +4198,7 @@ is a 422.
 | `surface` | string | no | Where the request came from (`extension`, `cli`, …), for the contribution record. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/jobs/resolve" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/jobs/resolve" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4218,7 +4218,7 @@ curl -X POST "https://freehire.me/api/v1/jobs/resolve" -H "Authorization: Bearer
 The boards you contributed, and their onboarding state.
 
 ```bash
-curl "https://freehire.me/api/v1/me/contributions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/contributions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4397,7 +4397,7 @@ company, newest first, and whether you have uploaded a CV file.
 | `job_slug` | string | no | The opening the request is made from. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/referrals/cv-options" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/referrals/cv-options" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4423,7 +4423,7 @@ Requests waiting on you as an approved referrer.
 The open requests for every company the caller is an approved referrer of.
 
 ```bash
-curl "https://freehire.me/api/v1/me/referrals/incoming" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/referrals/incoming" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4462,7 +4462,7 @@ Mark an incoming request contacted or declined.
 | `status` | string | no | `contacted` or `declined`. (e.g. `contacted`) |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/referrals/incoming/<id>/resolve" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/referrals/incoming/<id>/resolve" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4486,7 +4486,7 @@ curl -X POST "https://freehire.me/api/v1/me/referrals/incoming/<id>/resolve" -H 
 Your referral offers and their moderation state.
 
 ```bash
-curl "https://freehire.me/api/v1/me/referrals/offers" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/referrals/offers" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4522,7 +4522,7 @@ The proof (an offer letter, badge, anything showing you work there) is stored pr
 | `proof` | string (binary) | yes | Evidence you work there. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/referrals/offers" -H "Authorization: Bearer $FREEHIRE_API_KEY" -F 'company_slug=<company_slug>' -F 'proof=@<proof>'
+curl -X POST "https://freehire.me/api/v1/me/referrals/offers" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -F 'company_slug=<company_slug>' -F 'proof=@<proof>'
 ```
 
 ```json
@@ -4552,7 +4552,7 @@ Withdraw an offer.
 | `id` | string | yes | The offer id. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/referrals/offers/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/referrals/offers/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/referrals/requests`
@@ -4562,7 +4562,7 @@ curl -X DELETE "https://freehire.me/api/v1/me/referrals/offers/<id>" -H "Authori
 The intros you asked for, and where they stand.
 
 ```bash
-curl "https://freehire.me/api/v1/me/referrals/requests" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/referrals/requests" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4606,7 +4606,7 @@ many open requests answers 429.
 | `note` | string | no | A short message to the referrer. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/referrals/requests" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/referrals/requests" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4637,7 +4637,7 @@ View the candidate's CV for one incoming request.
 | `id` | string (uuid) | yes | The request id. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/referrals/incoming/<id>/cv" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/referrals/incoming/<id>/cv" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Talent Network
@@ -4656,7 +4656,7 @@ and kept forever after, so leaving and rejoining never changes the URL somebody 
 shared.
 
 ```bash
-curl "https://freehire.me/api/v1/me/talent-network" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/talent-network" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4880,7 +4880,7 @@ List your CVs, without their documents.
 The caller's TAILORED CVs, newest edit first. With a session or an API key.
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4913,7 +4913,7 @@ marks a base you changed in the editor, which a new CV upload will not overwrite
 /me/cvs lists tailored copies and is unchanged.
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs/bases" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs/bases" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4951,7 +4951,7 @@ and it is a 409 when there is nothing to seed from. Calls no LLM itself.
 | `base_cv_id` | string | no | The base to copy; absent means the default base. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/cvs/tailor" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/cvs/tailor" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -4984,7 +4984,7 @@ The document without its contact block to an API key.
 | `id` | string | yes | The CV id. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PATCH /me/cvs/{id}`
@@ -5008,7 +5008,7 @@ be undone on its own.
 | `id` | string | yes | The CV id. |
 
 ```bash
-curl -X PATCH "https://freehire.me/api/v1/me/cvs/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"ops":[{"kind":"set","path":"experience[0].bullets[1]","value":"Cut p99 checkout latency 40% by …","evidence_id":"a71f…"}]}'
+curl -X PATCH "https://freehire.me/api/v1/me/cvs/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"ops":[{"kind":"set","path":"experience[0].bullets[1]","value":"Cut p99 checkout latency 40% by …","evidence_id":"a71f…"}]}'
 ```
 
 ### `GET /me/cvs/{id}/cover-letter`
@@ -5024,7 +5024,7 @@ Never calls a model. With a session or an API key.
 | `id` | string | yes |  |
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs/<id>/cover-letter" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs/<id>/cover-letter" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/cvs/{id}/cover-letter/evidence`
@@ -5042,7 +5042,7 @@ Review confirmed evidence without a model call or allowance charge.
 | `id` | string | yes | The tailored CV id. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs/<id>/cover-letter/evidence" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs/<id>/cover-letter/evidence" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5077,7 +5077,7 @@ Bind an agent session to a CV.
 | `session_id` | string | no | The agent session to bind. |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/cvs/<id>/session" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/cvs/<id>/session" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/cvs/{id}/tailor-context`
@@ -5101,7 +5101,7 @@ states none.
 | `id` | string | yes | The tailored CV id. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs/<id>/tailor-context" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs/<id>/tailor-context" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5158,7 +5158,7 @@ Answers 501 on a deployment with no typst binary configured; everything else sti
 | `id` | string (uuid) | yes | The CV id. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/cvs/<id>/pdf" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/cvs/<id>/pdf" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Experience
@@ -5172,7 +5172,7 @@ The durable record a CV is built from: employments, and the evidence atoms under
 Your employments and their evidence atoms.
 
 ```bash
-curl "https://freehire.me/api/v1/me/experience" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/experience" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5212,7 +5212,7 @@ the owner’s own words. When the account has opted into requiring it, an empty 
 is a 400.
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/experience/atoms" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"claim":"Cut p99 checkout latency 40%","employment_id":"3fa8…","metrics":["40%","12k rps"]}'
+curl -X POST "https://freehire.me/api/v1/me/experience/atoms" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"claim":"Cut p99 checkout latency 40%","employment_id":"3fa8…","metrics":["40%","12k rps"]}'
 ```
 
 ```json
@@ -5245,7 +5245,7 @@ A keyed edit leaves the provenance alone.
 | `id` | string | yes | The atom id. |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/experience/atoms/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"claim":"Cut p99 checkout latency 40% (12k rps)"}'
+curl -X PUT "https://freehire.me/api/v1/me/experience/atoms/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"claim":"Cut p99 checkout latency 40% (12k rps)"}'
 ```
 
 ```json
@@ -5271,7 +5271,7 @@ Remove an evidence atom.
 | `id` | string | yes | The atom id. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/experience/atoms/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/experience/atoms/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/experience/employments`
@@ -5286,7 +5286,7 @@ arrives as `name` on the wire (legacy `company` accepted as a fallback), a job�
 `company`.
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/experience/employments" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"kind":"job","company":"Acme","role":"Senior Backend Engineer","start":"2023-02","current":true}'
+curl -X POST "https://freehire.me/api/v1/me/experience/employments" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"kind":"job","company":"Acme","role":"Senior Backend Engineer","start":"2023-02","current":true}'
 ```
 
 ```json
@@ -5317,7 +5317,7 @@ The body is a place; blanks are kept. 404 for an id the caller does not own.
 | `id` | string | yes | The employment id. |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/experience/employments/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"company":"Acme","role":"Staff Engineer"}'
+curl -X PUT "https://freehire.me/api/v1/me/experience/employments/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"company":"Acme","role":"Staff Engineer"}'
 ```
 
 ```json
@@ -5346,7 +5346,7 @@ Remove an employment and its atoms.
 | `id` | string | yes | The employment id. |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/experience/employments/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/experience/employments/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Mail
@@ -5368,7 +5368,7 @@ verdict. At most 100 messages per call, applied as one transaction — an oversi
 is refused, never truncated.
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"messages":[{"external_id":"<CAF...@mail.gmail.com>","from_addr":"no-reply@us.greenhouse-mail.io","subject":"Thank you for applying","received_at":"2026-07-24T09:12:00Z"}]}'
+curl -X POST "https://freehire.me/api/v1/me/emails" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"messages":[{"external_id":"<CAF...@mail.gmail.com>","from_addr":"no-reply@us.greenhouse-mail.io","subject":"Thank you for applying","received_at":"2026-07-24T09:12:00Z"}]}'
 ```
 
 ```json
@@ -5396,7 +5396,7 @@ saw this", and this endpoint sets it.
 | `id` | string | yes | The message id. (e.g. `4821`) |
 
 ```bash
-curl "https://freehire.me/api/v1/me/emails/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/emails/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5441,7 +5441,7 @@ the time the employer wrote.
 | `slug` | string \| null | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/application" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/application" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5479,7 +5479,7 @@ subject — links itself. A model's pick lands here as a suggestion instead, and
 | `id` | string | yes | The message id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/confirm" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/confirm" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5517,7 +5517,7 @@ state.
 | `id` | string | yes | The message id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/delete" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/delete" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/emails/{id}/link`
@@ -5539,7 +5539,7 @@ Attach a message to one of your applications.
 | `slug` | string \| null | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/link" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/link" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5574,7 +5574,7 @@ Dismiss a suggested link without attaching it.
 | `id` | string | yes | The message id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/reject" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/reject" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5613,7 +5613,7 @@ when the allowance is spent; 502 when the model fails (the charge is returned).
 | `id` | string | yes | The message id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/reply-draft" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/reply-draft" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5640,7 +5640,7 @@ Undo a soft-delete. Answers 204.
 | `id` | string | yes | The message id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/restore" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/restore" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/emails/{id}/triage`
@@ -5670,7 +5670,7 @@ never advances anything by itself.
 | `confidence` | number (float) \| null | no | Stored for display; gates nothing. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/triage" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/triage" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5705,7 +5705,7 @@ Clear a message's application link; its classification stays.
 | `id` | string | yes | The message id. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/emails/<id>/unlink" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/emails/<id>/unlink" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5738,7 +5738,7 @@ redirect (`/me/gmail/connect`), so it is session-only and not part of the key-dr
 surface.
 
 ```bash
-curl "https://freehire.me/api/v1/me/gmail" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/gmail" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5765,7 +5765,7 @@ Best-effort revokes the grant at Google, deletes the stored token, and removes t
 Gmail-sourced mail. Mail from the hosted address stays.
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/gmail" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/gmail" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5786,7 +5786,7 @@ Returns as soon as the sync is queued — a full backfill outlives the request �
 the inbox for results rather than reading counts here.
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/gmail/sync" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/gmail/sync" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5824,7 +5824,7 @@ unknown `source`, `status` or `link` value is a 400, never a silently empty page
 | `offset` | string | no | Page offset. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/inbox" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/inbox" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5877,7 +5877,7 @@ mail unread. There is no undo.
 | `include_other` | string | no | Also mark the `other` label the default hides. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/inbox/read-all" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/inbox/read-all" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5898,7 +5898,7 @@ Your hosted freehire address, and whether the feature is configured.
 without a mailbox domain.
 
 ```bash
-curl "https://freehire.me/api/v1/me/mailbox" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mailbox" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5919,7 +5919,7 @@ Claim your hosted address.
 Registered only where a receiving domain is configured.
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/mailbox" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/mailbox" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5940,7 +5940,7 @@ Release the address; it stops receiving.
 Drops the mailbox and its received mail; Gmail mail stays.
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/mailbox" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/mailbox" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -5970,7 +5970,7 @@ the full job view; the listing carries only a card. A slug you do not track is a
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/<slug>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/<slug>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -6043,7 +6043,7 @@ sent.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl "https://freehire.me/api/v1/me/tracking/<slug>/followup" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/tracking/<slug>/followup" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -6075,7 +6075,7 @@ overwrites the timestamp rather than logging a second event. Returns `204 No Con
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/followup" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/followup" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/tracking/{slug}/mail-recall`
@@ -6097,7 +6097,7 @@ configured, a `502` when the model call fails.
 | `slug` | string | yes | The job `public_slug`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/mail-recall" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/mail-recall" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -6144,7 +6144,7 @@ sync uses, so the response is the full message body, the same shape
 | `provider_id` | string \| null | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/mail-recall/link" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/mail-recall/link" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -6173,7 +6173,7 @@ curl -X POST "https://freehire.me/api/v1/me/tracking/<slug>/mail-recall/link" -H
 **Auth:** Session or API key
 
 ```bash
-curl "https://freehire.me/api/v1/me/answer-bank" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/answer-bank" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PUT /me/answer-bank`
@@ -6190,7 +6190,7 @@ Saves under the question's topic, replacing the answer already there.
 | `answer` | string | no |  |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/answer-bank" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/answer-bank" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `DELETE /me/answer-bank/{id}`
@@ -6206,7 +6206,7 @@ curl -X PUT "https://freehire.me/api/v1/me/answer-bank" -H "Authorization: Beare
 | `id` | string | yes |  |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/answer-bank/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/answer-bank/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Auto-apply
@@ -6220,7 +6220,7 @@ List your automatic applications
 Lists the caller's live automatic applications and confirmed submissions from the last 30 days, newest activity first. Internal diagnostic errors are omitted.
 
 ```bash
-curl "https://freehire.me/api/v1/me/auto-apply" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/auto-apply" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -6250,7 +6250,7 @@ Records the approve or decline decision for a tailored queue entry.
 | `decision` | string | no | `approved` or `declined`. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/auto-apply/<queueId>/review" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/auto-apply/<queueId>/review" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Autofill
@@ -6265,7 +6265,7 @@ Projected from your CV header, with the account email as a fallback — what the
 extension writes into application forms.
 
 ```bash
-curl "https://freehire.me/api/v1/me/autofill-profile" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/autofill-profile" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -6675,7 +6675,7 @@ curl "https://freehire.me/api/v1/insights/velocity"
 The mentor's whole schedule, weekly rows and dated overrides together.
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/availability" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/availability" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/mentorship/availability/calendar`
@@ -6691,7 +6691,7 @@ The owner's resolved calendar for one month (`month=YYYY-MM`, default the curren
 | `month` | string | no |  |
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/availability/calendar" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/availability/calendar" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/mentorship/availability/overrides`
@@ -6708,7 +6708,7 @@ curl "https://freehire.me/api/v1/me/mentorship/availability/calendar" -H "Author
 | `end` | string | no | HH:MM; 24:00 means until midnight. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/mentorship/availability/overrides" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/mentorship/availability/overrides" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PUT /me/mentorship/availability/weekly`
@@ -6722,7 +6722,7 @@ curl -X POST "https://freehire.me/api/v1/me/mentorship/availability/overrides" -
 | `rules` | BuddyMockRule[] | no |  |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/mentorship/availability/weekly" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/mentorship/availability/weekly" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `DELETE /me/mentorship/availability/{id}`
@@ -6736,7 +6736,7 @@ curl -X PUT "https://freehire.me/api/v1/me/mentorship/availability/weekly" -H "A
 | `id` | string | yes |  |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/mentorship/availability/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/mentorship/availability/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/mentorship/bookings`
@@ -6752,7 +6752,7 @@ Who is coming: the mentor's own sessions, each with the seeker's address.
 | `limit` | string | no |  |
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/bookings" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/bookings" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/mentorship/profile`
@@ -6762,7 +6762,7 @@ curl "https://freehire.me/api/v1/me/mentorship/bookings" -H "Authorization: Bear
 The owner's own profile whatever its status; null when there is none.
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/mentorship/profile`
@@ -6791,7 +6791,7 @@ curl "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Beare
 | `seniority` | string | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PUT /me/mentorship/profile`
@@ -6820,7 +6820,7 @@ curl -X POST "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorizatio
 | `seniority` | string | no |  |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `DELETE /me/mentorship/profile`
@@ -6828,7 +6828,7 @@ curl -X PUT "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization
 **Auth:** Session or API key
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/mentorship/profile/pause`
@@ -6842,7 +6842,7 @@ curl -X DELETE "https://freehire.me/api/v1/me/mentorship/profile" -H "Authorizat
 | `paused` | boolean | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/mentorship/profile/pause" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/mentorship/profile/pause" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/mentorship/profile/reactivate`
@@ -6850,7 +6850,7 @@ curl -X POST "https://freehire.me/api/v1/me/mentorship/profile/pause" -H "Author
 **Auth:** Session or API key
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/mentorship/profile/reactivate" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/mentorship/profile/reactivate" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/mentorship/profile/suggestions`
@@ -6858,7 +6858,7 @@ curl -X POST "https://freehire.me/api/v1/me/mentorship/profile/reactivate" -H "A
 **Auth:** Session or API key
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/profile/suggestions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/profile/suggestions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/mentorship/sessions`
@@ -6872,7 +6872,7 @@ curl "https://freehire.me/api/v1/me/mentorship/profile/suggestions" -H "Authoriz
 | `limit` | string | no |  |
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/sessions" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/sessions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /me/mentorship/sessions/{id}`
@@ -6886,7 +6886,7 @@ curl "https://freehire.me/api/v1/me/mentorship/sessions" -H "Authorization: Bear
 | `id` | string | yes |  |
 
 ```bash
-curl "https://freehire.me/api/v1/me/mentorship/sessions/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/mentorship/sessions/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/mentorship/sessions/{id}/cancel`
@@ -6906,7 +6906,7 @@ curl "https://freehire.me/api/v1/me/mentorship/sessions/<id>" -H "Authorization:
 | `reason` | string | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/mentorship/sessions/<id>/cancel" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/mentorship/sessions/<id>/cancel" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `PUT /me/mentorship/sessions/{id}/review`
@@ -6927,7 +6927,7 @@ curl -X POST "https://freehire.me/api/v1/me/mentorship/sessions/<id>/cancel" -H 
 | `comment` | string | no |  |
 
 ```bash
-curl -X PUT "https://freehire.me/api/v1/me/mentorship/sessions/<id>/review" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X PUT "https://freehire.me/api/v1/me/mentorship/sessions/<id>/review" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /mentors`
@@ -6986,7 +6986,7 @@ curl "https://freehire.me/api/v1/mentors/<slug>"
 | `job_id` | integer (int64) | no |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/mentors/<slug>/bookings" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/mentors/<slug>/bookings" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `GET /mentors/{slug}/slots`
@@ -7035,7 +7035,7 @@ one plan, and a `revenuecat` subscriber must be sent to their store to cancel ra
 than to a web page. A tie resolves in the order `stripe`, `revenuecat`, `granted`.
 
 ```bash
-curl "https://freehire.me/api/v1/me/plan" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/plan" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -7076,7 +7076,7 @@ vacancy a CV editing session was opened for — rather than an opaque reference.
 `release` entry is one that was given back because the work produced nothing.
 
 ```bash
-curl "https://freehire.me/api/v1/me/plan/history" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/plan/history" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -7119,7 +7119,7 @@ List change webhook subscriptions.
 The caller's subscriptions, oldest first, with their delivery state. Secrets are not included.
 
 ```bash
-curl "https://freehire.me/api/v1/me/change-webhooks" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl "https://freehire.me/api/v1/me/change-webhooks" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ```json
@@ -7167,7 +7167,7 @@ about the time of this call.
 | `kinds` | ChangeWebhookKind[] | no | Absent or empty: all three. |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/change-webhooks" -H "Authorization: Bearer $FREEHIRE_API_KEY" -H 'Content-Type: application/json' -d '{"url":"https://mirror.example.com/hooks/freehire","company_slugs":["acme"],"kinds":["opened","closed"]}'
+curl -X POST "https://freehire.me/api/v1/me/change-webhooks" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -H 'Content-Type: application/json' -d '{"url":"https://mirror.example.com/hooks/freehire","company_slugs":["acme"],"kinds":["opened","closed"]}'
 ```
 
 ```json
@@ -7208,7 +7208,7 @@ An id that is not the caller's is a `404`. Delete a disabled subscription and cr
 | `id` | string | yes |  |
 
 ```bash
-curl -X DELETE "https://freehire.me/api/v1/me/change-webhooks/<id>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X DELETE "https://freehire.me/api/v1/me/change-webhooks/<id>" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ### `POST /me/change-webhooks/{id}/test`
@@ -7226,7 +7226,7 @@ Sends a signed `webhook.test` event with no changes. `204` when the endpoint ans
 | `id` | string | yes |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/me/change-webhooks/<id>/test" -H "Authorization: Bearer $FREEHIRE_API_KEY"
+curl -X POST "https://freehire.me/api/v1/me/change-webhooks/<id>/test" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY"
 ```
 
 ## Speech
@@ -7246,7 +7246,7 @@ Multipart upload of the `file` part — webm, mp4, m4a, ogg, wav, or mp3, capped
 | `file` | string (binary) | yes |  |
 
 ```bash
-curl -X POST "https://freehire.me/api/v1/speech/transcriptions" -H "Authorization: Bearer $FREEHIRE_API_KEY" -F 'file=@<file>'
+curl -X POST "https://freehire.me/api/v1/speech/transcriptions" -H "Authorization: Bearer $AI_JOB_COPILOT_API_KEY" -F 'file=@<file>'
 ```
 
 ```json
