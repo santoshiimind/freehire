@@ -32,6 +32,16 @@
     paid_at: string | null;
   };
 
+  type UserDetail = User & {
+    username: string | null;
+    last_active_at: string | null;
+    ultra_until: string | null;
+    banned_at: string | null;
+    ban_reason: string | null;
+    banned_by: string | null;
+    payments: Payment[];
+  };
+
   const PAGE = 50;
   let tab = $state<'overview' | 'users' | 'payments'>('overview');
   let overview = $state<Overview | null>(null);
@@ -42,6 +52,11 @@
   let payments = $state<Payment[]>([]);
   let error = $state<string | null>(null);
   let loading = $state(true);
+  let selected = $state<UserDetail | null>(null);
+  let banReason = $state('');
+  let confirmingBan = $state(false);
+  let busy = $state(false);
+  let actionError = $state<string | null>(null);
 
   async function get<T>(path: string): Promise<{ data: T; meta?: { total: number } }> {
     const res = await fetch(path, { credentials: 'same-origin' });
@@ -54,6 +69,82 @@
     const r = await get<User[]>(`/api/v1/admin/users?limit=${PAGE}&offset=${offset}&q=${encodeURIComponent(query)}`);
     users = r.data;
     total = r.meta?.total ?? 0;
+  }
+
+  async function send(path: string, body?: unknown): Promise<UserDetail> {
+    const res = await fetch(path, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!res.ok) {
+      let msg = 'That did not work. Please try again.';
+      try {
+        const j = await res.json();
+        msg = j.detail ?? j.message ?? j.error ?? msg;
+      } catch {
+        // keep the generic message
+      }
+      throw new Error(msg);
+    }
+    return (await res.json()).data;
+  }
+
+  async function openUser(id: number) {
+    actionError = null;
+    banReason = '';
+    confirmingBan = false;
+    try {
+      selected = (await get<UserDetail>(`/api/v1/admin/users/${id}`)).data;
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Something went wrong.';
+    }
+  }
+
+  function closeUser() {
+    selected = null;
+    actionError = null;
+  }
+
+  async function ban() {
+    if (!selected || busy) return;
+    busy = true;
+    actionError = null;
+    try {
+      selected = await send(`/api/v1/admin/users/${selected.id}/ban`, { reason: banReason });
+      banReason = '';
+      confirmingBan = false;
+      await refreshLists();
+    } catch (e) {
+      actionError = e instanceof Error ? e.message : 'Something went wrong.';
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function unban() {
+    if (!selected || busy) return;
+    busy = true;
+    actionError = null;
+    try {
+      selected = await send(`/api/v1/admin/users/${selected.id}/unban`);
+      await refreshLists();
+    } catch (e) {
+      actionError = e instanceof Error ? e.message : 'Something went wrong.';
+    } finally {
+      busy = false;
+    }
+  }
+
+  // The list and the Banned count change with a ban, so reload both quietly.
+  async function refreshLists() {
+    try {
+      overview = (await get<Overview>('/api/v1/admin/overview')).data;
+      await loadUsers();
+    } catch {
+      // the detail already shows the new state; the lists catch up on the next load
+    }
   }
 
   onMount(async () => {
@@ -131,7 +222,10 @@
             'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
             tab === id ? 'border-brand bg-brand text-white' : 'border-border bg-card hover:bg-accent',
           ]}
-          onclick={() => (tab = id as typeof tab)}>{label}</button
+          onclick={() => {
+            tab = id as typeof tab;
+            closeUser();
+          }}>{label}</button
         >
       {/each}
     </div>
@@ -157,6 +251,75 @@
           {/each}
         </div>
       </div>
+    {:else if tab === 'users' && selected}
+      {@const u = selected}
+      <button type="button" class="mb-3 text-sm text-brand-strong hover:underline" onclick={closeUser}>← Back to users</button>
+      <div class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="break-all text-lg font-semibold tracking-tight">{u.email}</h2>
+            <p class="text-xs text-muted-foreground">User #{u.id}{u.username ? ` · @${u.username}` : ''}</p>
+          </div>
+          <span
+            class={[
+              'rounded-full px-3 py-1 text-xs font-medium',
+              u.banned ? 'bg-red-100 text-red-700' : 'bg-brand/10 text-brand-strong',
+            ]}>{u.banned ? 'Banned' : 'Active'}</span
+          >
+        </div>
+        <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+          <div><dt class="text-xs text-muted-foreground">Plan</dt><dd class="capitalize">{u.plan}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Role</dt><dd>{u.role}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Email verified</dt><dd>{u.email_verified ? 'Yes' : 'No'}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Joined</dt><dd>{date(u.created_at)}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Last active</dt><dd>{date(u.last_active_at)}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Ultra until</dt><dd>{date(u.ultra_until)}</dd></div>
+        </dl>
+
+        {#if u.banned}
+          <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm">
+            <p class="font-medium text-red-700">This account is banned.</p>
+            <p class="mt-1 text-red-700/90">Since {date(u.banned_at)}{u.banned_by ? ` by ${u.banned_by}` : ''}. Reason: {u.ban_reason}</p>
+            <button type="button" class="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={busy} onclick={unban}>
+              {busy ? 'Working…' : 'Unban this user'}
+            </button>
+          </div>
+        {:else if u.role === 'admin'}
+          <p class="mt-5 text-sm text-muted-foreground">Admin accounts cannot be banned.</p>
+        {:else if !confirmingBan}
+          <button type="button" class="mt-5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50" onclick={() => (confirmingBan = true)}>Ban this user</button>
+        {:else}
+          <div class="mt-5 rounded-lg border border-red-200 p-4">
+            <label class="text-sm font-medium" for="ban-reason">Reason (only admins and moderators see it)</label>
+            <textarea id="ban-reason" bind:value={banReason} rows="3" maxlength="500" class="mt-2 w-full rounded-lg border border-input bg-background p-2 text-sm"></textarea>
+            <p class="mt-1 text-xs text-muted-foreground">Banning signs them out everywhere at once and blocks sign-in until you unban.</p>
+            <div class="mt-3 flex gap-2">
+              <button type="button" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={busy || !banReason.trim()} onclick={ban}>
+                {busy ? 'Banning…' : 'Confirm ban'}
+              </button>
+              <button type="button" class="rounded-lg border border-border px-4 py-2 text-sm" disabled={busy} onclick={() => (confirmingBan = false)}>Cancel</button>
+            </div>
+          </div>
+        {/if}
+        {#if actionError}
+          <p class="mt-3 text-sm text-red-700" role="alert">{actionError}</p>
+        {/if}
+
+        <h3 class="mt-6 text-sm font-semibold">Payments</h3>
+        {#if u.payments.length}
+          <ul class="mt-2 flex flex-col gap-2 text-sm">
+            {#each u.payments as p (p.order_id)}
+              <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
+                <span>{rupees(p.amount_paise)} · <span class="capitalize">{p.plan_interval}</span> · <span class="capitalize">{p.status}</span></span>
+                <span class="text-xs text-muted-foreground">{date(p.paid_at ?? p.created_at)}</span>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="mt-2 text-sm text-muted-foreground">No payments.</p>
+        {/if}
+      </div>
     {:else if tab === 'users'}
       <form class="mb-3 flex gap-2" onsubmit={search}>
         <input
@@ -171,7 +334,7 @@
         {#each users as u (u.id)}
           <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
             <div class="flex items-start justify-between gap-2">
-              <p class="min-w-0 break-all text-sm font-medium">{u.email}</p>
+              <button type="button" class="min-w-0 break-all text-left text-sm font-medium text-brand-strong underline-offset-2 hover:underline" onclick={() => openUser(u.id)}>{u.email}</button>
               <span class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong">{u.plan}</span>
             </div>
             <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
@@ -194,7 +357,7 @@
           <tbody>
             {#each users as u (u.id)}
               <tr class="border-b border-border last:border-0">
-                <td class="p-3 font-medium">{u.email}</td>
+                <td class="p-3 font-medium"><button type="button" class="text-left text-brand-strong underline-offset-2 hover:underline" onclick={() => openUser(u.id)}>{u.email}</button></td>
                 <td class="p-3 capitalize">{u.plan}</td>
                 <td class="p-3">{u.role}</td>
                 <td class="p-3">{u.email_verified ? 'Yes' : 'No'}</td>
