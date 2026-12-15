@@ -12,7 +12,8 @@
   import { cn } from '#lib/ui/index.js';
   import { menuNav } from '#lib/actions/menuNav.js';
   import BrandMark from './BrandMark.svelte';
-    import NotificationBell from './NotificationBell.svelte';
+  import { GITHUB } from './homeLinks';
+  import NotificationBell from './NotificationBell.svelte';
   import HeaderProfileMenu from './HeaderProfileMenu.svelte';
   import WorkspaceSwitcher from './WorkspaceSwitcher.svelte';
   import { ensureAccountSetupLoaded, setupOutstanding } from '#lib/accountSetup.svelte.js';
@@ -45,7 +46,7 @@
   const linkClass = (href: string) =>
     cn(rowBase, isActive(href) ? 'font-medium text-foreground' : 'text-muted-foreground');
   // Shared icon-button treatment for this component's own bar controls
-  // (Discord, menu) — HeaderProfileMenu defines its own copy for its trigger.
+  // (GitHub, menu) — HeaderProfileMenu defines its own copy for its trigger.
   const iconButton =
     'size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -187,14 +188,28 @@
 {/snippet}
 
 <div class="relative flex items-center gap-1" bind:this={root}>
-  <!-- Desktop bar order: GitHub stars, Discord, then the visitor's OWN two controls —
+  <!-- Desktop bar order: the GitHub link, then the visitor's OWN two controls —
        the bell and profile/sign-in — then the menu button pinned to the far right. The
-       bell used to sit ahead of the project's links, which put two icons about the site
-       between it and the account it notifies about. On mobile the two about the site
-       collapse into the drawer (below) and the two that are the visitor's stay: the
-       bell is how they learn something happened, and it cannot be a tap deeper than
-       the menu that would tell them. -->
+       bell used to sit ahead of the project's links, which put an icon about the site
+       between it and the account it notifies about. On mobile that link collapses into
+       the drawer (below) and the two that are the visitor's stay: the bell is how they
+       learn something happened, and it cannot be a tap deeper than the menu that would
+       tell them. -->
   {#if !inAccount}
+    <!-- The repo, from the header. A plain link and not GithubStars: the badge it
+         replaces carried the live star count, and a fork's count is its own — 0 here,
+         which in a header reads as an abandoned project rather than as the source of
+         the site. The icon alone still tells the developer the code is there. -->
+    <!-- eslint-disable svelte/no-navigation-without-resolve -- external GitHub URL, not an internal route -->
+    <a
+      href={GITHUB}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="AI Job Copilot on GitHub"
+      class={cn('hidden sm:inline-flex', iconButton)}
+    >
+      <ProviderIcon provider="github-outline" class="size-5" />
+    </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
   {/if}
 
   <NotificationBell />
@@ -379,6 +394,17 @@
 
       <!-- Mobile-only: GitHub + theme + auth pinned to the bottom of the drawer. -->
       <div class="shrink-0 border-t border-border p-2 sm:hidden">
+        <!-- eslint-disable svelte/no-navigation-without-resolve -- external GitHub URL, not an internal route -->
+        <a
+          href={GITHUB}
+          target="_blank"
+          rel="noreferrer"
+          role="menuitem"
+          class={cn(rowBase, 'text-muted-foreground')}
+        >
+          <ProviderIcon provider="github-outline" class="size-4 shrink-0" />
+          <span>GitHub</span>
+        </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
         {@render themeButton()}
         {@render authButton()}
       </div>
