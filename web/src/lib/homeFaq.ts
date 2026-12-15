@@ -16,7 +16,7 @@ export const HOME_FAQ: FaqItem[] = [
   {
     question: 'Is AI Job Copilot free to use?',
     answer:
-      'Yes. AI Job Copilot is completely free and open source under the MIT license. There are no paywalls, no sponsored listings, and no résumé harvesting — it works for job seekers, not recruiters.',
+      'Yes. The free tier is free for good, and the code is open source under the MIT license: search and browse every job, track your applications, search from your AI agent over MCP or the CLI, and get your top five matches by email each day. Pro is a paid upgrade for unlimited matches, instant alerts and the AI tools. There are no sponsored listings and no résumé harvesting — it works for job seekers, not recruiters.',
   },
   {
     question: 'Where do the job listings come from?',
@@ -26,7 +26,7 @@ export const HOME_FAQ: FaqItem[] = [
   {
     question: 'How is AI Job Copilot different from other job boards?',
     answer:
-      'Unlike traditional job boards, AI Job Copilot sources jobs directly from company career pages instead of paid listings. There are no sponsored posts and no paywalls, and because it is open source, anyone can add a new company or ATS source.',
+      'Unlike traditional job boards, AI Job Copilot sources jobs directly from company career pages instead of paid listings, so nothing can pay to rank above you. Because it is open source, anyone can add a new company or ATS source.',
   },
   {
     question: 'Can I use AI Job Copilot from the command line or with AI agents?',
