@@ -40,7 +40,7 @@ var catalogueOwned = map[string]bool{toolSearchJobs: true, toolGetJob: true, too
 // cliSessionInstructions ends the instructions of a session the freehire CLI opened
 // (`freehire mcp`). That agent has a shell, so context-flooding work can go to disk through
 // the CLI; nothing else tells it the CLI is there. It grants nothing.
-const cliSessionInstructions = "The freehire CLI is on this shell: `freehire search <query> --json > jobs.json` " +
+const cliSessionInstructions = "The AI Job Copilot CLI is on this shell: `freehire search <query> --json > jobs.json` " +
 	"saves whole results with full descriptions to grep; `freehire cv render <id> --out cv.pdf` writes the CV PDF."
 
 func newServer(tools []assistant.Tool, userID int64, origin string, reader Reader, viaCLI bool) *mcp.Server {

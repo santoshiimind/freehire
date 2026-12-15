@@ -126,7 +126,7 @@ func (h *assistantHandlers) updateProfileTool() assistant.Tool {
 			"account, so say what you are about to change and get the user's agreement first. Call " +
 			"get_profile first. Send only the fields that change; a field you leave out stays as it is, and " +
 			"a list you send REPLACES the stored one (use add_skills to add without touching the rest). " +
-			"Skills are matched against freehire's skill dictionary; any it does not know are NOT saved and " +
+			"Skills are matched against AI Job Copilot's skill dictionary; any it does not know are NOT saved and " +
 			"come back in not_in_dictionary — offer to call suggest_dictionary_term for those. Headline and " +
 			"summary are cut to the profile page's length limits, and the result names any field that was cut " +
 			"in truncated. The result lists which fields were saved and, if some failed, which were not. " +
@@ -262,7 +262,7 @@ func callerErrorText(err error) string {
 	if errors.As(err, &fe) {
 		return fe.Message
 	}
-	return "the save failed on freehire's side"
+	return "the save failed on AI Job Copilot's side"
 }
 
 // savePreferences is the guarded read-modify-write of the preferences row, retried when a

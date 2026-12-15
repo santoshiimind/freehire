@@ -24,7 +24,7 @@ type Mailer struct {
 
 func NewMailer(from, origin, secret string) *Mailer {
 	origin = strings.TrimRight(origin, "/")
-	return &Mailer{emailnotify.From("freehire", from), origin, mailtpl.New(origin), emailprefs.NewLinks(secret, origin)}
+	return &Mailer{emailnotify.From("AI Job Copilot", from), origin, mailtpl.New(origin), emailprefs.NewLinks(secret, origin)}
 }
 
 type stageCount struct {

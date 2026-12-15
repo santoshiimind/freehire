@@ -49,7 +49,7 @@ func (h *assistantHandlers) autoApplyMCPTools() []assistant.Tool {
 // agentsMayApplyOff is what an acting tool answers while the switch is off. It names where the
 // person turns it on, because the agent can only relay that — it cannot flip it.
 const agentsMayApplyOff = "auto-apply by connected agents is turned off for this account. " +
-	"Ask the person to turn on \"Let connected agents apply for me\" on freehire, under " +
+	"Ask the person to turn on \"Let connected agents apply for me\" on AI Job Copilot, under " +
 	"Account → Integrations → API keys (/my/integrations/api-keys), then try again"
 
 // errAgentsMayApplyOff carries 403 so the refusal is counted as permission_denied, not as ours.
@@ -119,7 +119,7 @@ func (h *assistantHandlers) autoApplySlugTool(name, title, description string, e
 
 func (h *assistantHandlers) autoApplyStartTool() assistant.Tool {
 	return h.autoApplySlugTool("auto_apply_start", "Start an automatic application",
-		"Start applying to a vacancy automatically on the person's behalf. freehire tailors their CV "+
+		"Start applying to a vacancy automatically on the person's behalf. AI Job Copilot tailors their CV "+
 			"to the vacancy, checks the employer's application form against their saved answers, and "+
 			"waits for a review (auto_apply_review) before submitting. Spends one of today's auto-apply "+
 			"allowance, so it needs a paid plan, and the account's switch letting agents apply. Only "+
@@ -178,7 +178,7 @@ func (h *assistantHandlers) autoApplyReviewTool() assistant.Tool {
 		Name:  "auto_apply_review",
 		Title: "Approve or decline an automatic application",
 		Description: "Record the review of an automatic application whose status is pending_review. " +
-			"\"approved\" lets freehire submit it to the employer with the tailored CV and the answers " +
+			"\"approved\" lets AI Job Copilot submit it to the employer with the tailored CV and the answers " +
 			"auto_apply_get shows; \"declined\" stops it for good. One decision per attempt.",
 		Effect: assistant.EffectOverwrites,
 		Schema: map[string]any{

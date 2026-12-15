@@ -61,7 +61,7 @@ func subscriptionError(err error) error {
 			"Telegram alerts are part of Pro. On the Free plan, alerts arrive by email.")
 	case errors.Is(err, subscription.ErrNoPushDevice):
 		return fiber.NewError(fiber.StatusConflict,
-			"push alerts need the freehire mobile app — sign in there and allow notifications first")
+			"push alerts need the AI Job Copilot mobile app — sign in there and allow notifications first")
 	case errors.Is(err, subscription.ErrSavedSearchNotFound):
 		return fiber.NewError(fiber.StatusNotFound, "saved search not found")
 	case errors.Is(err, subscription.ErrDuplicate):

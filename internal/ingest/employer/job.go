@@ -207,7 +207,7 @@ func (s *Service) CreateVacancy(ctx context.Context, userID int64, in VacancyInp
 		return s.createOnSite(ctx, userID, acc, in)
 	}
 	if len(in.Questions) > 0 {
-		return job.Job{}, job.Extras{}, fmt.Errorf("%w: only a vacancy taking applications on freehire has questions", ErrInvalid)
+		return job.Job{}, job.Extras{}, fmt.Errorf("%w: only a vacancy taking applications on AI Job Copilot has questions", ErrInvalid)
 	}
 	if strings.TrimSpace(in.URL) == "" {
 		return job.Job{}, job.Extras{}, fmt.Errorf("%w: url is required", ErrInvalid)
@@ -235,7 +235,7 @@ func (s *Service) CreateVacancy(ctx context.Context, userID int64, in VacancyInp
 // and the first must not stay live beside it asking none of the questions.
 func (s *Service) createOnSite(ctx context.Context, userID int64, acc Account, in VacancyInput) (job.Job, job.Extras, error) {
 	if in.URL != "" {
-		return job.Job{}, job.Extras{}, fmt.Errorf("%w: a vacancy taking applications on freehire has no url", ErrInvalid)
+		return job.Job{}, job.Extras{}, fmt.Errorf("%w: a vacancy taking applications on AI Job Copilot has no url", ErrInvalid)
 	}
 	form, err := questionsForm(in.Questions)
 	if err != nil {
@@ -358,7 +358,7 @@ func (p VacancyPatch) formEdit(cur ApplyMode) (form applyform.Form, replace bool
 		return applyform.Form{}, false, nil
 	}
 	if cur != ApplyFreehire {
-		return applyform.Form{}, false, fmt.Errorf("%w: only a vacancy taking applications on freehire has questions", ErrInvalid)
+		return applyform.Form{}, false, fmt.Errorf("%w: only a vacancy taking applications on AI Job Copilot has questions", ErrInvalid)
 	}
 	form, err = questionsForm(*p.Questions)
 	if err != nil {

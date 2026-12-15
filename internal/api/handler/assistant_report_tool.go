@@ -30,7 +30,7 @@ func (h *assistantHandlers) reportMCPTools() []assistant.Tool {
 		Title:  "Report a job posting",
 		Effect: assistant.EffectAdds,
 		Description: "File a report on a vacancy that looks fake, spam, a scam, irrelevant, or that never " +
-			"answers. It goes to freehire's moderators, who review it by hand; it does not hide the job " +
+			"answers. It goes to AI Job Copilot's moderators, who review it by hand; it does not hide the job " +
 			"or change the user's own board. Only report when the user asks for it, or after you have " +
 			"told them what you will send and they agreed. One open report per job per user.",
 		Schema: map[string]any{

@@ -147,7 +147,7 @@ func (h *assistantHandlers) wireOptional(cfg Config, store *assistant.Store, ans
 	}
 	h.reports = reportsH
 	if mailClient != nil && cfg.SupportReplyTo != "" {
-		h.support.mail = supportMail{sender: mailClient, from: emailnotify.From("freehire", cfg.NotifyEmailFrom), to: cfg.SupportReplyTo}
+		h.support.mail = supportMail{sender: mailClient, from: emailnotify.From("AI Job Copilot", cfg.NotifyEmailFrom), to: cfg.SupportReplyTo}
 	}
 }
 

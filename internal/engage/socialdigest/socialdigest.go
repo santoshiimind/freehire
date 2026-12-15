@@ -80,7 +80,7 @@ type Digest struct {
 
 // Title is the post's heading, one wording for every channel.
 func (d Digest) Title() string {
-	return d.Theme.Heading + " on freehire — " + d.Day.Format("2 January 2006")
+	return d.Theme.Heading + " on AI Job Copilot — " + d.Day.Format("2 January 2006")
 }
 
 // Empty reports whether this digest has nothing to say.

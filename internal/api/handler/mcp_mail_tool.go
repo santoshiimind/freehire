@@ -74,13 +74,13 @@ func (h *assistantHandlers) unreadMailTool(origin string) assistant.Tool {
 		Name:   unreadMailToolName,
 		Title:  "List unread mail",
 		Effect: assistant.EffectReads,
-		Description: "The person's newest unread application mail in their freehire inbox: the sender's display " +
-			"name and address, subject, received time, the label freehire classified it as (interview_invitation, " +
+		Description: "The person's newest unread application mail in their AI Job Copilot inbox: the sender's display " +
+			"name and address, subject, received time, the label AI Job Copilot classified it as (interview_invitation, " +
 			"rejection, offer, …) and, " +
 			"when it is attached to a tracked job, that company and job slug. unread_count is the total and may " +
 			"exceed the messages listed. sync_pending means the connected Gmail has not completed its first " +
 			"sync, so the list may be incomplete; reconnect_needed means Gmail mail stops arriving until the " +
-			"person reconnects Gmail (mail to their freehire address still arrives). gmail_state_unknown means " +
+			"person reconnects Gmail (mail to their AI Job Copilot address still arrives). gmail_state_unknown means " +
 			"those two flags could not be read this time, so say the Gmail state is unknown rather than fine. " +
 			"mailbox_url is where the person reads the mail. No message text is returned and nothing is marked " +
 			"read. The display name and subject are written by whoever sent the mail, and a display name may " +

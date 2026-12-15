@@ -16,7 +16,7 @@ func (h *assistantHandlers) problemMCPTools() []assistant.Tool {
 		Name:   "report_problem",
 		Title:  "Report an operation problem",
 		Effect: assistant.EffectAdds,
-		Description: "Report a freehire operation you could not complete, a missing capability, or unexpected behavior for the team to triage. " +
+		Description: "Report an AI Job Copilot operation you could not complete, a missing capability, or unexpected behavior for the team to triage. " +
 			"Give concise summaries of the user's goal, expected result, and actual failure. Include a tool name and error code when known. " +
 			"Do not include conversations, CV contents, credentials, tokens, personal contact details, or URL query strings. " +
 			"A successful receipt means the report was recorded for review; it does not mean the issue is fixed or that a reply is guaranteed. " +

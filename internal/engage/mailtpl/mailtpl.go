@@ -274,7 +274,7 @@ var shell = template.Must(template.New("shell").Parse(`<!DOCTYPE html>
       <tr><td style="padding:0 4px 16px 4px;">
         <a href="{{.SiteURL}}" style="text-decoration:none;color:` + colorInk + `;">
           <img src="{{.LogoURL}}" width="28" height="28" alt="" class="m-logo" style="vertical-align:middle;border:0;display:inline-block;">
-          <span class="m-ink" style="vertical-align:middle;padding-left:10px;font-size:17px;font-weight:700;letter-spacing:-0.01em;color:` + colorInk + `;">freehire</span>
+          <span class="m-ink" style="vertical-align:middle;padding-left:10px;font-size:17px;font-weight:700;letter-spacing:-0.01em;color:` + colorInk + `;">AI Job Copilot</span>
         </a>
       </td></tr>
 

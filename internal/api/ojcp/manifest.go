@@ -61,7 +61,7 @@ func NewManifest(cfg ManifestConfig) Manifest {
 	m := Manifest{
 		OJCPVersion: Version,
 		Provider: Provider{
-			Name:        "freehire",
+			Name:        "AI Job Copilot",
 			Description: "An open-source IT job aggregator: postings from many sources, normalised into one schema, deduplicated and enriched.",
 		},
 		Tools:          cfg.Tools,

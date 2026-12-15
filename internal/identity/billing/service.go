@@ -432,7 +432,7 @@ func (s *Service) CreditAccount(ctx context.Context, userID, cents int64, idempo
 	}
 
 	return s.client.creditCustomerBalance(ctx, customerID, cents, currency,
-		"freehire invite reward", idempotencyKey)
+		"AI Job Copilot invite reward", idempotencyKey)
 }
 
 // newCustomerFor registers an account with the provider and binds it. The idempotency key is

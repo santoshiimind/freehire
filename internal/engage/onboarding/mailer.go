@@ -121,7 +121,7 @@ func (m *Mailer) render(step Step, unsubscribe string) (rendered, error) {
 		Preheader:      spec.preheader,
 		Heading:        spec.heading,
 		Content:        template.HTML(body.String()), //nolint:gosec // trusted templates over package constants; no user data reaches them
-		Footer:         "You’re getting this because you signed up for freehire.",
+		Footer:         "You’re getting this because you signed up for AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 	text := spec.text(m.baseURL) + emailprefs.TextFooter(unsubscribe)

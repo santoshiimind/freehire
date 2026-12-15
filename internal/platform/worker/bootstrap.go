@@ -29,7 +29,7 @@ func signalContext(parent context.Context) (context.Context, context.CancelFunc)
 func Bootstrap(parent context.Context) (context.Context, config.Settings, *pgxpool.Pool, func(), error) {
 	cfg := config.Load()
 
-	flush, err := observability.InitLogs("freehire-" + workerJob())
+	flush, err := observability.InitLogs("AI Job Copilot-" + workerJob())
 	if err != nil {
 		return nil, cfg, nil, nil, err
 	}

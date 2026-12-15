@@ -59,7 +59,7 @@ func senderFrom(address string) string {
 	if err != nil {
 		return address
 	}
-	return (&mail.Address{Name: "freehire", Address: parsed.Address}).String()
+	return (&mail.Address{Name: "AI Job Copilot", Address: parsed.Address}).String()
 }
 
 // maxQuotedDetails bounds how much of the original report is quoted back, as a
@@ -108,7 +108,7 @@ func (m *MailNotifier) NotifyDecision(ctx context.Context, d Decision) error {
 		Preheader:      subject,
 		Heading:        heading,
 		Content:        template.HTML(content.String()), //nolint:gosec // rendered by the trusted template above, which escaped the reporter's own words in context
-		Footer:         "You’re getting this because you reported a listing on freehire.",
+		Footer:         "You’re getting this because you reported a listing on AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 	return m.sender.Send(ctx, emailnotify.Message{

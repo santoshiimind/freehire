@@ -121,7 +121,7 @@ func (n *Notifier) post(ctx context.Context, dest, secret, event string, d notif
 
 // TestSearchName is the saved_search_name a probe carries, so a receiver can
 // tell it apart from a real digest.
-const TestSearchName = "freehire webhook test"
+const TestSearchName = "AI Job Copilot webhook test"
 
 // Test POSTs a signed sample digest with no jobs to dest and reports the answer with Send's error
 // vocabulary, proving a URL accepts our payload before it is relied on. The empty job list is

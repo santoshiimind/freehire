@@ -105,7 +105,7 @@ func RenderCatalogCard(heading, tagline string, stats Stats) ([]byte, error) {
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 	draw.Draw(img, img.Bounds(), image.NewUniform(colorWhite), image.Point{}, draw.Src)
 
-	drawText(img, wordmarkFace, colorInk, marginX, 96, "freehire")
+	drawText(img, wordmarkFace, colorInk, marginX, 96, "AI Job Copilot")
 
 	const (
 		headingLineHeight = 62

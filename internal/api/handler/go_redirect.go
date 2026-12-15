@@ -61,7 +61,7 @@ func (h *goHandlers) Redirect(c *fiber.Ctx) error {
 		err = jobVisibleToCaller(row, 0, false)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
-		return c.Status(fiber.StatusGone).Type("html").SendString(gonePage("This job posting is no longer available on freehire."))
+		return c.Status(fiber.StatusGone).Type("html").SendString(gonePage("This job posting is no longer available on AI Job Copilot."))
 	}
 	if err != nil {
 		// A pool timeout is not "gone": it must not tell a reader the posting was removed.

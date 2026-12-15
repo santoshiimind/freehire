@@ -26,7 +26,7 @@ func Main(run func() int, extraPauseKeys ...string) {
 }
 
 func runReported(run func() int, extraPauseKeys []string) int {
-	shutdown, err := observability.InitLogs("freehire-" + workerJob())
+	shutdown, err := observability.InitLogs("AI Job Copilot-" + workerJob())
 	if err != nil {
 		log.Printf("exception reporting: %v", err)
 		return 1

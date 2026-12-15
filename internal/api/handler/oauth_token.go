@@ -47,7 +47,7 @@ func (h *authHandlers) OAuthToken(c *fiber.Ctx) error {
 	// a request error, not a reason to burn a code the client could re-send.
 	tokenResource, err := oauth2server.CanonicalResource(h.frontendOrigin, bytesToStrings(c.Context().PostArgs().PeekMulti("resource")))
 	if err != nil {
-		return invalidTarget(c, "resource is not a freehire MCP endpoint")
+		return invalidTarget(c, "resource is not an AI Job Copilot MCP endpoint")
 	}
 
 	row, err := h.queries.ConsumeOAuthAuthorizationCode(c.Context(), oauth2server.HashToken(code))

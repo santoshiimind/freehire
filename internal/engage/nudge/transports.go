@@ -248,7 +248,7 @@ func (n emailCopy) renderBatch(kind string, ms []Message, unsubscribe string) (s
 		Preheader:      pre,
 		Heading:        head,
 		Content:        template.HTML(content.String()), //nolint:gosec // rendered by the trusted template above
-		Footer:         "You’re getting this because you are tracking these applications on freehire.",
+		Footer:         "You’re getting this because you are tracking these applications on AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 
@@ -459,7 +459,7 @@ func (n emailCopy) renderOne(m Message, unsubscribe string) (subject, htmlBody, 
 		Heading:        head,
 		UnsubscribeURL: unsubscribe,
 		Content:        template.HTML(content.String()), //nolint:gosec // rendered by the trusted templates above
-		Footer:         "You’re getting this because you are tracking this application on freehire.",
+		Footer:         "You’re getting this because you are tracking this application on AI Job Copilot.",
 	})
 	return subject, htmlBody, textBody, nil
 }

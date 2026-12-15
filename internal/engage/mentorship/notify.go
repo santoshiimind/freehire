@@ -98,7 +98,7 @@ func (n *MailNotifier) BookingReminder(ctx context.Context, b Booking, before ti
 }
 
 // inviteOrganizerName is the display name on the calendar invitation.
-const inviteOrganizerName = "freehire mentorship"
+const inviteOrganizerName = "AI Job Copilot mentorship"
 
 // recipient is one side of a session, with the session time already rendered in their own
 // zone.

@@ -165,9 +165,9 @@ func (h *authHandlers) ExtensionConnectSubmit(c *fiber.Ctx) error {
 func noSessionPage(origin string) (string, error) {
 	return renderNoticeScreen(noticeScreen{
 		Title:     "Not signed in",
-		Message:   "This window could not pick up a freehire session. Sign in on the website, then press Sign in with freehire in the extension again.",
+		Message:   "This window could not pick up an AI Job Copilot session. Sign in on the website, then press Sign in with AI Job Copilot in the extension again.",
 		LinkURL:   strings.TrimSuffix(origin, "/") + "/signin",
-		LinkLabel: "Sign in to freehire",
+		LinkLabel: "Sign in to AI Job Copilot",
 	})
 }
 
@@ -180,11 +180,11 @@ var extensionAllows = append(slices.Clone(bearerAllows), "Read and fill in the w
 // ride hidden fields back to the POST.
 func consentPage(redirectURI, state, email, origin string) (string, error) {
 	return renderConsentScreen(consentScreen{
-		Title:    "The freehire extension wants to access your account",
+		Title:    "The AI Job Copilot extension wants to access your account",
 		SignedIn: email,
 		Allows:   extensionAllows,
 		Denies:   bearerDenies,
-		Caution:  "The extension acts as you. Allow only if you pressed Sign in with freehire in it yourself.",
+		Caution:  "The extension acts as you. Allow only if you pressed Sign in with AI Job Copilot in it yourself.",
 		Action:   "/api/v1/auth/extension/connect",
 		Hidden:   []hiddenField{{"redirect_uri", redirectURI}, {"state", state}},
 		Origin:   origin,

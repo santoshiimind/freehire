@@ -21,7 +21,7 @@ type pageSnapshot struct {
 
 // noBrowserAttached is what the model is told when the call reaches no browser (the ordinary case,
 // not a fault). It names the remedy because the model is the only way to get the user to fix it.
-const noBrowserAttached = "no browser is attached: the freehire side panel has to be open on the page you mean, in this browser"
+const noBrowserAttached = "no browser is attached: the AI Job Copilot side panel has to be open on the page you mean, in this browser"
 
 // readCurrentPageTimeout bounds one read. This tool waits on a browser we do not control, and the relay
 // answers by itself only when NO extension is attached: a panel that goes away mid-call would wait
@@ -39,7 +39,7 @@ func (h *assistantHandlers) readCurrentPageTool() assistant.Tool {
 			"title, headline and visible text. Call it whenever the user refers to what is in " +
 			"front of them (\"this role\", \"this company\", \"here\"), and again after they may " +
 			"have navigated — it reports what the tab shows now. It works on any site, not only " +
-			"on vacancies freehire already has.",
+			"on vacancies AI Job Copilot already has.",
 		Schema: assistant.EmptySchema,
 		Run: func(ctx context.Context, userID int64, _ json.RawMessage) (any, error) {
 			if h.browserTools == nil {

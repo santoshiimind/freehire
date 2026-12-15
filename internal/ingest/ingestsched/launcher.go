@@ -112,7 +112,7 @@ func (l SystemdLauncher) Launch(ctx context.Context, run Run) error {
 		// these units are transient (see the type's own comment).
 		"--no-block",
 		"--unit=" + unit,
-		"--description=freehire ingest " + run.Provider + " " + shardLabel(run),
+		"--description=AI Job Copilot ingest " + run.Provider + " " + shardLabel(run),
 		// Deliberately NOT --collect. systemd already garbage-collects a SUCCESSFUL
 		// transient unit; --collect would collect failed ones too, erasing the exit code
 		// before Finished could read it and making "it succeeded" and "it failed" the same

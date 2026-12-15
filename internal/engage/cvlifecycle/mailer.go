@@ -53,7 +53,7 @@ func (s spec) footerText() template.HTML {
 	if s.footer != "" {
 		return s.footer
 	}
-	return "You’re getting this because you uploaded a CV to freehire."
+	return "You’re getting this because you uploaded a CV to AI Job Copilot."
 }
 
 type rendered struct {
@@ -135,6 +135,6 @@ func (m *Mailer) render(l Letter, unsubscribe string) (rendered, error) {
 		Footer:         spec.footerText(),
 		UnsubscribeURL: unsubscribe,
 	})
-	text := spec.text(d) + "\n— Ilya Strelov, building freehire\n" + mailtpl.LinkedInURL + "\n" + emailprefs.TextFooter(unsubscribe)
+	text := spec.text(d) + "\n— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n" + emailprefs.TextFooter(unsubscribe)
 	return rendered{subject: spec.subject(d), html: html, text: text}, nil
 }

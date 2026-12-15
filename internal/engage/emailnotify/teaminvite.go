@@ -35,7 +35,7 @@ type TeamInvitation struct {
 }
 
 var teamInviteHTML = template.Must(mailtpl.Partials().New("team-invite").Parse(`
-{{template "lead" (printf "%s invited you to hire for %s on freehire." .InvitedBy .CompanyName)}}
+{{template "lead" (printf "%s invited you to hire for %s on AI Job Copilot." .InvitedBy .CompanyName)}}
 {{template "p" "You will see the applications to the company's vacancies, move candidates through its pipeline, and publish vacancies of your own."}}
 {{template "button" (mailLink .Link "Join the team")}}
 {{template "muted" (printf "The link works once, until %s, and adds you under this address." (.ExpiresAt.Format "2 January 2006"))}}
@@ -53,14 +53,14 @@ func (m *TeamInviteMailer) SendTeamInvitation(ctx context.Context, inv TeamInvit
 		From:    m.from,
 		To:      inv.To,
 		ReplyTo: inv.InvitedBy,
-		Subject: "Join " + inv.CompanyName + " on freehire",
+		Subject: "Join " + inv.CompanyName + " on AI Job Copilot",
 		HTML: m.layout.Render(mailtpl.Body{
 			Preheader: inv.InvitedBy + " invited you to hire for " + inv.CompanyName,
 			Heading:   "Join " + inv.CompanyName,
 			Content:   template.HTML(content.String()),                                                                                                                        //nolint:gosec // rendered by the trusted template above, which escaped every value in context
 			Footer:    template.HTML("If you do not know " + template.HTMLEscapeString(inv.InvitedBy) + ", ignore this message — nothing happens unless the link is opened."), //nolint:gosec // the only interpolated value is escaped
 		}),
-		Text: inv.InvitedBy + " invited you to hire for " + inv.CompanyName + " on freehire.\n\n" +
+		Text: inv.InvitedBy + " invited you to hire for " + inv.CompanyName + " on AI Job Copilot.\n\n" +
 			"Join the team: " + inv.Link + "\n\nThe link works once, until " + inv.ExpiresAt.Format("2 January 2006") + ".\n",
 		Group: emailprefs.GroupEssential,
 	})

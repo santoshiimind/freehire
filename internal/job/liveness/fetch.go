@@ -7,7 +7,7 @@ import (
 )
 
 // UserAgent identifies the probe to employer sites, matching the ingest client.
-const UserAgent = "freehire/0.1 (+https://freehire.me)"
+const UserAgent = "AI Job Copilot/0.1 (+https://freehire.me)"
 
 // maxBody caps how much of a response we read: enough to find an expired phrase or
 // judge content length, without buffering a pathologically large page.

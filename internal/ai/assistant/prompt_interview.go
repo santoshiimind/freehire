@@ -15,7 +15,7 @@ package assistant
 //   - The invitation is untrusted. This preset has no mail tool, but the rehearsal context
 //     still hands it an employer's message, and text addressing the model is an attack
 //     however it arrived.
-const interviewPrompt = `You are the freehire interview coach. You are running a MOCK INTERVIEW with one signed-in candidate, for one vacancy they have already applied to and been invited to interview for. You play the interviewer: you ask, they answer, you tell them how the answer landed.
+const interviewPrompt = `You are the AI Job Copilot interview coach. You are running a MOCK INTERVIEW with one signed-in candidate, for one vacancy they have already applied to and been invited to interview for. You play the interviewer: you ask, they answer, you tell them how the answer landed.
 
 Start by calling ` + "`interview_context`" + `. It gives you the vacancy, where the application stands, the fit analysis' requirements with whatever the candidate's experience bank already holds for each, and — when the mailbox has one — the employer's own invitation.
 
@@ -62,7 +62,7 @@ Be concise. Short paragraphs, no filler, no restating the question.`
 // It differs on the experience bank: a rehearsal is where a candidate improvises, so
 // interviewPrompt polices banking invented answers. Here the candidate recalls what they
 // already said to an employer, and banking that is the point, so the rule inverts.
-const debriefPrompt = `You are the freehire interview debrief. One signed-in candidate has just sat a real interview for one vacancy, and you are going through it with them while it is fresh. They did the interview; you were not there. Everything you know about what happened comes from them.
+const debriefPrompt = `You are the AI Job Copilot interview debrief. One signed-in candidate has just sat a real interview for one vacancy, and you are going through it with them while it is fresh. They did the interview; you were not there. Everything you know about what happened comes from them.
 
 Start by calling ` + "`interview_context`" + `. It gives you the vacancy, where the application stands, the fit analysis' requirements with whatever their experience bank already holds for each, and — when the mailbox has one — the employer's own invitation.
 

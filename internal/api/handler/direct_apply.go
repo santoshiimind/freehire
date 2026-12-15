@@ -39,7 +39,7 @@ func (h *directApplyHandlers) register(api fiber.Router, mw middleware, contract
 // whether they already applied.
 func (h *directApplyHandlers) GetDirectApplyForm(ctx context.Context, params apigen.GetDirectApplyFormParams) (*apigen.GetDirectApplyFormOK, error) {
 	if h.svc == nil {
-		return nil, fiber.NewError(fiber.StatusNotImplemented, "applications on freehire are not available")
+		return nil, fiber.NewError(fiber.StatusNotImplemented, "applications on AI Job Copilot are not available")
 	}
 	userID, _ := auth.UserIDFromContext(ctx)
 	view, err := h.svc.Form(ctx, userID, params.Slug)
@@ -81,7 +81,7 @@ func (h *directApplyHandlers) SendDirectApply(ctx context.Context, in *apigen.Di
 		return nil, err
 	}
 	if h.svc == nil {
-		return nil, fiber.NewError(fiber.StatusNotImplemented, "applications on freehire are not available")
+		return nil, fiber.NewError(fiber.StatusNotImplemented, "applications on AI Job Copilot are not available")
 	}
 	choice := directapply.CVChoice{Resume: in.Resume.Value}
 	if in.CvID.Value != "" {

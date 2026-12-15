@@ -77,7 +77,7 @@ func (m *Mailer) render(unsubscribe string) (rendered, error) {
 		Preheader:      "Pro removes the daily ceiling — a personal note from the founder.",
 		Heading:        "Ran into today's limit?",
 		Content:        template.HTML(buf.String()), //nolint:gosec // trusted template over package constants; no user data reaches it
-		Footer:         "You’re getting this because you signed up for freehire.",
+		Footer:         "You’re getting this because you signed up for AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 	return rendered{

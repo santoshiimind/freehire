@@ -303,7 +303,7 @@
       <div>
         <h2 class="max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">Bring your own mail client.</h2>
         <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-          The whole inbox is in the freehire CLI, so your own client — himalaya, mbsync, anything that speaks IMAP — can
+          The whole inbox is in the AI Job Copilot CLI, so your own client — himalaya, mbsync, anything that speaks IMAP — can
           fetch the mail and hand it over with
           <code class="font-mono text-foreground">inbox push</code>. Each message is keyed by its Message-ID, so a
           nightly re-sync updates rather than duplicates. AI Job Copilot stores it, links it and shows it on the board like

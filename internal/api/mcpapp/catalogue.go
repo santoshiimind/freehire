@@ -14,7 +14,7 @@ func registerCatalogueTools(server *mcp.Server, r Reader) {
 		&mcp.Tool{
 			Name:  toolSearchCompanies,
 			Title: "Search employers",
-			Description: "Find employers in freehire's catalogue by name or by where they hire, " +
+			Description: "Find employers in AI Job Copilot's catalogue by name or by where they hire, " +
 				"with how many postings each has open. Use when the question is about a company " +
 				"rather than about a role.",
 			Annotations: ReadOnly(),
@@ -46,7 +46,7 @@ func registerCatalogueTools(server *mcp.Server, r Reader) {
 		&mcp.Tool{
 			Name:  toolSearch,
 			Title: "Search jobs (research)",
-			Description: "Search freehire's IT job postings by free text. Returns matching postings " +
+			Description: "Search AI Job Copilot's IT job postings by free text. Returns matching postings " +
 				"as {id, title, url}.",
 			Annotations: ReadOnly(),
 		},

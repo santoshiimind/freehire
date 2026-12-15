@@ -8,7 +8,7 @@ export const messages = defineMessages(
     description:
       'Get an HTTP POST whenever one of your saved searches finds a new match — alongside or instead of email/Telegram. Turn it on for a saved search from its alert settings once a destination is configured here.',
     urlLabel: 'URL',
-    urlPlaceholder: 'https://example.com/freehire-hook',
+    urlPlaceholder: 'https://example.com/webhook',
     saving: 'Saving…',
     save: 'Save',
     create: 'Create webhook',
@@ -44,7 +44,7 @@ export const messages = defineMessages(
       description:
         'Получайте HTTP POST при каждом новом совпадении по сохранённому поиску — вместе с email/Telegram или вместо них. Включите его для сохранённого поиска в настройках алерта, когда здесь будет настроен адрес.',
       urlLabel: 'URL',
-      urlPlaceholder: 'https://example.com/freehire-hook',
+      urlPlaceholder: 'https://example.com/webhook',
       saving: 'Сохраняем…',
       save: 'Сохранить',
       create: 'Создать вебхук',

@@ -56,7 +56,7 @@ type Email[T any] struct {
 }
 
 // senderName is the display name on these mails: the product, not a person.
-const senderName = "freehire"
+const senderName = "AI Job Copilot"
 
 // NewEmail builds an Email notifier sending from `from` through sender, with
 // unsubscribe links signed by links. render produces the subject, HTML and text

@@ -86,7 +86,7 @@ func reminderError(err error) error {
 		return fiber.NewError(fiber.StatusBadRequest, "unsupported notification channel")
 	case errors.Is(err, reminder.ErrNoPushDevice):
 		return fiber.NewError(fiber.StatusConflict,
-			"push notifications need the freehire mobile app — sign in there and allow notifications first")
+			"push notifications need the AI Job Copilot mobile app — sign in there and allow notifications first")
 	case errors.Is(err, reminder.ErrNoChannels):
 		return fiber.NewError(fiber.StatusBadRequest, "enable at least one channel to turn on notifications")
 	case errors.Is(err, reminder.ErrInvalidFrequency):

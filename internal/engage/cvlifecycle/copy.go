@@ -35,7 +35,7 @@ var specs = map[Step]spec{
 		preheader: func(d data) string { return "What is costing your CV the most points." },
 		heading:   "What an ATS makes of your CV",
 		body: body("ats", `
-{{template "p" "You uploaded your CV to freehire, so I ran the check an applicant tracking system would run on it. The score is a plain read of the document, and nobody read it but a program."}}
+{{template "p" "You uploaded your CV to AI Job Copilot, so I ran the check an applicant tracking system would run on it. The score is a plain read of the document, and nobody read it but a program."}}
 {{template "lead" (printf "Your CV scores %d out of 100." .Overall)}}
 {{if .Gaps}}{{template "p" "What is costing you the most points:"}}
 <ul style="`+listStyle+`">{{range .Gaps}}<li>{{.}}</li>{{end}}</ul>{{end}}
@@ -45,7 +45,7 @@ var specs = map[Step]spec{
 {{template "p" "If a result looks wrong to you, reply and tell me which one. I read every reply myself."}}`),
 		text: func(d data) string {
 			var b strings.Builder
-			fmt.Fprintf(&b, "You uploaded your CV to freehire, so I ran the check an applicant tracking system would run on it.\n\nYour CV scores %d out of 100.\n\n", d.Overall)
+			fmt.Fprintf(&b, "You uploaded your CV to AI Job Copilot, so I ran the check an applicant tracking system would run on it.\n\nYour CV scores %d out of 100.\n\n", d.Overall)
 			writeList(&b, "What is costing you the most points:", d.Gaps)
 			writeList(&b, "Skills that postings for your role ask for and your CV does not show:", d.Keywords)
 			fmt.Fprintf(&b, "See the full report: %s\n\nIf a result looks wrong to you, reply and tell me which one. I read every reply myself.\n", d.ReportURL)
@@ -90,7 +90,7 @@ var paywallSpec = spec{
 	subject:   func(d data) string { return "You wanted to " + d.AttemptGeneric },
 	preheader: func(d data) string { return "It needs Pro, and your account is on the free plan." },
 	heading:   "About what you just tried",
-	footer:    "You’re getting this because you tried a Pro feature on freehire.",
+	footer:    "You’re getting this because you tried a Pro feature on AI Job Copilot.",
 	body: body("paywall", `
 {{template "p" (printf "You wanted to %s. It did not run: that is part of Pro, and your account is on the free plan." .Attempt)}}
 {{template "p" "If it is still on your list, Pro unlocks it along with the rest of the AI tools. If something was unclear, or you pressed it by accident, reply and tell me. I read every reply myself."}}
@@ -119,13 +119,13 @@ func writeList(b *strings.Builder, lead string, items []string) {
 	b.WriteString("\n")
 }
 
-const checkoutFeedbackQuestion = "Hi! I’m working on making Freehire better. Was there anything that made you pause before subscribing? If you’re up for sharing, just reply to this email. A sentence is plenty. Thanks!"
+const checkoutFeedbackQuestion = "Hi! I’m working on making AI Job Copilot better. Was there anything that made you pause before subscribing? If you’re up for sharing, just reply to this email. A sentence is plenty. Thanks!"
 
 var checkoutFeedbackSpec = spec{
-	subject:   func(data) string { return "Quick question about Freehire" },
-	preheader: func(data) string { return "I’d love your feedback on Freehire." },
+	subject:   func(data) string { return "Quick question about AI Job Copilot" },
+	preheader: func(data) string { return "I’d love your feedback on AI Job Copilot." },
 	heading:   "A quick question",
-	footer:    "You’re getting this because you started checkout on freehire.",
+	footer:    "You’re getting this because you started checkout on AI Job Copilot.",
 	body:      body("checkout-feedback", `{{template "p" "`+checkoutFeedbackQuestion+`"}}`),
 	text:      func(data) string { return checkoutFeedbackQuestion + "\n" },
 }

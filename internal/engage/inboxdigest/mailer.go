@@ -22,7 +22,7 @@ type Mailer struct {
 
 func NewMailer(from, origin, secret string) *Mailer {
 	origin = strings.TrimRight(origin, "/")
-	return &Mailer{from: emailnotify.From("freehire", from), origin: origin, layout: mailtpl.New(origin), links: emailprefs.NewLinks(secret, origin)}
+	return &Mailer{from: emailnotify.From("AI Job Copilot", from), origin: origin, layout: mailtpl.New(origin), links: emailprefs.NewLinks(secret, origin)}
 }
 
 type entry struct {

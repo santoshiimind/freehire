@@ -72,7 +72,7 @@ func newServer(r Reader, origin string) *mcp.Server {
 		Name:         toolSearchJobs,
 		Annotations:  mcpapp.ReadOnly(),
 		OutputSchema: searchJobsOutputSchema,
-		Description: "Search freehire's job catalogue. Returns OJCP JobPostings, each with " +
+		Description: "Search AI Job Copilot's job catalogue. Returns OJCP JobPostings, each with " +
 			"the application paths it can be applied through and whether an agent can submit " +
 			"unattended. Filters this provider could not honour are named in ignored_params.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in ojcp.SearchInput) (*mcp.CallToolResult, ojcp.SearchJobsResponse, error) {
@@ -169,7 +169,7 @@ func toolError(err error) error {
 		return wireError(jsonrpc.CodeInvalidParams, ojcp.NewError(notFound.Code(), err.Error()))
 	}
 	return wireError(jsonrpc.CodeInternalError,
-		ojcp.NewError(ojcp.ErrorProviderError, "freehire could not answer this request"))
+		ojcp.NewError(ojcp.ErrorProviderError, "AI Job Copilot could not answer this request"))
 }
 
 // wireError packages an OJCP envelope as the `data` of a JSON-RPC error. A payload that

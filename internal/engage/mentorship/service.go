@@ -20,7 +20,7 @@ const (
 
 // The reasons this package cancels a booking on somebody's behalf. They reach the seeker,
 // so they are sentences rather than codes.
-const reasonMentorWithdrew = "the mentor is no longer available on freehire"
+const reasonMentorWithdrew = "the mentor is no longer available on AI Job Copilot"
 
 // CancelledBy names which side ended a session, for the notification and the audit.
 type CancelledBy string

@@ -59,7 +59,7 @@ func (h *buddyHandlers) status(ctx context.Context, userID int64) (buddyStatusRe
 func (h *buddyHandlers) statusTool() assistant.Tool {
 	return assistant.Tool{
 		Name: "buddy_status", Title: "Interview buddy membership", Effect: assistant.EffectReads,
-		Description: "Whether the person is a member of freehire's interview buddy network, and their " +
+		Description: "Whether the person is a member of AI Job Copilot's interview buddy network, and their " +
 			"anonymous handle there. Members are known to each other only by handle. Membership is needed " +
 			"for every mock-interview action.",
 		Schema: assistant.ClosedEmptySchema,
@@ -74,7 +74,7 @@ func (h *buddyHandlers) statusTool() assistant.Tool {
 func (h *buddyHandlers) joinTool() assistant.Tool {
 	return assistant.Tool{
 		Name: "buddy_join", Title: "Join the interview buddy network", Effect: assistant.EffectAdds,
-		Description: "Join freehire's interview buddy network under a generated anonymous handle, or rejoin " +
+		Description: "Join AI Job Copilot's interview buddy network under a generated anonymous handle, or rejoin " +
 			"under the old one. Members can book and host 60-minute mock interviews with each other. " +
 			"Returns the membership status.",
 		Schema: assistant.ClosedEmptySchema,

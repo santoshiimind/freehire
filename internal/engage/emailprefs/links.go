@@ -42,7 +42,7 @@ func NewLinks(secret, origin string) *Links {
 // as the HTML shell's footer does, since SES Trust & Safety found our mail hard to
 // attribute.
 func TextFooter(unsubscribeURL string) string {
-	return "\n--\nThis email is from freehire, the job search service. You get it because you have a freehire account and these notifications are on.\nUnsubscribe: " + unsubscribeURL + "\n"
+	return "\n--\nThis email is from AI Job Copilot, the job search service. You get it because you have an AI Job Copilot account and these notifications are on.\nUnsubscribe: " + unsubscribeURL + "\n"
 }
 
 // For returns the preference URL for one recipient and one group of mail. It fails

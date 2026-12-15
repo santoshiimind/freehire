@@ -86,7 +86,7 @@ func (h *authHandlers) resolveAuthorizeResource(c *fiber.Ctx, params *authorizeP
 	if err != nil {
 		return true, redirectToClient(c, params.RedirectURI, url.Values{
 			"error":             {"invalid_target"},
-			"error_description": {"resource is not a freehire MCP endpoint"},
+			"error_description": {"resource is not an AI Job Copilot MCP endpoint"},
 			"state":             {params.State},
 		})
 	}
@@ -274,12 +274,12 @@ func oauthConsentPage(clientName, email, origin string, params authorizeParams) 
 		hidden = append(hidden, hiddenField{"resource", resourceURI(origin, params.Resource)})
 	}
 	return renderConsentScreen(consentScreen{
-		Title:       clientName + " wants to access your freehire account",
+		Title:       clientName + " wants to access your AI Job Copilot account",
 		SignedIn:    email,
 		Allows:      bearerAllows,
 		Denies:      bearerDenies,
 		Destination: redirectDestination(params.RedirectURI),
-		Caution:     clientName + " chose its own name; freehire has not verified it. Allow only if you started this connection yourself.",
+		Caution:     clientName + " chose its own name; AI Job Copilot has not verified it. Allow only if you started this connection yourself.",
 		Action:      "/api/v1/oauth/authorize",
 		Hidden:      hidden,
 		Origin:      origin,

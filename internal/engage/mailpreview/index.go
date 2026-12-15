@@ -31,7 +31,7 @@ var indexTemplate = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>freehire — email previews</title>
+<title>AI Job Copilot — email previews</title>
 <style>
   :root { color-scheme: light; }
   body {
@@ -62,7 +62,7 @@ var indexTemplate = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 <body>
 <h1>Email previews</h1>
 <p class="lede">
-  Every mail freehire sends, rendered from the real templates against sample data.
+  Every mail AI Job Copilot sends, rendered from the real templates against sample data.
   Regenerate with <code>make mail-preview</code>.
 </p>
 

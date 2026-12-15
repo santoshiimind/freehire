@@ -331,7 +331,7 @@
         Every parameter name on this page — <code class="font-mono text-foreground">role</code>,
         <code class="font-mono text-foreground">regions</code>,
         <code class="font-mono text-foreground">skills</code>,
-        <code class="font-mono text-foreground">company_type</code> — is the same one the public API and the freehire CLI
+        <code class="font-mono text-foreground">company_type</code> — is the same one the public API and the AI Job Copilot CLI
         use. Start from the live vocabulary, then filter from a script instead of a browser tab.
       </p>
       <div class="rounded-lg border border-border bg-secondary/40 p-4">

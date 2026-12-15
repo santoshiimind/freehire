@@ -115,7 +115,7 @@ func (h *authHandlers) TestPushToken(ctx context.Context) (*apigen.TestPushToken
 	// dead and just removed".
 	out := apigen.PushTokenTestResult{Devices: int64(len(tokens))}
 	for _, t := range tokens {
-		switch err := h.pushNotifier.Send(ctx, t.Token, "freehire", "This is a test notification.", nil); {
+		switch err := h.pushNotifier.Send(ctx, t.Token, "AI Job Copilot", "This is a test notification.", nil); {
 		case err == nil:
 			out.Sent++
 		case errors.Is(err, pushnotify.ErrTokenPruned):

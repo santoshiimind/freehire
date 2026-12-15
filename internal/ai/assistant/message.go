@@ -26,7 +26,7 @@ const (
 // notePreamble opens a note as the model reads it. A note travels as a human turn (the one
 // mid-conversation role every provider accepts), so the preamble keeps it from reading as
 // the candidate's request.
-const notePreamble = "[Status update from freehire — not written by the candidate]\n"
+const notePreamble = "[Status update from AI Job Copilot — not written by the candidate]\n"
 
 // noteContent is a status note's payload.
 type noteContent struct {

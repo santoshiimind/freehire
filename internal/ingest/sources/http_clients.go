@@ -61,7 +61,7 @@ func newClientWithProxy(proxy *url.URL) *Client {
 		// given to trusted, curated providers — never the link-following path.
 		httpClient:   safehttp.NewClientWithProxy(15*time.Second, proxy),
 		streamClient: safehttp.NewClientWithProxy(streamTimeout, proxy),
-		userAgent:    "freehire/0.1 (+https://freehire.me)",
+		userAgent:    "AI Job Copilot/0.1 (+https://freehire.me)",
 		maxRetries:   2,
 		retryDelay:   500 * time.Millisecond,
 		backoff:      newHostBackoff(hostBackoffBase, hostBackoffMax),
@@ -145,7 +145,7 @@ func withUserAgent(c HTTPClient, ua string) HTTPClient {
 // compatibleUserAgent is the project's own identity in browser-compatible form, for an edge that
 // refuses any string not starting with a browser token (OCC Mundial) yet does not ask for a
 // browser. It still names us, so prefer it to BrowserUserAgent wherever it is enough.
-const compatibleUserAgent = "Mozilla/5.0 (compatible; freehire/0.1; +https://freehire.me)"
+const compatibleUserAgent = "Mozilla/5.0 (compatible; AI Job Copilot/0.1; +https://freehire.me)"
 
 // NewCompatibleUAClient is NewClient with compatibleUserAgent — same guarded transport, same
 // retry budget, same everything else. Exported for cmd/harvest-boards, whose probes meet the

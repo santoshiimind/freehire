@@ -26,7 +26,7 @@ var campaigns = map[string]Campaign{
 		Preheader: "A room of people job hunting right now — and me, answering.",
 		Heading:   "Join a community of job seekers",
 		body: body("discord-invite", `
-{{template "p" "Hi — short one. freehire has a Discord, and I’d like you in it."}}
+{{template "p" "Hi — short one. AI Job Copilot has a Discord, and I’d like you in it."}}
 {{template "p" "It is where the questions go now. A filter that misbehaves, a company board we don’t cover yet, a posting that smells fake, a feature you wish existed — ask there and I answer myself. The whole project is open source, so there is nothing about how it works that is off limits to ask."}}
 {{template "lead" "And it isn’t only me on the other end."}}
 {{template "p" "It is a community of job seekers, and what we do there is share how the search is actually going: what got a reply and what got silence, a CV rewritten until it started landing interviews, what a company’s interview loop really looks like, what the offer came in at. I share mine too — I am reading the same market you are."}}
@@ -34,7 +34,7 @@ var campaigns = map[string]Campaign{
 {{template "icon-button" (mailIconLink .DiscordURL "Join the Discord" .DiscordIcon)}}
 {{template "muted" "It’s free, it’s small, and lurking is fine. If you’d rather just tell me something, reply to this — I read every one."}}`),
 		text: func(string) string {
-			return "Hi — short one. freehire has a Discord, and I'd like you in it.\n\n" +
+			return "Hi — short one. AI Job Copilot has a Discord, and I'd like you in it.\n\n" +
 				"It is where the questions go now. A filter that misbehaves, a company board we don't cover\n" +
 				"yet, a posting that smells fake, a feature you wish existed — ask there and I answer myself.\n" +
 				"The whole project is open source, so there is nothing about how it works that is off limits\n" +
@@ -50,7 +50,7 @@ var campaigns = map[string]Campaign{
 				"Join the Discord: " + mailtpl.DiscordURL + "\n\n" +
 				"It's free, it's small, and lurking is fine. If you'd rather just tell me something, reply to\n" +
 				"this — I read every one.\n\n" +
-				"— Ilya Strelov, building freehire\n" + mailtpl.LinkedInURL + "\n"
+				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 		},
 	},
 
@@ -86,7 +86,7 @@ var campaigns = map[string]Campaign{
 				"Find your interview buddies: " + base + "/features/interview-buddies\n\n" +
 				"It's new, so the network is small and grows with every person who joins. If you'd rather\n" +
 				"just tell me what you think, reply — I read every one.\n\n" +
-				"— Ilya Strelov, building freehire\n" + mailtpl.LinkedInURL + "\n"
+				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 		},
 	},
 
@@ -96,20 +96,20 @@ var campaigns = map[string]Campaign{
 	"brazil-brl": {
 		// Name is the ledger key: renaming it would mail the audience a second time.
 		Name:      "brazil-brl",
-		Subject:   "Agora dá para pagar o freehire em reais",
+		Subject:   "Agora dá para pagar o AI Job Copilot em reais",
 		Preheader: "Cartões brasileiros funcionam: Pro por R$29 por mês.",
 		Heading:   "Agora aceitamos reais",
 		Timezones: brazilTimezones,
 		body: body("brazil-brl", `
 {{template "p" "Oi — uma notícia rápida."}}
-{{template "p" "Até agora, quem tentava assinar o freehire com um cartão brasileiro tinha o pagamento recusado. A culpa era nossa: cobrávamos só em dólar, e cartões emitidos no Brasil não aceitavam."}}
+{{template "p" "Até agora, quem tentava assinar o AI Job Copilot com um cartão brasileiro tinha o pagamento recusado. A culpa era nossa: cobrávamos só em dólar, e cartões emitidos no Brasil não aceitavam."}}
 {{template "lead" "Isso acabou. O pagamento agora é em reais."}}
 {{template "p" "O Pro custa R$29 por mês ou R$279 por ano. Na página de planos o preço ainda aparece em dólar, mas no pagamento o valor aparece e é cobrado em reais."}}
 {{template "button" (mailLink .PricingURL "Ver os planos")}}
 {{template "muted" "Se você tentou pagar antes e não conseguiu, desculpe pelo transtorno. Se algo der errado agora, é só responder este e-mail — eu leio todos."}}`),
 		text: func(base string) string {
 			return "Oi — uma notícia rápida.\n\n" +
-				"Até agora, quem tentava assinar o freehire com um cartão brasileiro tinha o pagamento\n" +
+				"Até agora, quem tentava assinar o AI Job Copilot com um cartão brasileiro tinha o pagamento\n" +
 				"recusado. A culpa era nossa: cobrávamos só em dólar, e cartões emitidos no Brasil não\n" +
 				"aceitavam.\n\n" +
 				"Isso acabou. O pagamento agora é em reais.\n\n" +
@@ -118,7 +118,7 @@ var campaigns = map[string]Campaign{
 				"Ver os planos: " + base + "/pricing\n\n" +
 				"Se você tentou pagar antes e não conseguiu, desculpe pelo transtorno. Se algo der errado\n" +
 				"agora, é só responder este e-mail — eu leio todos.\n\n" +
-				"— Ilya Strelov, building freehire\n" + mailtpl.LinkedInURL + "\n"
+				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 		},
 	},
 	// The Data plan letter tells the plan's holders that the public job reads stopped carrying the
@@ -132,8 +132,8 @@ var campaigns = map[string]Campaign{
 		Heading:      "Original job links moved to /data/jobs",
 		DataPlanOnly: true,
 		body: body("data-plan-endpoints", `
-{{template "p" "Hi — a change to the freehire API that touches your integration."}}
-{{template "p" "Job reads on the public API (/jobs, /jobs/search, /jobs/{slug}, company jobs and the MCP server) no longer carry the employer’s own link: url is empty and source_url is gone wherever apply_url, the freehire redirect to the same page, is set. Adzuna postings keep url, since it is Adzuna’s own page."}}
+{{template "p" "Hi — a change to the AI Job Copilot API that touches your integration."}}
+{{template "p" "Job reads on the public API (/jobs, /jobs/search, /jobs/{slug}, company jobs and the MCP server) no longer carry the employer’s own link: url is empty and source_url is gone wherever apply_url, the AI Job Copilot redirect to the same page, is set. Adzuna postings keep url, since it is Adzuna’s own page."}}
 {{template "lead" "Your Data plan keeps both, on two new endpoints."}}
 {{template "p" "GET /api/v1/data/jobs/search and GET /api/v1/data/jobs/{slug} take the same parameters and return the same shape as /jobs/search and /jobs/{slug}, with url and source_url filled in. Call them with the same API key."}}
 {{template "p" "Your 6,000 requests a minute now apply on these endpoints, counted on their own. Everywhere else your key gets the API plan’s 1,200. The daily catalogue export is unchanged and still carries url."}}
@@ -141,10 +141,10 @@ var campaigns = map[string]Campaign{
 {{template "button" (mailLink .DataDocsURL "Read the Data plan reference")}}
 {{template "muted" "Something breaks or you need more time? Reply to this — I read every one."}}`),
 		text: func(base string) string {
-			return "Hi — a change to the freehire API that touches your integration.\n\n" +
+			return "Hi — a change to the AI Job Copilot API that touches your integration.\n\n" +
 				"Job reads on the public API (/jobs, /jobs/search, /jobs/{slug}, company jobs and the MCP\n" +
 				"server) no longer carry the employer's own link: url is empty and source_url is gone wherever\n" +
-				"apply_url, the freehire redirect to the same page, is set. Adzuna postings keep url, since it\n" +
+				"apply_url, the AI Job Copilot redirect to the same page, is set. Adzuna postings keep url, since it\n" +
 				"is Adzuna's own page.\n\n" +
 				"Your Data plan keeps both, on two new endpoints.\n\n" +
 				"GET /api/v1/data/jobs/search and GET /api/v1/data/jobs/{slug} take the same parameters and\n" +
@@ -157,7 +157,7 @@ var campaigns = map[string]Campaign{
 				"changes for you.\n\n" +
 				"Read the Data plan reference: " + base + "/docs/api/data\n\n" +
 				"Something breaks or you need more time? Reply to this — I read every one.\n\n" +
-				"— Ilya Strelov, building freehire\n" + mailtpl.LinkedInURL + "\n"
+				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 		},
 	},
 	// The API plan letter: the same change as data-plan-endpoints, for the API plan, which got the
@@ -171,8 +171,8 @@ var campaigns = map[string]Campaign{
 		Heading:     "Original job links moved to /data/jobs",
 		APIPlanOnly: true,
 		body: body("api-plan-endpoints", `
-{{template "p" "Hi — a change to the freehire API that touches your integration."}}
-{{template "p" "Job reads on the public API (/jobs, /jobs/search, /jobs/{slug}, company jobs and the MCP server) no longer carry the employer’s own link: url is empty and source_url is gone wherever apply_url, the freehire redirect to the same page, is set. Adzuna postings keep url, since it is Adzuna’s own page."}}
+{{template "p" "Hi — a change to the AI Job Copilot API that touches your integration."}}
+{{template "p" "Job reads on the public API (/jobs, /jobs/search, /jobs/{slug}, company jobs and the MCP server) no longer carry the employer’s own link: url is empty and source_url is gone wherever apply_url, the AI Job Copilot redirect to the same page, is set. Adzuna postings keep url, since it is Adzuna’s own page."}}
 {{template "lead" "Your API plan keeps both, on two new endpoints."}}
 {{template "p" "GET /api/v1/data/jobs/search and GET /api/v1/data/jobs/{slug} take the same parameters and return the same shape as /jobs/search and /jobs/{slug}, with url and source_url filled in. Call them with the same API key."}}
 {{template "p" "They are counted on their own: 1,200 requests a minute there, apart from the 1,200 your key gets everywhere else."}}
@@ -180,10 +180,10 @@ var campaigns = map[string]Campaign{
 {{template "button" (mailLink .DataDocsURL "Read the reference")}}
 {{template "muted" "Something breaks or you need more time? Reply to this — I read every one."}}`),
 		text: func(base string) string {
-			return "Hi — a change to the freehire API that touches your integration.\n\n" +
+			return "Hi — a change to the AI Job Copilot API that touches your integration.\n\n" +
 				"Job reads on the public API (/jobs, /jobs/search, /jobs/{slug}, company jobs and the MCP\n" +
 				"server) no longer carry the employer's own link: url is empty and source_url is gone wherever\n" +
-				"apply_url, the freehire redirect to the same page, is set. Adzuna postings keep url, since it\n" +
+				"apply_url, the AI Job Copilot redirect to the same page, is set. Adzuna postings keep url, since it\n" +
 				"is Adzuna's own page.\n\n" +
 				"Your API plan keeps both, on two new endpoints.\n\n" +
 				"GET /api/v1/data/jobs/search and GET /api/v1/data/jobs/{slug} take the same parameters and\n" +
@@ -195,7 +195,7 @@ var campaigns = map[string]Campaign{
 				"changes for you.\n\n" +
 				"Read the reference: " + base + "/docs/api/data\n\n" +
 				"Something breaks or you need more time? Reply to this — I read every one.\n\n" +
-				"— Ilya Strelov, building freehire\n" + mailtpl.LinkedInURL + "\n"
+				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 		},
 	},
 }

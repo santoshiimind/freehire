@@ -62,7 +62,7 @@ func TestSendFillsTheEnvelopeAndKeepsTheBody(t *testing.T) {
 	if m.To != "reader@example.test" || m.ReplyTo != "ilya@freehire.me" {
 		t.Errorf("To/ReplyTo = %q / %q, want the recipient and the human inbox", m.To, m.ReplyTo)
 	}
-	if !strings.Contains(m.From, "Ilya from freehire") || !strings.Contains(m.From, "notifications@freehire.me") {
+	if !strings.Contains(m.From, "Ilya from AI Job Copilot") || !strings.Contains(m.From, "notifications@freehire.me") {
 		t.Errorf("From = %q, want a person's name over the sending address", m.From)
 	}
 	if m.Group != emailprefs.GroupNews || m.UnsubscribeURL != unsubscribe {

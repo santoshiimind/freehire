@@ -95,7 +95,7 @@ func TestDataAICategoriesAreVocabulary(t *testing.T) {
 
 func TestDigestTitle(t *testing.T) {
 	d := Digest{Day: day("2026-09-08"), Theme: themeRemote}
-	if got, want := d.Title(), "Most viewed remote jobs on freehire — 8 September 2026"; got != want {
+	if got, want := d.Title(), "Most viewed remote jobs on AI Job Copilot — 8 September 2026"; got != want {
 		t.Errorf("Title = %q, want %q", got, want)
 	}
 }

@@ -70,7 +70,7 @@ func newCatalogueServer(r Reader, origin, instructions string, next nextHints) *
 	addCatalogueTool(server, &mcp.Tool{
 		Name:  toolSearchJobs,
 		Title: "Search jobs",
-		Description: "Search freehire's catalogue of IT job postings. Use for any question " +
+		Description: "Search AI Job Copilot's catalogue of IT job postings. Use for any question " +
 			"about which jobs are open — by technology, seniority, location, pay or employer. " +
 			"Returns a short preview of each posting. A role has several names: join two or three " +
 			"in one query with OR, e.g. title:SRE OR title:\"site reliability\". Location, work " +
@@ -109,7 +109,7 @@ func newCatalogueServer(r Reader, origin, instructions string, next nextHints) *
 	addCatalogueTool(server, &mcp.Tool{
 		Name:  toolGetCompany,
 		Title: "Read one employer",
-		Description: "Read what freehire holds about one employer by the slug a result " +
+		Description: "Read what AI Job Copilot holds about one employer by the slug a result " +
 			"carries: what they do, which industries they are in, where they are based, and how " +
 			"many postings they have open.",
 		Annotations: ReadOnly(),
@@ -128,7 +128,7 @@ func newCatalogueServer(r Reader, origin, instructions string, next nextHints) *
 // With no origin it is the name alone: an icon is a URL the client fetches, and a path with
 // no host is one it cannot.
 func Identity(name, version, origin string) *mcp.Implementation {
-	id := &mcp.Implementation{Name: name, Title: "freehire", Version: version}
+	id := &mcp.Implementation{Name: name, Title: "AI Job Copilot", Version: version}
 	origin = strings.TrimSuffix(origin, "/")
 	if origin == "" {
 		return id
@@ -161,7 +161,7 @@ func toolResult[T any](out T, err error) (*mcp.CallToolResult, T, error) {
 
 	var zero T
 	var notFound NotFoundError
-	message := "freehire could not answer this request"
+	message := "AI Job Copilot could not answer this request"
 	if errors.As(err, &notFound) {
 		message = notFound.Error() + "; search for it instead"
 	}

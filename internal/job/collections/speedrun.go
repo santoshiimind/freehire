@@ -18,7 +18,7 @@ const speedrunSourceTag = "freehire"
 
 // speedrunUserAgent names us to the directory. Required: the network fails Go's default
 // `Go-http-client/2.0` with a bare 500. Matches the liveness prober's agent string.
-const speedrunUserAgent = "freehire/0.1 (+https://freehire.me)"
+const speedrunUserAgent = "AI Job Copilot/0.1 (+https://freehire.me)"
 
 // speedrunPageLimit bounds the walk, since a malformed or hostile response could report an
 // unbounded page count.

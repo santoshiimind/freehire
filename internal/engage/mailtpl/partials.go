@@ -46,7 +46,7 @@ var partials = template.Must(template.New("partials").Funcs(funcs).Parse(`
     <td valign="middle">
       <div class="m-ink" style="font-size:14px;font-weight:600;color:` + colorInk + `;">Ilya Strelov</div>
       <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">
-        building freehire ·
+        building AI Job Copilot ·
         <a href="{{.LinkedInURL}}" class="m-muted" style="color:` + colorMuted + `;text-decoration:none;"><img src="{{.LinkedInIcon}}" width="14" height="14" alt="" class="m-logo" style="vertical-align:-2px;border:0;padding-right:4px;">LinkedIn</a>
       </div>
     </td>

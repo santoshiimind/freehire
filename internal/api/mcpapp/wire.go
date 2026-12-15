@@ -38,7 +38,7 @@ type JobSummary struct {
 	PostedAt        string `json:"posted_at,omitempty" jsonschema:"RFC3339 UTC"`
 	// FirstSeenAt stands in for the index's reality class, which is frozen at push time and
 	// goes stale; this cannot. get_job computes the live verdict (see AGENTS.md).
-	FirstSeenAt string `json:"first_seen_at,omitempty" jsonschema:"RFC3339 UTC; when freehire first saw this posting — a posted_at far newer than this means the date was refreshed"`
+	FirstSeenAt string `json:"first_seen_at,omitempty" jsonschema:"RFC3339 UTC; when AI Job Copilot first saw this posting — a posted_at far newer than this means the date was refreshed"`
 	// Summary is the search index's truncated preview, never the full body; get_job reads
 	// the full body of the one posting a person picked.
 	Summary string `json:"summary,omitempty" jsonschema:"a short preview, not the full description"`
@@ -46,10 +46,10 @@ type JobSummary struct {
 	// a posting repeated without its source reads as though freehire were the employer. The
 	// employer's own link is not served here; the paid API plans' /data/jobs REST endpoints carry it.
 	Source string `json:"source" jsonschema:"the job board this posting was collected from"`
-	URL    string `json:"url" jsonschema:"the posting's page on freehire"`
+	URL    string `json:"url" jsonschema:"the posting's page on AI Job Copilot"`
 	// ApplyURL is the link to hand a person who wants to apply: it counts the click and sends
 	// them to the employer.
-	ApplyURL string `json:"apply_url,omitempty" jsonschema:"the link to give a person who wants to apply; it opens the employer's application. Absent when the posting takes applications on freehire itself — use url then"`
+	ApplyURL string `json:"apply_url,omitempty" jsonschema:"the link to give a person who wants to apply; it opens the employer's application. Absent when the posting takes applications on AI Job Copilot itself — use url then"`
 }
 
 // SearchJobsResult is what search_jobs answers.
@@ -65,7 +65,7 @@ type SearchJobsResult struct {
 	// TotalIsLowerBound: the total is "this many and maybe more", not a count.
 	TotalIsLowerBound bool `json:"total_is_lower_bound,omitempty" jsonschema:"true: total is a minimum, not a count — say 'at least', never 'of N'"`
 	// Next is one sentence naming what else freehire can do with these results (nextHints).
-	Next string `json:"next,omitempty" jsonschema:"what else freehire can do with these results"`
+	Next string `json:"next,omitempty" jsonschema:"what else AI Job Copilot can do with these results"`
 }
 
 // JobResult is one posting in full: the summary plus what only a chosen posting is worth
@@ -97,11 +97,11 @@ type JobResult struct {
 	Reality    string `json:"reality,omitempty" jsonschema:"fresh, stale or likely-evergreen: whether the posting looks like a live opening, judged from its age and repost history"`
 	// FakeFreshness is a pointer for the reason the salary fields are: once reality was
 	// computed, a computed false must reach the wire, distinct from a lookup that failed.
-	FakeFreshness *bool    `json:"fake_freshness,omitempty" jsonschema:"true when the posted date is recent but freehire has seen the posting for 90 days or more; present whenever reality is"`
+	FakeFreshness *bool    `json:"fake_freshness,omitempty" jsonschema:"true when the posted date is recent but AI Job Copilot has seen the posting for 90 days or more; present whenever reality is"`
 	GhostLevel    string   `json:"ghost_level,omitempty" jsonschema:"possible or likely: observed signs that the posting is not being actively filled; absent when there is too little evidence"`
 	GhostCriteria []string `json:"ghost_criteria,omitempty" jsonschema:"the signs behind ghost_level: evergreen_posting, ats_absent (gone from the employer's own board), silent_applications, user_reports"`
 	// Next is one sentence naming what else freehire can do with this posting (nextHints).
-	Next string `json:"next,omitempty" jsonschema:"what else freehire can do with this posting"`
+	Next string `json:"next,omitempty" jsonschema:"what else AI Job Copilot can do with this posting"`
 }
 
 // Requirement is one stated requirement and whether it is binding.
@@ -116,7 +116,7 @@ type CompanySummary struct {
 	Name     string `json:"name"`
 	Tagline  string `json:"tagline,omitempty"`
 	OpenJobs int    `json:"open_jobs" jsonschema:"how many postings this employer has open right now"`
-	URL      string `json:"url" jsonschema:"the employer's page on freehire"`
+	URL      string `json:"url" jsonschema:"the employer's page on AI Job Copilot"`
 }
 
 // SearchCompaniesResult is what search_companies answers.
@@ -153,7 +153,7 @@ const (
 type JobOpenState struct {
 	Slug       string `json:"slug"`
 	Status     string `json:"status" jsonschema:"open, closed or not_found"`
-	ClosedAt   string `json:"closed_at,omitempty" jsonschema:"RFC3339 UTC; when freehire saw the posting close"`
+	ClosedAt   string `json:"closed_at,omitempty" jsonschema:"RFC3339 UTC; when AI Job Copilot saw the posting close"`
 	LastSeenAt string `json:"last_seen_at,omitempty" jsonschema:"RFC3339 UTC; when a re-crawl last confirmed the posting live"`
 }
 

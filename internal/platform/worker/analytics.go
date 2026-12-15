@@ -25,7 +25,7 @@ func AnalyticsPool(ctx context.Context, primary *pgxpool.Pool) (*pgxpool.Pool, e
 	reader, err := database.Connect(ctx, dsn, func(c *pgxpool.Config) {
 		c.MaxConns = 2
 		c.MinConns = 0
-		c.ConnConfig.RuntimeParams["application_name"] = "freehire-" + workerJob() + "-analytics"
+		c.ConnConfig.RuntimeParams["application_name"] = "AI Job Copilot-" + workerJob() + "-analytics"
 		c.ConnConfig.RuntimeParams["default_transaction_read_only"] = "on"
 		c.ConnConfig.RuntimeParams["work_mem"] = "256MB"
 		c.ConnConfig.RuntimeParams["statement_timeout"] = "1800000"

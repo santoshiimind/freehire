@@ -56,7 +56,7 @@ type noticeScreen struct {
 var (
 	bearerAllows = []string{
 		"Search jobs and read your profile, CV and tracked applications.",
-		"Read the mail in your freehire inbox.",
+		"Read the mail in your AI Job Copilot inbox.",
 		"Make changes as you: save and track jobs, edit your profile and CV.",
 		"Use your plan's daily AI allowances, such as the assistant.",
 	}
@@ -110,7 +110,7 @@ const consentLayout = `{{define "page"}}<!doctype html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{{.Title}}</title><link rel="icon" href="/favicon.svg"><style>` + consentCSS + `</style></head>
 <body>
 <main class="card">
-  <div class="brand"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M256 56C366.457 56 456 145.543 456 256C456 366.457 366.457 456 256 456C145.543 456 56 366.457 56 256C56 145.543 145.543 56 256 56ZM256 166L346 256L256 346L166 256L256 166Z"/></svg><span>freehire</span></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M256 56C366.457 56 456 145.543 456 256C456 366.457 366.457 456 256 456C145.543 456 56 366.457 56 256C56 145.543 145.543 56 256 56ZM256 166L346 256L256 346L166 256L256 166Z"/></svg><span>AI Job Copilot</span></div>
   <div class="body">
     <div class="lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
     <h1>{{.Title}}</h1>
@@ -134,7 +134,7 @@ const consentContent = `{{define "content"}}{{if .SignedIn}}    <p class="who">S
 {{end}}      <button type="submit" name="decision" value="deny">Cancel</button>
       <button type="submit" name="decision" value="allow" class="primary">Connect</button>
     </form>
-    <p class="foot">You can disconnect at any time. See the freehire <a href="{{.Origin}}/privacy">privacy policy</a> and <a href="{{.Origin}}/terms">terms</a>.</p>
+    <p class="foot">You can disconnect at any time. See the AI Job Copilot <a href="{{.Origin}}/privacy">privacy policy</a> and <a href="{{.Origin}}/terms">terms</a>.</p>
 {{end}}`
 
 const noticeContent = `{{define "content"}}    <p class="msg">{{.Message}}</p>

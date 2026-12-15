@@ -183,7 +183,7 @@ func (n emailCopy) renderOne(m ReminderMessage, unsubscribe string) (subject, ht
 		Preheader:      "A job you saved is still open",
 		Heading:        "Still interested?",
 		Content:        template.HTML(content.String()), //nolint:gosec // rendered by the trusted template above, which escaped both fields in context
-		Footer:         "You’re getting this because you saved this job on freehire.",
+		Footer:         "You’re getting this because you saved this job on AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 
@@ -213,7 +213,7 @@ func (n emailCopy) renderBatch(ms []ReminderMessage, unsubscribe string) (subjec
 		Preheader:      fmt.Sprintf("%d jobs you saved are still open", len(ms)),
 		Heading:        fmt.Sprintf("%d saved jobs are still open", len(ms)),
 		Content:        template.HTML(content.String()), //nolint:gosec // rendered by the trusted template above, which escaped every field in context
-		Footer:         "You’re getting this because you saved these jobs on freehire.",
+		Footer:         "You’re getting this because you saved these jobs on AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 

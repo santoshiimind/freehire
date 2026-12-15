@@ -76,7 +76,7 @@ func (m *Mailer) Send(ctx context.Context, c Campaign, userID int64, to string) 
 		Preheader:      c.Preheader,
 		Heading:        c.Heading,
 		Content:        template.HTML(body.String()), //nolint:gosec // trusted templates over package constants; no user data reaches them
-		Footer:         "You’re getting this because you signed up for freehire.",
+		Footer:         "You’re getting this because you signed up for AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 	return m.Mailer.Send(ctx, to, unsubscribe, emailnotify.Message{

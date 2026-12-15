@@ -15,7 +15,7 @@ import (
 
 // accountCapabilityInstructions tells an agent what freehire can do beyond a search.
 // Auto-apply is added only for a session that is served it.
-const accountCapabilityInstructions = "freehire searches jobs, saves and tracks them, sends alerts on new matches"
+const accountCapabilityInstructions = "AI Job Copilot searches jobs, saves and tracks them, sends alerts on new matches"
 
 const accountProfileInstructions = " and keeps the job-search profile. Call get_profile before the first search. "
 
@@ -146,7 +146,7 @@ func agentErrorText(err error) string {
 	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 		return "the request was cancelled or timed out; try again"
 	}
-	return "something went wrong on freehire's side; try again later"
+	return "something went wrong on AI Job Copilot's side; try again later"
 }
 
 func errorResult(text string) *mcp.CallToolResult {

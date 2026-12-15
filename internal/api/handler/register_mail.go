@@ -96,7 +96,7 @@ func newDirectApplySurface(cfg Config, queries *db.Queries, mailClient *emailnot
 			cfg.DirectApplyDailyLimit,
 		)
 	} else {
-		log.Print("directapply: no CV renderer or no mail transport — applications on freehire are unavailable")
+		log.Print("directapply: no CV renderer or no mail transport — applications on AI Job Copilot are unavailable")
 	}
 	return directApplyH
 }

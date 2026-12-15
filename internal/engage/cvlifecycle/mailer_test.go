@@ -54,7 +54,7 @@ func TestMailer_TagsEveryLetter(t *testing.T) {
 		if !strings.HasPrefix(m.UnsubscribeURL, "https://freehire.me/") || !strings.Contains(m.Text, m.UnsubscribeURL) || !strings.Contains(m.HTML, m.UnsubscribeURL) {
 			t.Errorf("step %d: one-click unsubscribe link %q missing or not in both parts", l.Step, m.UnsubscribeURL)
 		}
-		if m.To != "reader@example.test" || m.ReplyTo != "ilya@freehire.me" || !strings.Contains(m.From, "Ilya from freehire") {
+		if m.To != "reader@example.test" || m.ReplyTo != "ilya@freehire.me" || !strings.Contains(m.From, "Ilya from AI Job Copilot") {
 			t.Errorf("step %d: envelope %q / %q / %q", l.Step, m.From, m.To, m.ReplyTo)
 		}
 		if !strings.Contains(m.HTML, mailtpl.LinkedInURL) || !strings.Contains(m.Text, mailtpl.LinkedInURL) {
@@ -166,7 +166,7 @@ func TestCheckoutFeedbackAsksForAReply(t *testing.T) {
 		t.Fatal(err)
 	}
 	message := sender.msgs[0]
-	if message.Subject != "Quick question about Freehire" || message.Campaign != "checkout-feedback" || message.ReplyTo != "ilya@freehire.me" {
+	if message.Subject != "Quick question about AI Job Copilot" || message.Campaign != "checkout-feedback" || message.ReplyTo != "ilya@freehire.me" {
 		t.Fatalf("unexpected checkout feedback envelope: %q / %q / %q", message.Subject, message.Campaign, message.ReplyTo)
 	}
 	for _, body := range []string{message.HTML, message.Text} {

@@ -17,7 +17,7 @@ func (h *assistantHandlers) dictionaryMCPTools() []assistant.Tool {
 		Title:  "Suggest a dictionary term",
 		Effect: assistant.EffectAdds,
 		Description: "Request review of a missing specialization, skill or company industry, " +
-			"as on freehire's dictionary page. This records a suggestion, not a new working filter " +
+			"as on AI Job Copilot's dictionary page. This records a suggestion, not a new working filter " +
 			"or a vacancy. Existing terms and aliases are refused. Repeated requests share the " +
 			"existing queue entry and increase request_count; status is the entry's review state. " +
 			"Use for a specialization, skill or industry the user wanted to filter by but the " +

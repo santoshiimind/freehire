@@ -217,7 +217,7 @@ func (h *telegramHandlers) processTelegramContribution(chatID int64, rawURL stri
 
 	userID, err := h.queries.GetUserIDByTelegramChat(ctx, chatID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		h.sendTelegram(ctx, chatID, "🔗 Link your freehire account first (Settings → Telegram on the site), then send board links here.")
+		h.sendTelegram(ctx, chatID, "🔗 Link your AI Job Copilot account first (Settings → Telegram on the site), then send board links here.")
 		return
 	}
 	if err != nil {

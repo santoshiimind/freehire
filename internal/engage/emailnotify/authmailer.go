@@ -41,19 +41,19 @@ type codeMail struct {
 const codeTTLMinutes = 15
 
 var verificationHTML = template.Must(mailtpl.Partials().New("verify").Parse(`
-{{template "p" "Welcome to freehire. Confirm your email address with this code:"}}
+{{template "p" "Welcome to AI Job Copilot. Confirm your email address with this code:"}}
 {{template "code" .Code}}
 {{template "muted" (printf "The code expires in %d minutes." .Minutes)}}
 `))
 
 var resetHTML = template.Must(mailtpl.Partials().New("reset").Parse(`
-{{template "p" "Someone asked to reset the password on this freehire account. Use this code to set a new one:"}}
+{{template "p" "Someone asked to reset the password on this AI Job Copilot account. Use this code to set a new one:"}}
 {{template "code" .Code}}
 {{template "muted" (printf "The code expires in %d minutes." .Minutes)}}
 `))
 
 var emailChangeHTML = template.Must(mailtpl.Partials().New("email-change").Parse(`
-{{template "p" "Someone asked to move a freehire account to this address. Confirm it with this code:"}}
+{{template "p" "Someone asked to move an AI Job Copilot account to this address. Confirm it with this code:"}}
 {{template "code" .Code}}
 {{template "muted" (printf "The code expires in %d minutes." .Minutes)}}
 `))
@@ -61,7 +61,7 @@ var emailChangeHTML = template.Must(mailtpl.Partials().New("email-change").Parse
 // emailChangedHTML carries no code and never names the new address: the old mailbox may
 // no longer be the member's, and telling it where the account went would hand that over.
 var emailChangedHTML = template.Must(mailtpl.Partials().New("email-changed").Parse(`
-{{template "p" "The email address on your freehire account was just changed, so we will no longer write to this one."}}
+{{template "p" "The email address on your AI Job Copilot account was just changed, so we will no longer write to this one."}}
 {{template "p" "If you did this, there is nothing else to do."}}
 {{template "muted" "If you did not, write to hello@aijobcopilot.in from this address and we will help you get the account back."}}
 `))
@@ -74,10 +74,10 @@ var employerClaimHTML = template.Must(mailtpl.Partials().New("employer-claim").P
 
 // SendVerificationCode mails a sign-up verification code.
 func (m *AuthMailer) SendVerificationCode(ctx context.Context, email, code string) error {
-	return m.send(ctx, email, "Confirm your freehire email", verificationHTML, code, mailtpl.Body{
-		Preheader: "Your freehire confirmation code",
+	return m.send(ctx, email, "Confirm your AI Job Copilot email", verificationHTML, code, mailtpl.Body{
+		Preheader: "Your AI Job Copilot confirmation code",
 		Heading:   "Confirm your email address",
-		Footer:    "If you did not create a freehire account, ignore this message — an account is never created without the code.",
+		Footer:    "If you did not create an AI Job Copilot account, ignore this message — an account is never created without the code.",
 	},
 		"Confirm your email address with this code: "+code+
 			"\nIt expires in 15 minutes. If you did not create an account, ignore this message.")
@@ -85,8 +85,8 @@ func (m *AuthMailer) SendVerificationCode(ctx context.Context, email, code strin
 
 // SendPasswordResetCode mails a password-reset code.
 func (m *AuthMailer) SendPasswordResetCode(ctx context.Context, email, code string) error {
-	return m.send(ctx, email, "Reset your freehire password", resetHTML, code, mailtpl.Body{
-		Preheader: "Your freehire password-reset code",
+	return m.send(ctx, email, "Reset your AI Job Copilot password", resetHTML, code, mailtpl.Body{
+		Preheader: "Your AI Job Copilot password-reset code",
 		Heading:   "Reset your password",
 		Footer:    "If this was not you, ignore this message — your password has not changed.",
 	},
@@ -96,22 +96,22 @@ func (m *AuthMailer) SendPasswordResetCode(ctx context.Context, email, code stri
 
 // SendEmailChangeCode mails the code that confirms a NEW account address.
 func (m *AuthMailer) SendEmailChangeCode(ctx context.Context, email, code string) error {
-	return m.send(ctx, email, "Confirm your new freehire email", emailChangeHTML, code, mailtpl.Body{
-		Preheader: "Your freehire email-change code",
+	return m.send(ctx, email, "Confirm your new AI Job Copilot email", emailChangeHTML, code, mailtpl.Body{
+		Preheader: "Your AI Job Copilot email-change code",
 		Heading:   "Confirm your new email address",
 		Footer:    "If this was not you, ignore this message — the account does not move without the code.",
 	},
-		"Confirm this address for your freehire account with this code: "+code+
+		"Confirm this address for your AI Job Copilot account with this code: "+code+
 			"\nIt expires in 15 minutes. If this was not you, ignore this message.")
 }
 
 // SendEmailChangedNotice tells the account's PREVIOUS address that it was replaced.
 func (m *AuthMailer) SendEmailChangedNotice(ctx context.Context, email string) error {
-	return m.send(ctx, email, "Your freehire email was changed", emailChangedHTML, "", mailtpl.Body{
-		Preheader: "The email on your freehire account was changed",
+	return m.send(ctx, email, "Your AI Job Copilot email was changed", emailChangedHTML, "", mailtpl.Body{
+		Preheader: "The email on your AI Job Copilot account was changed",
 		Heading:   "Your email address was changed",
 	},
-		"The email address on your freehire account was just changed, so we will no longer write to this one."+
+		"The email address on your AI Job Copilot account was just changed, so we will no longer write to this one."+
 			"\nIf you did not do this, write to hello@aijobcopilot.in from this address and we will help you get the account back.")
 }
 
@@ -119,8 +119,8 @@ func (m *AuthMailer) SendEmailChangedNotice(ctx context.Context, email string) e
 // distinct copy from SendVerificationCode's account-signup wording, since the two confirm
 // different things (the account's own email vs. a claimed company's work email).
 func (m *AuthMailer) SendClaimVerificationCode(ctx context.Context, email, code string) error {
-	return m.send(ctx, email, "Confirm your work email for freehire", employerClaimHTML, code, mailtpl.Body{
-		Preheader: "Your freehire employer verification code",
+	return m.send(ctx, email, "Confirm your work email for AI Job Copilot", employerClaimHTML, code, mailtpl.Body{
+		Preheader: "Your AI Job Copilot employer verification code",
 		Heading:   "Confirm your work email",
 		Footer:    "If you did not request this, ignore this message — no company claim is completed without the code.",
 	},

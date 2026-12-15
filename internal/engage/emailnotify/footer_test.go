@@ -35,7 +35,7 @@ func TestClient_FooterAndSenderName(t *testing.T) {
 	if got := deref(fake.in.FromEmailAddress); got != `"AI Job Copilot" <n@mail.freehire.me>` {
 		t.Errorf("from = %q, want the bare address named AI Job Copilot", got)
 	}
-	if !strings.Contains(emailprefs.TextFooter(url), "This email is from freehire") {
+	if !strings.Contains(emailprefs.TextFooter(url), "This email is from AI Job Copilot") {
 		t.Error("TextFooter no longer says who is writing")
 	}
 

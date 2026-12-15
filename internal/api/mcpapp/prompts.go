@@ -57,7 +57,7 @@ var prompts = []promptSpec{
 			Title:       "Check my shortlist",
 			Description: "Whether the postings you saved are still open before you apply.",
 			Arguments: []*mcp.PromptArgument{
-				{Name: "postings", Description: "the postings' freehire slugs or links, one per line", Required: true},
+				{Name: "postings", Description: "the postings' AI Job Copilot slugs or links, one per line", Required: true},
 			},
 		},
 		render: func(a map[string]string) string {

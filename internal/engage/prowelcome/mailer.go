@@ -114,11 +114,11 @@ func (m *Mailer) render(tier plan.Tier, until time.Time, unsubscribe string) (re
 		Preheader:      "Thanks for subscribing — a personal note from the founder.",
 		Heading:        "Welcome to " + label,
 		Content:        template.HTML(buf.String()), //nolint:gosec // trusted template over package constants; no user data reaches it
-		Footer:         "You’re getting this because you subscribed to freehire.",
+		Footer:         "You’re getting this because you subscribed to AI Job Copilot.",
 		UnsubscribeURL: unsubscribe,
 	})
 	return rendered{
-		subject: "Welcome to freehire " + label + "!",
+		subject: "Welcome to AI Job Copilot " + label + "!",
 		html:    html,
 		text:    text(label, c.UntilLabel) + emailprefs.TextFooter(unsubscribe),
 	}, nil

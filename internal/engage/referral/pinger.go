@@ -120,7 +120,7 @@ func (p *ChannelPinger) sendEmail(ctx context.Context, r Recipient, cabinetURL s
 	textBody := "A job seeker asked for a referral. View the request in your inbox: " + cabinetURL +
 		"\n" + emailprefs.TextFooter(unsubscribe)
 	return p.email.Send(ctx, emailnotify.Message{
-		From: p.from, To: r.Email, Subject: "New referral request on freehire",
+		From: p.from, To: r.Email, Subject: "New referral request on AI Job Copilot",
 		HTML: htmlBody, Text: textBody,
 		Group: emailprefs.GroupActivity, UnsubscribeURL: unsubscribe,
 	})

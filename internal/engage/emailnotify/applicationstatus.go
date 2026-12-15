@@ -37,7 +37,7 @@ var applicationStatusHTML = template.Must(mailtpl.Partials().New("application-st
 {{template "lead" .Lead}}
 {{if .Message}}{{template "muted" (printf "From %s" .CompanyName)}}{{template "quote" .Message}}{{end}}
 {{template "p-link" (mailTextLink "The vacancy on freehire:" .JobURL .JobTitle)}}
-{{template "p" (printf "Reply to this email to answer %s directly. Your application's status is in your tracking on freehire." .CompanyName)}}
+{{template "p" (printf "Reply to this email to answer %s directly. Your application's status is in your tracking on AI Job Copilot." .CompanyName)}}
 `))
 
 // SendStatusUpdate tells the candidate the employer moved their application, Reply-To the
@@ -66,7 +66,7 @@ func (m *ApplicationMailer) SendStatusUpdate(ctx context.Context, a ApplicationS
 			Preheader: lead,
 			Heading:   a.JobTitle,
 			Content:   template.HTML(content.String()),                                                                                                                                  //nolint:gosec // rendered by the trusted template above, which escaped every value in context
-			Footer:    template.HTML("You receive this because you applied to " + template.HTMLEscapeString(a.CompanyName) + " on freehire, and they answered your application there."), //nolint:gosec // the only interpolated value is escaped
+			Footer:    template.HTML("You receive this because you applied to " + template.HTMLEscapeString(a.CompanyName) + " on AI Job Copilot, and they answered your application there."), //nolint:gosec // the only interpolated value is escaped
 		}),
 		Text:  applicationStatusText(a, lead),
 		Group: emailprefs.GroupEssential,

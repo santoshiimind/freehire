@@ -374,7 +374,7 @@ func (h *authHandlers) linkIdentity(c *fiber.Ctx, ex mobileauth.Exchange) error 
 	case errors.Is(err, mobileauth.ErrEmailUnverified):
 		return authError(409, "email_unverified", "verify your email before connecting a sign-in provider")
 	case errors.Is(err, mobileauth.ErrIdentityInUse):
-		return authError(409, "identity_in_use", "this account is linked to another freehire account")
+		return authError(409, "identity_in_use", "this account is linked to another AI Job Copilot account")
 	case errors.Is(err, mobileauth.ErrProviderLinked):
 		return authError(409, "provider_already_linked", "another account of this provider is already linked")
 	case errors.Is(err, mobileauth.ErrState):

@@ -61,7 +61,7 @@ type setupNext struct {
 func (h *assistantHandlers) setupStatusTool(origin string) assistant.Tool {
 	return assistant.Tool{
 		Name:       "get_setup_status",
-		Title:      "Check my freehire setup",
+		Title:      "Check my AI Job Copilot setup",
 		Effect:     assistant.EffectReads,
 		Idempotent: true,
 		Description: "Report what this account still needs to get value from freehire: a CV (and whether " +
@@ -162,7 +162,7 @@ func buildSetupStatus(f setupFacts, origin string) setupStatus {
 		cv.next = setupNext{URL: page("/my/profile"), Do: "Ask the person to upload their CV on their profile page."}
 	case f.cvReading == resume.ExtractStatusFailed:
 		cv.step.Done, cv.step.Detail = false, "unreadable"
-		cv.next = setupNext{URL: page("/my/profile"), Do: "freehire could not read the person's CV. " +
+		cv.next = setupNext{URL: page("/my/profile"), Do: "AI Job Copilot could not read the person's CV. " +
 			"Ask them to retry reading it, or upload a text-based PDF, on their profile page."}
 	case f.cvReading == resume.ExtractStatusPending:
 		cv.step.Detail = "reading"

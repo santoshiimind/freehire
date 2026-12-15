@@ -153,7 +153,7 @@ func (n *Notifier) render(m notify.Message, unsubscribeURL string) (renderedEmai
 		Heading:   heading,
 		Content:   template.HTML(b.String()), //nolint:gosec // rendered by the trusted template below, which escaped every field in context
 		// The shell carries the unsubscribe and settings links.
-		Footer:         "You’re getting this because you set up a job alert on freehire.",
+		Footer:         "You’re getting this because you set up a job alert on AI Job Copilot.",
 		UnsubscribeURL: unsubscribeURL,
 	})
 
