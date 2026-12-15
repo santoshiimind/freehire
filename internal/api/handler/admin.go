@@ -190,7 +190,8 @@ type adminUserDetail struct {
 	BannedBy     *string        `json:"banned_by"`
 	Payments     []adminPayment `json:"payments"`
 	// CVCountries is read off the user's CV; the app records no sign-up country.
-	CVCountries []string `json:"cv_countries"`
+	SignupCountry *string  `json:"signup_country"`
+	CVCountries   []string `json:"cv_countries"`
 }
 
 // maxAdminBanReason bounds the note left with a ban; only admins and moderators ever see it.
@@ -211,10 +212,10 @@ func (h *adminHandlers) loadDetail(c *fiber.Ctx, id int64) (adminUserDetail, err
 SELECT u.id, u.email, u.role, u.email_verified, u.created_at,
        CASE WHEN u.ultra_until > now() THEN 'ultra' WHEN u.pro_until > now() THEN 'pro' ELSE 'free' END,
        u.pro_until, u.banned_at IS NOT NULL,
-       u.username, u.last_active_at, u.ultra_until, u.banned_at, u.ban_reason, b.email, u.resume_countries
+       u.username, u.last_active_at, u.ultra_until, u.banned_at, u.ban_reason, b.email, u.resume_countries, u.signup_country
 FROM users u LEFT JOIN users b ON b.id = u.banned_by
 WHERE u.id = $1`, id).Scan(&u.ID, &u.Email, &u.Role, &u.EmailVerified, &u.CreatedAt, &u.Plan,
-		&u.ProUntil, &u.Banned, &u.Username, &u.LastActiveAt, &u.UltraUntil, &u.BannedAt, &u.BanReason, &u.BannedBy, &u.CVCountries)
+		&u.ProUntil, &u.Banned, &u.Username, &u.LastActiveAt, &u.UltraUntil, &u.BannedAt, &u.BanReason, &u.BannedBy, &u.CVCountries, &u.SignupCountry)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, fiber.NewError(fiber.StatusNotFound, "user not found")
 	}

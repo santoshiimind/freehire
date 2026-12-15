@@ -90,5 +90,6 @@ func (h *authHandlers) issueSessionAt(c *fiber.Ctx, userID int64, version int32)
 		return "", fmt.Errorf("issue session token for user %d: %w", userID, err)
 	}
 	auth.SetTokenCookie(c, token, h.issuer.TTL(), h.cookieSecure, auth.CookieDomainForHost(c.Hostname(), h.cookieDomains))
+	h.recordSignupCountry(c, userID)
 	return token, nil
 }

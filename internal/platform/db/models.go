@@ -1868,6 +1868,17 @@ type PushTicketOutbox struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type RazorpayPayment struct {
+	OrderID      string             `json:"order_id"`
+	UserID       int64              `json:"user_id"`
+	PlanInterval string             `json:"plan_interval"`
+	AmountPaise  int32              `json:"amount_paise"`
+	Status       string             `json:"status"`
+	PaymentID    pgtype.Text        `json:"payment_id"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	PaidAt       pgtype.Timestamptz `json:"paid_at"`
+}
+
 type RecentAuthProof struct {
 	ProofHash    []byte             `json:"proof_hash"`
 	UserID       int64              `json:"user_id"`
@@ -2253,6 +2264,7 @@ type User struct {
 	AutoApplyConfirmEach            bool               `json:"auto_apply_confirm_each"`
 	InterviewCalendarInvitesEnabled bool               `json:"interview_calendar_invites_enabled"`
 	InterviewSchedulingEnabledAt    pgtype.Timestamptz `json:"interview_scheduling_enabled_at"`
+	SignupCountry                   pgtype.Text        `json:"signup_country"`
 }
 
 type UserAvailability struct {

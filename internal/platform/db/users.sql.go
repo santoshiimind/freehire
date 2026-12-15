@@ -587,6 +587,22 @@ func (q *Queries) SetAutoApplyConfirmEach(ctx context.Context, arg SetAutoApplyC
 	return err
 }
 
+const setSignupCountryIfUnset = `-- name: SetSignupCountryIfUnset :exec
+UPDATE users SET signup_country = $1::text
+WHERE id = $2 AND signup_country IS NULL
+`
+
+type SetSignupCountryIfUnsetParams struct {
+	Country string `json:"country"`
+	ID      int64  `json:"id"`
+}
+
+// Record the country of an account's first sign-in (migration 0324). Never overwrites.
+func (q *Queries) SetSignupCountryIfUnset(ctx context.Context, arg SetSignupCountryIfUnsetParams) error {
+	_, err := q.db.Exec(ctx, setSignupCountryIfUnset, arg.Country, arg.ID)
+	return err
+}
+
 const setUserEmailVerified = `-- name: SetUserEmailVerified :exec
 UPDATE users
 SET email_verified = true

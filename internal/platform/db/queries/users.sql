@@ -337,3 +337,8 @@ SELECT auto_apply_confirm_each FROM users WHERE id = sqlc.arg(id);
 
 -- name: SetAutoApplyConfirmEach :exec
 UPDATE users SET auto_apply_confirm_each = sqlc.arg(auto_apply_confirm_each) WHERE id = sqlc.arg(id);
+
+-- name: SetSignupCountryIfUnset :exec
+-- Record the country of an account's first sign-in (migration 0324). Never overwrites.
+UPDATE users SET signup_country = sqlc.arg(country)::text
+WHERE id = sqlc.arg(id) AND signup_country IS NULL;

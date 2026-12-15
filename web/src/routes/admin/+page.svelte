@@ -38,6 +38,7 @@
     ultra_until: string | null;
     banned_at: string | null;
     ban_reason: string | null;
+    signup_country: string | null;
     cv_countries: string[];
     banned_by: string | null;
     payments: Payment[];
@@ -184,6 +185,15 @@
     s
       ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
       : '—';
+  const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+  const countryName = (code: string | null) => {
+    if (!code) return 'Not recorded yet';
+    try {
+      return `${regionNames.of(code)} (${code})`;
+    } catch {
+      return code;
+    }
+  };
   const maxDay = $derived(Math.max(1, ...(overview?.daily.map((d) => d.signups) ?? [1])));
   const cards = $derived(
     overview
@@ -280,6 +290,7 @@
           <div><dt class="text-xs text-muted-foreground">Last active</dt><dd>{dateTime(u.last_active_at)}</dd></div>
           <div><dt class="text-xs text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
           <div><dt class="text-xs text-muted-foreground">Ultra until</dt><dd>{date(u.ultra_until)}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">Country (first sign-in)</dt><dd>{countryName(u.signup_country)}</dd></div>
           <div><dt class="text-xs text-muted-foreground">Country (from CV)</dt><dd>{u.cv_countries.length ? u.cv_countries.join(', ') : 'Not known'}</dd></div>
         </dl>
 
