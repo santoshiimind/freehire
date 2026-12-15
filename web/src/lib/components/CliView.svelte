@@ -14,7 +14,38 @@
     { n: 3, label: 'Search', cmd: 'aijobcopilot search "golang" --remote --region eu' },
   ];
 
-  // Command reference, mirroring the freehire-cli README/SKILL.md (the source of
+  // Agent skills, one per task rather than one per tool, so a host loads what the
+  // question needs instead of the whole surface. Mirrors aijobcopilot-cli's skills/
+  // directory; the plugin ships each one's slash command alongside it.
+  const skills = [
+    {
+      name: 'aijobcopilot-job-search',
+      slash: '/job-search',
+      desc: 'Read the saved profile, ground every filter in facets, search, and shortlist.',
+    },
+    {
+      name: 'aijobcopilot-track-applications',
+      slash: '/track-applications',
+      desc: 'Where each application stands, stage moves, and reporting one that never answered.',
+    },
+    {
+      name: 'aijobcopilot-market-fit',
+      slash: '/market-fit',
+      desc: 'Score a stack against live vacancy demand and put a number on every gap.',
+    },
+    {
+      name: 'aijobcopilot-tailor-cv',
+      slash: '/tailor-cv',
+      desc: 'Reframe a CV toward one vacancy — every claim cited, nothing invented.',
+    },
+    {
+      name: 'aijobcopilot-mail-triage',
+      slash: '/triage-inbox',
+      desc: 'Push a mail batch, judge each message, and drain the two link queues.',
+    },
+  ];
+
+  // Command reference, mirroring the aijobcopilot-cli README/SKILL.md (the source of
   // truth), one tab per job to be done. Every group stays in the HTML — only the
   // unselected ones are `hidden` — because agents and crawlers read this page
   // without clicking a tab.
@@ -299,6 +330,50 @@
         includes the sign-in steps for each assistant.
       </p>
     </div>
+
+    <h3 class="mt-10 text-lg font-semibold tracking-tight">Or run it locally from the CLI</h3>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      After <code class="font-mono text-foreground">aijobcopilot auth login</code>, one command adds the same tools to Claude Code, signed in as you.
+    </p>
+    <div class="mt-4 flex max-w-2xl items-center gap-3 rounded-lg border border-border bg-secondary/60 px-3 py-2">
+      <code class="min-w-0 flex-1 overflow-x-auto font-mono text-sm">claude mcp add aijobcopilot -- aijobcopilot mcp</code>
+      {@render copyButton('claude mcp add aijobcopilot -- aijobcopilot mcp', 'local MCP command')}
+    </div>
+  </section>
+
+  <!-- For AI agents — the task-shaped skills and their slash commands. -->
+  <section class="border-t border-border py-14 sm:py-16">
+    <SectionLabel text="For AI agents" />
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-xl">
+        <h2 class="text-2xl font-semibold tracking-tight">Five skills, one per job</h2>
+        <p class="mt-4 leading-relaxed text-muted-foreground">
+          Each
+          <!-- eslint-disable svelte/no-navigation-without-resolve -- absolute GitHub URL, not a SvelteKit route -->
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
+          is named for the task, so a host loads only what the question needs. Install the Claude Code plugin to get them
+          with their slash commands.
+        </p>
+      </div>
+      <div class="flex min-w-0 items-start gap-3 rounded-lg border border-border bg-secondary/60 p-3">
+        <pre
+          class="min-w-0 overflow-x-auto font-mono text-sm leading-relaxed">/plugin marketplace add santoshiimind/aijobcopilot-cli
+/plugin install aijobcopilot@aijobcopilot-cli</pre>
+        {@render copyButton(
+          '/plugin marketplace add santoshiimind/aijobcopilot-cli\n/plugin install aijobcopilot@aijobcopilot-cli',
+          'plugin install',
+        )}
+      </div>
+    </div>
+
+    <dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {#each skills as skill (skill.name)}
+        <div class="rounded-xl border border-border bg-secondary/40 p-4">
+          <dt class="font-mono text-sm font-semibold text-foreground">{skill.slash}</dt>
+          <dd class="mt-2 text-sm leading-relaxed text-muted-foreground">{skill.desc}</dd>
+        </div>
+      {/each}
+    </dl>
   </section>
 
   <!-- Free / open-source / transparent — the project's promise, with the source. -->

@@ -108,12 +108,12 @@ func TestMixedInstructions_TheCLIIsToldItIsOnTheShell(t *testing.T) {
 	if len(cliSessionInstructions) > 256 {
 		t.Fatalf("CLI sentence is %d chars, budget 256", len(cliSessionInstructions))
 	}
-	for _, want := range []string{"freehire search", "--json", "freehire cv render", "--out"} {
+	for _, want := range []string{"aijobcopilot search", "--json", "aijobcopilot cv render", "--out"} {
 		if !strings.Contains(cliSessionInstructions, want) {
 			t.Errorf("CLI sentence does not name %q: %s", want, cliSessionInstructions)
 		}
 	}
-	got := mixedInstructionsOver(t, headerTransport{"User-Agent": "freehire-cli/1.4.0", AccountUserIDHeader: "42"})
+	got := mixedInstructionsOver(t, headerTransport{"User-Agent": "aijobcopilot-cli/1.4.0", AccountUserIDHeader: "42"})
 	if !strings.HasSuffix(got, cliSessionInstructions) {
 		t.Fatalf("instructions do not end with the CLI sentence: %q", got)
 	}
@@ -133,7 +133,7 @@ func TestMixedInstructions_OtherHostsDoNotHearOfTheCLI(t *testing.T) {
 // The account paragraphs end in a full stop with no trailing space when report_problem is
 // served (every OAuth session), so the CLI sentence must bring its own separator.
 func TestMixedInstructions_TheCLISentenceIsASeparateSentence(t *testing.T) {
-	got := mixedInstructionsOver(t, headerTransport{"User-Agent": "freehire-cli/1.4.0", AccountUserIDHeader: "42"},
+	got := mixedInstructionsOver(t, headerTransport{"User-Agent": "aijobcopilot-cli/1.4.0", AccountUserIDHeader: "42"},
 		"get_profile", "report_problem")
 	if !strings.HasSuffix(got, ". "+cliSessionInstructions) {
 		t.Fatalf("CLI sentence is not separated from the one before it: %q", got[max(0, len(got)-len(cliSessionInstructions)-40):])

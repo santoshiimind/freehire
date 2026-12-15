@@ -37,11 +37,11 @@ func addCatalogueTool[In, Out any](server *mcp.Server, tool *mcp.Tool, handler m
 // with their own schemas, previews and widgets.
 var catalogueOwned = map[string]bool{toolSearchJobs: true, toolGetJob: true, toolGetCompany: true}
 
-// cliSessionInstructions ends the instructions of a session the freehire CLI opened
-// (`freehire mcp`). That agent has a shell, so context-flooding work can go to disk through
+// cliSessionInstructions ends the instructions of a session the AI Job Copilot CLI opened
+// (`aijobcopilot mcp`). That agent has a shell, so context-flooding work can go to disk through
 // the CLI; nothing else tells it the CLI is there. It grants nothing.
-const cliSessionInstructions = "The AI Job Copilot CLI is on this shell: `freehire search <query> --json > jobs.json` " +
-	"saves whole results with full descriptions to grep; `freehire cv render <id> --out cv.pdf` writes the CV PDF."
+const cliSessionInstructions = "The AI Job Copilot CLI is on this shell: `aijobcopilot search <query> --json > jobs.json` " +
+	"saves whole results with full descriptions to grep; `aijobcopilot cv render <id> --out cv.pdf` writes the CV PDF."
 
 func newServer(tools []assistant.Tool, userID int64, origin string, reader Reader, viaCLI bool) *mcp.Server {
 	instructions := "Geography filters form a union. " + accountInstructions(tools)
@@ -77,7 +77,7 @@ func Handler(tools []assistant.Tool, origin string, reader Reader) http.Handler 
 			http.Error(w, "internal error: no authenticated user", http.StatusInternalServerError)
 			return
 		}
-		viaCLI := strings.HasPrefix(r.Header.Get("User-Agent"), "freehire-cli/")
+		viaCLI := strings.HasPrefix(r.Header.Get("User-Agent"), "aijobcopilot-cli/")
 		StatelessHandler(func() *mcp.Server {
 			return newServer(tools, userID, origin, reader, viaCLI)
 		}).ServeHTTP(w, r)
