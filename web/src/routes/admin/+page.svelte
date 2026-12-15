@@ -3,6 +3,7 @@
 
   type Overview = {
     users: number;
+    with_cv: number;
     verified: number;
     banned: number;
     paid: number;
@@ -21,6 +22,7 @@
     plan: string;
     pro_until: string | null;
     banned: boolean;
+    cv_uploaded_at: string | null;
   };
   type Payment = {
     order_id: string;
@@ -41,6 +43,7 @@
     signup_country: string | null;
     cv_countries: string[];
     banned_by: string | null;
+    builder_cvs: number;
     payments: Payment[];
   };
 
@@ -51,6 +54,7 @@
   let total = $state(0);
   let offset = $state(0);
   let query = $state('');
+  let cvFilter = $state<'' | 'yes' | 'no'>('');
   let payments = $state<Payment[]>([]);
   let error = $state<string | null>(null);
   let loading = $state(true);
@@ -68,7 +72,7 @@
   }
 
   async function loadUsers() {
-    const r = await get<User[]>(`/api/v1/admin/users?limit=${PAGE}&offset=${offset}&q=${encodeURIComponent(query)}`);
+    const r = await get<User[]>(`/api/v1/admin/users?limit=${PAGE}&offset=${offset}&q=${encodeURIComponent(query)}&cv=${cvFilter}`);
     users = r.data;
     total = r.meta?.total ?? 0;
   }
@@ -170,6 +174,15 @@
       error = err instanceof Error ? err.message : 'Something went wrong.';
     }
   }
+  async function setCv(v: '' | 'yes' | 'no') {
+    cvFilter = v;
+    offset = 0;
+    try {
+      await loadUsers();
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Something went wrong.';
+    }
+  }
   async function page(delta: number) {
     offset = Math.max(0, offset + delta * PAGE);
     try {
@@ -202,6 +215,7 @@
           { label: 'Signups, last 7 days', value: overview.signups_7d.toLocaleString('en-IN') },
           { label: 'Signups, last 30 days', value: overview.signups_30d.toLocaleString('en-IN') },
           { label: 'Paid (Pro) users now', value: overview.paid.toLocaleString('en-IN') },
+          { label: 'Uploaded a CV', value: `${overview.with_cv.toLocaleString('en-IN')} of ${overview.users.toLocaleString('en-IN')}` },
           { label: 'Email verified', value: overview.verified.toLocaleString('en-IN') },
           { label: 'Banned', value: overview.banned.toLocaleString('en-IN') },
           { label: 'Razorpay payments', value: overview.payments.toLocaleString('en-IN') },
@@ -291,6 +305,8 @@
           <div><dt class="text-xs text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
           <div><dt class="text-xs text-muted-foreground">Ultra until</dt><dd>{date(u.ultra_until)}</dd></div>
           <div><dt class="text-xs text-muted-foreground">Country (first sign-in)</dt><dd>{countryName(u.signup_country)}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">CV uploaded</dt><dd>{u.cv_uploaded_at ? dateTime(u.cv_uploaded_at) : 'No'}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">CVs made in builder</dt><dd>{u.builder_cvs}</dd></div>
           <div><dt class="text-xs text-muted-foreground">Country (from CV)</dt><dd>{u.cv_countries.length ? u.cv_countries.join(', ') : 'Not known'}</dd></div>
         </dl>
 
@@ -347,6 +363,17 @@
         />
         <button type="submit" class="rounded-lg bg-brand px-4 text-sm font-medium text-white">Search</button>
       </form>
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Filter by CV">
+        <span class="text-muted-foreground">CV:</span>
+        {#each [['', 'All'], ['yes', 'Uploaded'], ['no', 'None']] as [v, label] (v)}
+          <button
+            type="button"
+            aria-pressed={cvFilter === v}
+            class={['rounded-full border px-3 py-1', cvFilter === v ? 'border-brand bg-brand/10 font-medium text-brand-strong' : 'border-border text-muted-foreground']}
+            onclick={() => setCv(v as '' | 'yes' | 'no')}>{label}</button
+          >
+        {/each}
+      </div>
       <ul class="flex flex-col gap-3 sm:hidden">
         {#each users as u (u.id)}
           <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -360,6 +387,7 @@
               <div><dt class="text-muted-foreground">Joined</dt><dd>{dateTime(u.created_at)}</dd></div>
               <div><dt class="text-muted-foreground">Verified</dt><dd>{u.email_verified ? 'Yes' : 'No'}</dd></div>
               <div><dt class="text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
+              <div><dt class="text-muted-foreground">CV</dt><dd>{u.cv_uploaded_at ? 'Uploaded' : 'None'}</dd></div>
             </dl>
           </li>
         {:else}
@@ -369,7 +397,7 @@
       <div class="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-sm sm:block">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-border text-xs text-muted-foreground">
-            <tr><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Role</th><th class="p-3">Verified</th><th class="p-3">Joined</th><th class="p-3">Pro until</th><th class="p-3">Status</th></tr>
+            <tr><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Role</th><th class="p-3">Verified</th><th class="p-3">Joined</th><th class="p-3">Pro until</th><th class="p-3">CV</th><th class="p-3">Status</th></tr>
           </thead>
           <tbody>
             {#each users as u (u.id)}
@@ -380,10 +408,11 @@
                 <td class="p-3">{u.email_verified ? 'Yes' : 'No'}</td>
                 <td class="p-3">{dateTime(u.created_at)}</td>
                 <td class="p-3">{date(u.pro_until)}</td>
+                <td class="p-3">{u.cv_uploaded_at ? 'Yes' : 'No'}</td>
                 <td class="p-3">{u.banned ? 'Banned' : 'Active'}</td>
               </tr>
             {:else}
-              <tr><td class="p-4 text-muted-foreground" colspan="7">No users found.</td></tr>
+              <tr><td class="p-4 text-muted-foreground" colspan="8">No users found.</td></tr>
             {/each}
           </tbody>
         </table>

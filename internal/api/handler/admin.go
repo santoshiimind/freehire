@@ -47,6 +47,7 @@ func (h *adminHandlers) overview(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	var o struct {
 		Users        int64      `json:"users"`
+		WithCV       int64      `json:"with_cv"`
 		Verified     int64      `json:"verified"`
 		Banned       int64      `json:"banned"`
 		Paid         int64      `json:"paid"`
@@ -58,12 +59,13 @@ func (h *adminHandlers) overview(c *fiber.Ctx) error {
 	}
 	err := h.pool.QueryRow(ctx, `
 SELECT count(*),
+       count(resume_uploaded_at),
        count(*) FILTER (WHERE email_verified),
        count(*) FILTER (WHERE banned_at IS NOT NULL),
        count(*) FILTER (WHERE pro_until > now() OR ultra_until > now()),
        count(*) FILTER (WHERE created_at > now() - interval '7 days'),
        count(*) FILTER (WHERE created_at > now() - interval '30 days')
-FROM users`).Scan(&o.Users, &o.Verified, &o.Banned, &o.Paid, &o.Signups7, &o.Signups30)
+FROM users`).Scan(&o.Users, &o.WithCV, &o.Verified, &o.Banned, &o.Paid, &o.Signups7, &o.Signups30)
 	if err != nil {
 		return err
 	}
@@ -105,6 +107,8 @@ type adminUser struct {
 	Plan          string     `json:"plan"`
 	ProUntil      *time.Time `json:"pro_until"`
 	Banned        bool       `json:"banned"`
+	// CVUploadedAt is when the user last uploaded their CV; nil means none on file.
+	CVUploadedAt *time.Time `json:"cv_uploaded_at"`
 }
 
 func (h *adminHandlers) users(c *fiber.Ctx) error {
@@ -117,16 +121,22 @@ func (h *adminHandlers) users(c *fiber.Ctx) error {
 		offset = 0
 	}
 	q := "%" + c.Query("q") + "%"
+	// cv narrows the list: "yes" keeps users with a CV on file, "no" those without; anything
+	// else keeps everyone.
+	cv := c.Query("cv")
 	var total int64
-	if err := h.pool.QueryRow(c.UserContext(), `SELECT count(*) FROM users WHERE email ILIKE $1`, q).Scan(&total); err != nil {
+	if err := h.pool.QueryRow(c.UserContext(), `
+SELECT count(*) FROM users WHERE email ILIKE $1
+  AND ($2 = '' OR ($2 = 'yes') = (resume_uploaded_at IS NOT NULL))`, q, cvFilter(cv)).Scan(&total); err != nil {
 		return err
 	}
 	rows, err := h.pool.Query(c.UserContext(), `
 SELECT id, email, role, email_verified, created_at,
        CASE WHEN ultra_until > now() THEN 'ultra' WHEN pro_until > now() THEN 'pro' ELSE 'free' END,
-       pro_until, banned_at IS NOT NULL
+       pro_until, banned_at IS NOT NULL, resume_uploaded_at
 FROM users WHERE email ILIKE $1
-ORDER BY created_at DESC LIMIT $2 OFFSET $3`, q, limit, offset)
+  AND ($4 = '' OR ($4 = 'yes') = (resume_uploaded_at IS NOT NULL))
+ORDER BY created_at DESC LIMIT $2 OFFSET $3`, q, limit, offset, cvFilter(cv))
 	if err != nil {
 		return err
 	}
@@ -134,7 +144,7 @@ ORDER BY created_at DESC LIMIT $2 OFFSET $3`, q, limit, offset)
 	out := []adminUser{}
 	for rows.Next() {
 		var u adminUser
-		if err := rows.Scan(&u.ID, &u.Email, &u.Role, &u.EmailVerified, &u.CreatedAt, &u.Plan, &u.ProUntil, &u.Banned); err != nil {
+		if err := rows.Scan(&u.ID, &u.Email, &u.Role, &u.EmailVerified, &u.CreatedAt, &u.Plan, &u.ProUntil, &u.Banned, &u.CVUploadedAt); err != nil {
 			return err
 		}
 		out = append(out, u)
@@ -144,6 +154,14 @@ ORDER BY created_at DESC LIMIT $2 OFFSET $3`, q, limit, offset)
 	}
 	c.Set("Cache-Control", "no-store")
 	return c.JSON(fiber.Map{"data": out, "meta": fiber.Map{"total": total, "limit": limit, "offset": offset}})
+}
+
+// cvFilter normalises the cv query value to "yes", "no" or "" (no filter).
+func cvFilter(v string) string {
+	if v == "yes" || v == "no" {
+		return v
+	}
+	return ""
 }
 
 type adminPayment struct {
@@ -192,6 +210,8 @@ type adminUserDetail struct {
 	// CVCountries is read off the user's CV; the app records no sign-up country.
 	SignupCountry *string  `json:"signup_country"`
 	CVCountries   []string `json:"cv_countries"`
+	// BuilderCVs counts the CVs the user made in the CV builder.
+	BuilderCVs int64 `json:"builder_cvs"`
 }
 
 // maxAdminBanReason bounds the note left with a ban; only admins and moderators ever see it.
@@ -212,10 +232,12 @@ func (h *adminHandlers) loadDetail(c *fiber.Ctx, id int64) (adminUserDetail, err
 SELECT u.id, u.email, u.role, u.email_verified, u.created_at,
        CASE WHEN u.ultra_until > now() THEN 'ultra' WHEN u.pro_until > now() THEN 'pro' ELSE 'free' END,
        u.pro_until, u.banned_at IS NOT NULL,
-       u.username, u.last_active_at, u.ultra_until, u.banned_at, u.ban_reason, b.email, u.resume_countries, u.signup_country
+       u.username, u.last_active_at, u.ultra_until, u.banned_at, u.ban_reason, b.email, u.resume_countries, u.signup_country,
+       u.resume_uploaded_at, (SELECT count(*) FROM cvs WHERE cvs.user_id = u.id)
 FROM users u LEFT JOIN users b ON b.id = u.banned_by
 WHERE u.id = $1`, id).Scan(&u.ID, &u.Email, &u.Role, &u.EmailVerified, &u.CreatedAt, &u.Plan,
-		&u.ProUntil, &u.Banned, &u.Username, &u.LastActiveAt, &u.UltraUntil, &u.BannedAt, &u.BanReason, &u.BannedBy, &u.CVCountries, &u.SignupCountry)
+		&u.ProUntil, &u.Banned, &u.Username, &u.LastActiveAt, &u.UltraUntil, &u.BannedAt, &u.BanReason, &u.BannedBy, &u.CVCountries, &u.SignupCountry,
+		&u.CVUploadedAt, &u.BuilderCVs)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, fiber.NewError(fiber.StatusNotFound, "user not found")
 	}
