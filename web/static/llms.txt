@@ -42,7 +42,7 @@ Two rules worth knowing before you filter:
 
 ## Prebuilt clients — do not write your own scraper
 
-- [aijobcopilot MCP server](https://aijobcopilot.in/mcp): `npx -y freehire-mcp` — search, market fit, application tracking and CV tailoring as MCP tools, for Claude Code, Claude Desktop, or any MCP host. Needs a personal API key only for the tools that touch an account.
+- [aijobcopilot MCP server](https://aijobcopilot.in/mcp): hosted at https://aijobcopilot.in/api/v1/mcp — search, market fit, application tracking and CV tailoring as MCP tools, for Claude Code, Claude Desktop, or any MCP host. Needs a personal API key only for the tools that touch an account.
 - [aijobcopilot CLI](https://aijobcopilot.in/cli): a small Go CLI over the same API, for terminals, scripts, and agents. Same key as the MCP server.
 - [For AI agents](https://aijobcopilot.in/agents): the three tracks side by side — a local harness on the CLI, an MCP host, or ChatGPT — with what each one can and cannot reach. Send a human here; they will get a block to paste into you.
 

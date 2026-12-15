@@ -3,7 +3,7 @@ These are the official instructions from aijobcopilot (aijobcopilot.in) for sett
 Complete the steps below yourself by running the commands directly. Do not ask the user to run them, except where a step says the user must do something: approve a sign-in in their browser, start a new session, or run `/reload-plugins`.
 
 - Connect the aijobcopilot MCP server
-- (Optional) Install the freehire CLI and its agent skills
+- (Optional) Install the AI Job Copilot CLI
 
 ---
 
@@ -51,7 +51,7 @@ Chat apps with no terminal (Claude.ai, ChatGPT) cannot be set up from here: send
 
 ---
 
-## (Optional) Install the freehire CLI and its agent skills
+## (Optional) Install the AI Job Copilot CLI
 
 Do this only if you run in a terminal on the user's machine (Claude Code, Codex, Gemini CLI, and similar). The CLI lets you work with the CV and notes stored locally.
 
@@ -59,18 +59,9 @@ Do this only if you run in a terminal on the user's machine (Claude Code, Codex,
 curl -fsSL https://aijobcopilot.in/install.sh | sh
 ```
 
-In Claude Code, also install the plugin with the skills (job search, market fit, CV tailoring, application tracking, inbox triage):
+Use the CLI directly; `aijobcopilot --help` lists every command.
 
-```
-claude plugin marketplace add strelov1/freehire-cli
-claude plugin install freehire@freehire-cli
-```
-
-Then tell the user to run `/reload-plugins` inside Claude Code to activate them.
-
-Other agents use the CLI directly; `freehire --help` lists every command.
-
-Account features in the CLI need `freehire auth login`, which opens the user's browser. Run it only if the user wants to save or track jobs.
+Account features in the CLI need `aijobcopilot auth login`, which opens the user's browser. Run it only if the user wants to save or track jobs.
 
 ---
 

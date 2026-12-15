@@ -25,12 +25,12 @@
     {
       title: 'Try your first search',
       note: 'Search is public. No account or API key needed.',
-      text: 'freehire facets\nfreehire search "golang" --remote --region eu',
+      text: 'aijobcopilot facets\naijobcopilot search "golang" --remote --region eu',
     },
     {
       title: 'Connect your account',
       note: 'Optional. Opens your browser so you can sign in to save and track jobs.',
-      text: 'freehire auth login',
+      text: 'aijobcopilot auth login',
     },
   ];
   const prompts = [
