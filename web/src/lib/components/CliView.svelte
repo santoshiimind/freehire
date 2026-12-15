@@ -306,11 +306,11 @@
             {#each group.commands as row (row.cmd)}
               <div class="grid gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-5 sm:items-center">
                 <dt class="font-mono text-sm sm:col-span-2">
-                  <span class="text-muted-foreground">AI Job Copilot</span>
+                  <span class="text-muted-foreground">freehire</span>
                   {row.cmd}
                 </dt>
                 <dd class="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{row.desc}</dd>
-                <dd class="hidden justify-self-end sm:block">{@render copyButton(`aijobcopilot ${row.cmd}`, row.cmd)}</dd>
+                <dd class="hidden justify-self-end sm:block">{@render copyButton(`freehire ${row.cmd}`, row.cmd)}</dd>
               </div>
             {/each}
           </dl>
@@ -420,10 +420,7 @@
   <!-- Free / open-source / transparent — the project's promise, with the source. -->
   <section class="border-t border-border py-10">
     <p class="text-sm leading-relaxed text-muted-foreground">
-      Free and open source — no tracking, no lock-in. Read every line of the
-      <!-- eslint-disable svelte/no-navigation-without-resolve -- absolute GitHub URLs from #lib/cliLinks (shared with the JSON-LD's codeRepository), not SvelteKit routes -->
-      and the
-<!-- eslint-enable svelte/no-navigation-without-resolve --> on GitHub. The same endpoints are in the
+      Free to use — no tracking, no lock-in. The same endpoints are in the
       <a href={resolve('/docs/api')} class="font-medium text-foreground underline-offset-4 hover:underline"
         >API reference</a
       >.
