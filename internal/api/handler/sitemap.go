@@ -2,9 +2,11 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/meilisearch/meilisearch-go"
 
 	"github.com/strelov1/freehire/internal/search/search"
 )
@@ -97,6 +99,15 @@ type sitemapEntry struct {
 	UpdatedAt time.Time `json:"updated_at,omitzero"`
 }
 
+// indexMissing reports whether err is Meilisearch saying the index does not exist yet.
+// A sitemap over an index that has not been built (the companies index before its first
+// reindex, or while a rebuild swaps it in) is an empty sitemap, not a failure: a 500 on
+// the sitemap index would hide the jobs, roles and skills sitemaps from crawlers too.
+func indexMissing(err error) bool {
+	var me *meilisearch.Error
+	return errors.As(err, &me) && me.HasCode(meilisearch.APIErrCodeIndexNotFound)
+}
+
 // minSitemapChunk floors ?chunk= so the boundary list stays small: without a floor, an
 // unauthenticated `?chunk=1` asks for one offset per indexed document, a response that
 // scales with the catalogue. It is below every chunk size we serve, so it only binds a
@@ -121,6 +132,9 @@ func servePage(c *fiber.Ctx, idx sitemapLister, chunk int) error {
 	}
 	limit, offset := pageParamsBounded(c, chunk, sitemapMaxURLs)
 	docs, _, err := idx.ListSitemapPage(c.Context(), offset, limit)
+	if indexMissing(err) {
+		return c.JSON(fiber.Map{"data": []sitemapEntry{}})
+	}
 	if err != nil {
 		return err
 	}
@@ -140,6 +154,9 @@ func serveBoundaries(c *fiber.Ctx, idx sitemapLister, fallback int) error {
 		return fiber.NewError(fiber.StatusServiceUnavailable, "search is not available")
 	}
 	total, err := idx.CountSitemapDocuments(c.Context())
+	if indexMissing(err) {
+		return c.JSON(fiber.Map{"data": []int64{}})
+	}
 	if err != nil {
 		return err
 	}

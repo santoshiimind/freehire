@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http/httptest"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/meilisearch/meilisearch-go"
 
 	"github.com/strelov1/freehire/internal/search/search"
 )
@@ -298,6 +300,21 @@ func TestSitemapRoutesAreNotShadowedBySlug(t *testing.T) {
 	} {
 		if status, body := sitemapGet(t, app, url); status != fiber.StatusOK {
 			t.Fatalf("status = %d for %q, want 200 — the :slug route swallowed it (body %s)", status, url, body)
+		}
+	}
+}
+
+// An index that has not been built yet is an empty sitemap, not a 500: the sitemap index
+// reads both boundary lists, so one missing index would otherwise hide every sub-sitemap.
+func TestSitemapMissingIndexIsEmptyNotAnError(t *testing.T) {
+	missing := &stubSitemapIndex{err: fmt.Errorf("search: sitemap page: %w", &meilisearch.Error{
+		APIError: meilisearch.APIErrorDetails{Code: meilisearch.APIErrCodeIndexNotFound},
+	})}
+	app := newSitemapTestAppWith(&stubSitemapIndex{docs: stubDocs(3)}, missing)
+	for _, url := range []string{"/api/v1/companies/sitemap", "/api/v1/companies/sitemap/boundaries"} {
+		status, body := sitemapGet(t, app, url)
+		if status != 200 || !strings.Contains(string(body), `"data":[]`) {
+			t.Errorf("%s = %d %s, want 200 with empty data", url, status, body)
 		}
 	}
 }
