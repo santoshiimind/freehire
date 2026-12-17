@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { ArrowRight, FileUp } from '@lucide/svelte';
+  import { ArrowRight, Bell, FileUp, Target } from '@lucide/svelte';
   import HeaderSearch from './HeaderSearch.svelte';
   import { roleTile } from './roleTile';
   import RecentJobsFeed from './RecentJobsFeed.svelte';
@@ -110,6 +110,7 @@
   ]);
 
   /** DRAFT COPY (guess): the three-step promise. */
+  const stepIcons = [FileUp, Target, Bell];
   const steps = [
     { title: 'Upload your CV', body: 'Drop in a PDF or Word file. We read your skills, seniority and experience in seconds.' },
     { title: 'See matched jobs', body: 'Open roles ranked by how well they fit you, with the reason and any gaps shown.' },
@@ -304,10 +305,16 @@
 
 <section class="mx-auto w-full max-w-6xl py-10">
   <h2 class="mb-4 text-lg font-semibold tracking-tight">How it works</h2>
-  <ol class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+  <!-- A dashed line joins the three icons on wide screens, so the steps read as one flow. -->
+  <ol class="relative grid grid-cols-1 gap-6 rounded-xl border border-border bg-background p-6 sm:grid-cols-3 sm:gap-0">
+    <span aria-hidden="true" class="absolute left-[16.7%] right-[16.7%] top-[2.75rem] hidden border-t-2 border-dashed border-brand/40 sm:block"></span>
     {#each steps as step, i (step.title)}
-      <li class="flex flex-col gap-2 rounded-xl border border-border bg-background p-5 text-left">
-        <span class="flex size-7 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-foreground">{i + 1}</span>
+      {@const StepIcon = stepIcons[i]}
+      <li class="relative flex flex-col items-center gap-2 text-center sm:px-4">
+        <span class="flex size-11 items-center justify-center rounded-full bg-brand text-brand-foreground ring-4 ring-background">
+          <StepIcon class="size-5" aria-hidden="true" />
+        </span>
+        <span class="text-xs font-medium text-muted-foreground">Step {i + 1}</span>
         <h3 class="text-base font-semibold">{step.title}</h3>
         <p class="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
       </li>
