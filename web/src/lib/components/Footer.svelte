@@ -120,15 +120,19 @@
   let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<footer class="border-t border-[#27487E] bg-[#0B2A5B] text-[#B5D4F4]">
+<footer class="relative overflow-hidden border-t border-white/15 bg-[#05060A] text-white/60">
+  <!-- Soft colour behind the glass panel: a translucent panel needs something to blur. -->
+  <div aria-hidden="true" class="pointer-events-none absolute -top-10 left-[6%] h-40 w-72 rounded-full bg-[#1D4ED8]/35 blur-3xl"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-8 right-[4%] h-36 w-60 rounded-full bg-[#0EA5E9]/20 blur-3xl"></div>
+  <div class="relative z-10 bg-[#0E1016]/60 backdrop-blur-xl">
   {#if !compact}
     <div class="mx-auto max-w-7xl px-4 py-10 sm:py-14">
       <!-- Brand row: who this is, in one line, before the link columns. -->
-      <div class="mb-8 flex items-center gap-3 border-b border-[#27487E] pb-8 sm:mb-10 sm:pb-10">
+      <div class="mb-8 flex items-center gap-3 border-b border-white/10 pb-8 sm:mb-10 sm:pb-10">
         <BrandMark class="size-8 shrink-0 text-white" />
         <div>
           <p class="text-base font-semibold tracking-tight text-white">AI Job Copilot</p>
-          <p class="text-sm text-[#B5D4F4]">Jobs from company career pages, matched to your CV.</p>
+          <p class="text-sm text-white/60">Jobs from company career pages, matched to your CV.</p>
         </div>
       </div>
 
@@ -144,7 +148,7 @@
               {#each group.links as link (link.href)}
                 <li>
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- internal route already passed through resolve() when building `groups`; the linter can't trace it via the variable -->
-                  <a href={link.href} class="text-sm text-[#B5D4F4] transition-colors hover:text-white">
+                  <a href={link.href} class="text-sm text-white/60 transition-colors hover:text-white">
                     {link.label}
                   </a>
                 </li>
@@ -157,14 +161,14 @@
       <!-- Popular collections. Real <a href> in the server-rendered HTML: crawlers
            discover links by parsing markup, and these landing pages had none from the
            homepage at all. -->
-      <nav class="mt-10 border-t border-[#27487E] pt-8" aria-label="Popular collections">
+      <nav class="mt-10 border-t border-white/10 pt-8" aria-label="Popular collections">
         <p class="text-xs font-semibold uppercase tracking-wider text-white">Popular</p>
         <ul class="mt-4 flex flex-wrap gap-2">
           {#each popular as collection (collection.slug)}
             <li>
               <a
                 href={resolve('/collections/[slug]', { slug: collection.slug })}
-                class="inline-block rounded-full border border-[#3A5C93] bg-[#143A74] px-3 py-1 text-xs text-[#DCEBFA] transition-colors hover:border-white hover:text-white"
+                class="inline-block rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/80 transition-colors hover:border-white/40 hover:text-white"
               >
                 {collection.title}
               </a>
@@ -183,7 +187,7 @@
             <!-- eslint-disable svelte/no-navigation-without-resolve -- internal route already passed through resolve() in compactLinks -->
             <a
               href={link.href}
-              class="inline-flex min-h-8 items-center rounded-sm text-xs text-[#B5D4F4] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="inline-flex min-h-8 items-center rounded-sm text-xs text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {link.label}
             </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -196,15 +200,15 @@
   <!-- Bottom bar: copyright + social links on the left, open-source note on the
        right. Split off by its own top border only when it follows the link
        groups above — compact, the footer's own top border already does that job. -->
-  <div class={compact ? undefined : 'border-t border-[#27487E]'}>
+  <div class={compact ? undefined : 'border-t border-white/10'}>
     <div
-      class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-[#8FB3E0] sm:flex-row sm:items-center sm:justify-between sm:gap-1"
+      class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:gap-1"
     >
       <div class="flex items-center gap-4">
         <p>© {year} AI Job Copilot</p>
         <!-- Re-opens the consent banner so a prior cookie choice can be changed —
              withdrawal as easy as granting (GDPR). -->
-        <button type="button" onclick={reopen} class="text-[#8FB3E0] transition-colors hover:text-white">
+        <button type="button" onclick={reopen} class="text-white/45 transition-colors hover:text-white">
           Cookie settings
         </button>
         <div class="flex items-center gap-3">
@@ -215,7 +219,7 @@
               target="_blank"
               rel="noopener noreferrer"
               aria-label={social.label}
-              class="text-[#8FB3E0] transition-colors hover:text-white"
+              class="text-white/45 transition-colors hover:text-white"
             >
               <ProviderIcon provider={social.provider} />
             </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -223,5 +227,6 @@
         </div>
       </div>
     </div>
+  </div>
   </div>
 </footer>
