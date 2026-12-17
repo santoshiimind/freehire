@@ -27,6 +27,7 @@
     displayQuery,
   } from '#lib/filters.js';
   import JobListControls from './JobListControls.svelte';
+  import JobQuickFilters from './JobQuickFilters.svelte';
   import JobsMapButtons from './JobsMapButtons.svelte';
   import JobsSidebar from './JobsSidebar.svelte';
   import JobsFeedNotices from './JobsFeedNotices.svelte';
@@ -427,6 +428,7 @@
   />
 
   <div class="min-w-0 flex-1">
+    {#if standalone}<JobQuickFilters {filters} />{/if}
     <ListToolbar
       total={displayItems.length > 0 ? listTotal : null}
       unit={listTotal === 1 ? 'job' : 'jobs'}
