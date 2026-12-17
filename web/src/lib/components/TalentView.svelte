@@ -117,7 +117,7 @@
 </script>
 
 <div class="mx-auto flex w-full max-w-6xl gap-6 px-4 py-8">
-  <aside class="hidden w-72 shrink-0 md:block">
+  <aside class="hidden w-72 shrink-0 lg:block">
     <!-- `top-20` is the site header's own `h-14` plus 24px of air, matching the companies
          sidebar: at `top-6` the opaque sticky header covers the card's first rows. -->
     <div

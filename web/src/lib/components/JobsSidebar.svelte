@@ -21,7 +21,7 @@
   } = $props();
 </script>
 
-<aside class="hidden w-72 shrink-0 md:block">
+<aside class="hidden w-72 shrink-0 lg:block">
   <!-- `top-20` is the site header's own `h-14` plus 24px of air. At `top-6` the rail
        pinned 24px from the VIEWPORT, so the opaque header (`sticky top-0`) covered its
        first 32px — here, the "Filters" heading — for the whole scroll. The max-height

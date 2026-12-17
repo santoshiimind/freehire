@@ -152,7 +152,7 @@
 {/snippet}
 
 <div class="flex gap-6">
-  <aside class="hidden w-72 shrink-0 md:block">
+  <aside class="hidden w-72 shrink-0 lg:block">
     <!-- `top-20` is the site header's own `h-14` plus 24px of air. At `top-6` the card
          pinned 24px from the VIEWPORT, so the opaque header (`sticky top-0`) covered its
          top border and first row of controls for the whole scroll. The max-height is

@@ -42,7 +42,7 @@
     onclick={onSwipe}
     aria-label="Swipe mode"
     title="Swipe mode"
-    class="hidden md:inline-flex"
+    class="hidden lg:inline-flex"
   >
     <Layers class="size-4" />
     <span class="hidden lg:inline">Swipe</span>

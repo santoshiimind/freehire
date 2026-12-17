@@ -100,7 +100,7 @@
      must break onto a second line rather than clip its rightmost control off-screen. -->
 <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
 
-<div class="mb-3 flex flex-wrap items-center gap-2 md:hidden">
+<div class="mb-3 flex flex-wrap items-center gap-2 lg:hidden">
   {@render leading?.()}
   {#if total !== null}
     <!-- Rounded on this row, spelled out on the desktop one below. The row is 358px on a
@@ -140,7 +140,7 @@
      live in the sidebar). The two are gated INDEPENDENTLY — a list standing in a prompt
      has no total but must keep its controls reachable. -->
 {#if total !== null || controls || leading}
-  <div class="mb-3 hidden items-center justify-end gap-3 md:flex">
+  <div class="mb-3 hidden items-center justify-end gap-3 lg:flex">
     {#if leading}<div class="mr-auto">{@render leading()}</div>{/if}
     {#if total !== null}
       <span class="text-sm text-muted-foreground">
