@@ -7,6 +7,7 @@
   import { SOCIAL_LINKS } from '#lib/socialLinks.js';
   import { MATCHES_LINK } from '#lib/siteNav.js';
   import { ProviderIcon } from '#lib/ui/index.js';
+  import BrandMark from './BrandMark.svelte';
 
   const matchesLinks = matchesEnabled({ PUBLIC_MATCHES })
     ? [{ label: MATCHES_LINK.label, href: resolve(MATCHES_LINK.href) }]
@@ -119,22 +120,31 @@
   let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<footer class="border-t border-border">
+<footer class="border-t border-border bg-secondary/40">
   {#if !compact}
-    <div class="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <div class="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4 sm:gap-6">
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      <!-- Brand row: who this is, in one line, before the link columns. -->
+      <div class="mb-8 flex items-center gap-3 border-b border-border pb-8 sm:mb-10 sm:pb-10">
+        <BrandMark class="size-8 shrink-0" />
+        <div>
+          <p class="text-base font-semibold tracking-tight text-foreground">AI Job Copilot</p>
+          <p class="text-sm text-muted-foreground">Jobs from company career pages, matched to your CV.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-4 sm:gap-8">
         <!-- Navigation groups. Each is a named landmark (aria-label) so screen readers
              get a title without adding headings to the page outline. -->
         {#each groups as group (group.title)}
           <nav class="flex flex-col gap-3" aria-label={group.title}>
-            <p class="text-xs font-medium text-muted-foreground">
+            <p class="text-xs font-semibold uppercase tracking-wider text-foreground">
               {group.title}
             </p>
-            <ul class="flex flex-col gap-2">
+            <ul class="flex flex-col gap-2.5">
               {#each group.links as link (link.href)}
                 <li>
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- internal route already passed through resolve() when building `groups`; the linter can't trace it via the variable -->
-                  <a href={link.href} class="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  <a href={link.href} class="text-sm text-muted-foreground transition-colors hover:text-primary">
                     {link.label}
                   </a>
                 </li>
@@ -147,14 +157,14 @@
       <!-- Popular collections. Real <a href> in the server-rendered HTML: crawlers
            discover links by parsing markup, and these landing pages had none from the
            homepage at all. -->
-      <nav class="mt-8 border-t border-border pt-6" aria-label="Popular collections">
-        <p class="text-xs font-medium text-muted-foreground">Popular</p>
-        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+      <nav class="mt-10 border-t border-border pt-8" aria-label="Popular collections">
+        <p class="text-xs font-semibold uppercase tracking-wider text-foreground">Popular</p>
+        <ul class="mt-4 flex flex-wrap gap-2">
           {#each popular as collection (collection.slug)}
             <li>
               <a
                 href={resolve('/collections/[slug]', { slug: collection.slug })}
-                class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                class="inline-block rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
               >
                 {collection.title}
               </a>
@@ -191,7 +201,7 @@
       class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-1"
     >
       <div class="flex items-center gap-4">
-        <p>© {year}</p>
+        <p>© {year} AI Job Copilot</p>
         <!-- Re-opens the consent banner so a prior cookie choice can be changed —
              withdrawal as easy as granting (GDPR). -->
         <button type="button" onclick={reopen} class="text-muted-foreground transition-colors hover:text-foreground">
