@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import { ArrowRight, FileUp } from '@lucide/svelte';
   import HeaderSearch from './HeaderSearch.svelte';
+  import { roleTile } from './roleTile';
   import RecentJobsFeed from './RecentJobsFeed.svelte';
   import { ROLE_PLACEHOLDER } from '#lib/placeholderRoles.js';
   import { api } from '#lib/api.js';
@@ -318,11 +319,17 @@
     <nav aria-label="Browse by role" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {#each crafts as chip (chip.href)}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
-        <a href={chip.href} class="flex flex-col gap-1 rounded-xl border border-border bg-background p-4 transition-colors hover:border-brand-strong">
-          <span class="font-medium">{chip.label}</span>
-          {#if chip.count !== undefined}
-            <span class="text-xs tabular-nums text-muted-foreground">{chip.count.toLocaleString('en-US')} jobs</span>
-          {/if}
+        {@const tile = roleTile(chip.label)}
+        <a href={chip.href} class="flex items-center gap-3 rounded-xl border border-border bg-background p-4 transition-colors hover:border-brand-strong">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {tile.tint}" aria-hidden="true">
+            <tile.icon class="size-5" />
+          </span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="font-medium">{chip.label}</span>
+            {#if chip.count !== undefined}
+              <span class="text-xs tabular-nums text-muted-foreground">{chip.count.toLocaleString('en-US')} jobs</span>
+            {/if}
+          </span>
         </a>
       {/each}
     </nav>
