@@ -120,15 +120,15 @@
   let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<footer class="border-t border-border bg-secondary/40">
+<footer class="border-t border-[#27487E] bg-[#0B2A5B] text-[#B5D4F4]">
   {#if !compact}
-    <div class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:py-14">
       <!-- Brand row: who this is, in one line, before the link columns. -->
-      <div class="mb-8 flex items-center gap-3 border-b border-border pb-8 sm:mb-10 sm:pb-10">
-        <BrandMark class="size-8 shrink-0" />
+      <div class="mb-8 flex items-center gap-3 border-b border-[#27487E] pb-8 sm:mb-10 sm:pb-10">
+        <BrandMark class="size-8 shrink-0 text-white" />
         <div>
-          <p class="text-base font-semibold tracking-tight text-foreground">AI Job Copilot</p>
-          <p class="text-sm text-muted-foreground">Jobs from company career pages, matched to your CV.</p>
+          <p class="text-base font-semibold tracking-tight text-white">AI Job Copilot</p>
+          <p class="text-sm text-[#B5D4F4]">Jobs from company career pages, matched to your CV.</p>
         </div>
       </div>
 
@@ -137,14 +137,14 @@
              get a title without adding headings to the page outline. -->
         {#each groups as group (group.title)}
           <nav class="flex flex-col gap-3" aria-label={group.title}>
-            <p class="text-xs font-semibold uppercase tracking-wider text-foreground">
+            <p class="text-xs font-semibold uppercase tracking-wider text-white">
               {group.title}
             </p>
             <ul class="flex flex-col gap-2.5">
               {#each group.links as link (link.href)}
                 <li>
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- internal route already passed through resolve() when building `groups`; the linter can't trace it via the variable -->
-                  <a href={link.href} class="text-sm text-muted-foreground transition-colors hover:text-primary">
+                  <a href={link.href} class="text-sm text-[#B5D4F4] transition-colors hover:text-white">
                     {link.label}
                   </a>
                 </li>
@@ -157,14 +157,14 @@
       <!-- Popular collections. Real <a href> in the server-rendered HTML: crawlers
            discover links by parsing markup, and these landing pages had none from the
            homepage at all. -->
-      <nav class="mt-10 border-t border-border pt-8" aria-label="Popular collections">
-        <p class="text-xs font-semibold uppercase tracking-wider text-foreground">Popular</p>
+      <nav class="mt-10 border-t border-[#27487E] pt-8" aria-label="Popular collections">
+        <p class="text-xs font-semibold uppercase tracking-wider text-white">Popular</p>
         <ul class="mt-4 flex flex-wrap gap-2">
           {#each popular as collection (collection.slug)}
             <li>
               <a
                 href={resolve('/collections/[slug]', { slug: collection.slug })}
-                class="inline-block rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                class="inline-block rounded-full border border-[#3A5C93] bg-[#143A74] px-3 py-1 text-xs text-[#DCEBFA] transition-colors hover:border-white hover:text-white"
               >
                 {collection.title}
               </a>
@@ -176,14 +176,14 @@
   {/if}
 
   {#if compact}
-    <nav class="mx-auto max-w-6xl px-4 pt-4" aria-label="Essential links">
+    <nav class="mx-auto max-w-7xl px-4 pt-4" aria-label="Essential links">
       <ul class="flex flex-wrap gap-x-5 gap-y-1">
         {#each compactLinks as link (link.href)}
           <li>
             <!-- eslint-disable svelte/no-navigation-without-resolve -- internal route already passed through resolve() in compactLinks -->
             <a
               href={link.href}
-              class="inline-flex min-h-8 items-center rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="inline-flex min-h-8 items-center rounded-sm text-xs text-[#B5D4F4] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {link.label}
             </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -196,15 +196,15 @@
   <!-- Bottom bar: copyright + social links on the left, open-source note on the
        right. Split off by its own top border only when it follows the link
        groups above — compact, the footer's own top border already does that job. -->
-  <div class={compact ? undefined : 'border-t border-border'}>
+  <div class={compact ? undefined : 'border-t border-[#27487E]'}>
     <div
-      class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-1"
+      class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-[#8FB3E0] sm:flex-row sm:items-center sm:justify-between sm:gap-1"
     >
       <div class="flex items-center gap-4">
         <p>© {year} AI Job Copilot</p>
         <!-- Re-opens the consent banner so a prior cookie choice can be changed —
              withdrawal as easy as granting (GDPR). -->
-        <button type="button" onclick={reopen} class="text-muted-foreground transition-colors hover:text-foreground">
+        <button type="button" onclick={reopen} class="text-[#8FB3E0] transition-colors hover:text-white">
           Cookie settings
         </button>
         <div class="flex items-center gap-3">
@@ -215,7 +215,7 @@
               target="_blank"
               rel="noopener noreferrer"
               aria-label={social.label}
-              class="text-muted-foreground transition-colors hover:text-foreground"
+              class="text-[#8FB3E0] transition-colors hover:text-white"
             >
               <ProviderIcon provider={social.provider} />
             </a><!-- eslint-enable svelte/no-navigation-without-resolve -->
