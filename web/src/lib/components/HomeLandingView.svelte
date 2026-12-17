@@ -230,6 +230,9 @@
 <section class="-mx-4 bg-brand-strong px-4 py-10 text-white sm:py-14">
   <div class="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
     <div class="flex min-w-0 flex-col gap-5">
+      <span class="inline-flex w-fit items-center rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
+        {jobsFigure} live jobs from company career pages
+      </span>
       <h1 class="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
         Upload your CV. See the jobs that match.
       </h1>
@@ -257,6 +260,28 @@
       {/if}
     </div>
 
+    <div class="flex min-w-0 flex-col gap-4">
+    <!-- A glimpse of the result, so the promise is visible before the upload. Sample data,
+         labelled as such (the full example sits further down the page). Large screens only:
+         on a phone the upload card should be the first thing under the search. -->
+    <div class="hidden flex-col gap-2 lg:flex" aria-hidden="true">
+      <p class="text-xs font-medium text-white/70">Example matches (sample data)</p>
+      <div class="flex items-center justify-between gap-3 rounded-xl bg-background p-3 text-foreground shadow-md">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold">Senior Backend Engineer</p>
+          <p class="truncate text-xs text-muted-foreground">Example Co · Remote</p>
+        </div>
+        <span class="shrink-0 rounded-full bg-brand-muted px-2.5 py-1 text-xs font-semibold text-brand-strong">92% match</span>
+      </div>
+      <div class="ml-6 flex items-center justify-between gap-3 rounded-xl bg-background p-3 text-foreground shadow-md">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold">Data Analyst</p>
+          <p class="truncate text-xs text-muted-foreground">Sample Systems · Hybrid</p>
+        </div>
+        <span class="shrink-0 rounded-full bg-brand-muted px-2.5 py-1 text-xs font-semibold text-brand-strong">88% match</span>
+      </div>
+    </div>
+
     <div class="flex flex-col gap-3 rounded-2xl bg-background p-6 text-center text-foreground shadow-lg">
       <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-muted text-brand-strong">
         <FileUp class="size-6" aria-hidden="true" />
@@ -271,6 +296,7 @@
       </Button>
       <Button href={resolve('/jobs')} variant="ghost" size="md" class="w-full justify-center">Browse all jobs</Button>
       <p class="text-xs text-muted-foreground">Free to start. Your CV is only used to find your matches.</p>
+    </div>
     </div>
   </div>
 </section>
