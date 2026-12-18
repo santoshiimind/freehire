@@ -8,6 +8,7 @@
   import { MATCHES_LINK } from '#lib/siteNav.js';
   import { ProviderIcon } from '#lib/ui/index.js';
   import BrandMark from './BrandMark.svelte';
+  import { ArrowRight } from '@lucide/svelte';
 
   const matchesLinks = matchesEnabled({ PUBLIC_MATCHES })
     ? [{ label: MATCHES_LINK.label, href: resolve(MATCHES_LINK.href) }]
@@ -126,6 +127,26 @@
   <div aria-hidden="true" class="pointer-events-none absolute -bottom-8 right-[4%] h-36 w-60 rounded-full bg-[#0EA5E9]/20 blur-3xl"></div>
   <div class="relative z-10 bg-[#0E1016]/60 backdrop-blur-xl">
   {#if !compact}
+    <!-- A prompt above the links: the footer is where a reader who has scrolled the whole
+         page ends up, so it offers the one next step. Full footer only; the account pages'
+         compact footer stays a plain strip. -->
+    <div class="mx-auto max-w-7xl px-4 pt-10 sm:pt-14">
+      <div
+        class="flex flex-col gap-4 rounded-xl border border-white/10 bg-[#1D4ED8]/25 p-5 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p class="text-base font-semibold text-white">Ready to find your next job?</p>
+          <p class="mt-0.5 text-sm text-white/65">Upload your CV and see which openings match.</p>
+        </div>
+        <a
+          href={resolve('/onboarding')}
+          class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1D6FE0] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2B7CF0]"
+        >
+          Upload your CV
+          <ArrowRight class="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
     <div class="mx-auto max-w-7xl px-4 py-10 sm:py-14">
       <!-- Brand row: who this is, in one line, before the link columns. -->
       <div class="mb-8 flex items-center gap-3 border-b border-white/10 pb-8 sm:mb-10 sm:pb-10">
