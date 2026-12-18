@@ -11,7 +11,7 @@
   // small beside the wordmark) and the letters are centred and larger inside it. When
   // `animated`, a blue dashed ring turns around the circle with a soft ripple; both stop
   // for a visitor who asked for reduced motion.
-  let { class: cls = 'size-6 shrink-0', animated = true }: { class?: string; animated?: boolean } = $props();
+  let { class: cls = 'size-6 shrink-0', animated = true, ring = '#1D6FE0' }: { class?: string; animated?: boolean; ring?: string } = $props();
 </script>
 
 <svg
@@ -23,14 +23,14 @@
   xmlns="http://www.w3.org/2000/svg"
 >
   {#if animated}
-    <circle class="ripple" cx="256" cy="256" r="256" fill="none" stroke="#1D6FE0" stroke-width="16" />
+    <circle class="ripple" cx="256" cy="256" r="256" fill="none" stroke={ring} stroke-width="16" />
     <circle
       class="orbit"
       cx="256"
       cy="256"
       r="282"
       fill="none"
-      stroke="#1D6FE0"
+      stroke={ring}
       stroke-width="24"
       stroke-dasharray="90 60"
       stroke-linecap="round"

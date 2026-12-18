@@ -121,18 +121,16 @@
   let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<footer class="relative overflow-hidden border-t border-white/15 bg-[#05060A] text-white/60">
-  <!-- Soft colour behind the glass panel: a translucent panel needs something to blur. -->
-  <div aria-hidden="true" class="pointer-events-none absolute -top-10 left-[6%] h-40 w-72 rounded-full bg-[#1D4ED8]/35 blur-3xl"></div>
-  <div aria-hidden="true" class="pointer-events-none absolute -bottom-8 right-[4%] h-36 w-60 rounded-full bg-[#0EA5E9]/20 blur-3xl"></div>
-  <div class="relative z-10 bg-[#0E1016]/60 backdrop-blur-xl">
+<footer class="relative overflow-hidden border-t border-white/15 bg-brand-strong text-white/70">
+  <!-- A darker wash over the brand blue so the footer reads a step deeper than the hero. -->
+  <div class="relative z-10 bg-black/25">
   {#if !compact}
     <!-- A prompt above the links: the footer is where a reader who has scrolled the whole
          page ends up, so it offers the one next step. Full footer only; the account pages'
          compact footer stays a plain strip. -->
     <div class="mx-auto max-w-7xl px-4 pt-10 sm:pt-14">
       <div
-        class="flex flex-col gap-4 rounded-xl border border-white/10 bg-[#1D4ED8]/25 p-5 sm:flex-row sm:items-center sm:justify-between"
+        class="flex flex-col gap-4 rounded-xl border border-white/10 bg-white/10 p-5 sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
           <p class="text-base font-semibold text-white">Ready to find your next job?</p>
@@ -150,7 +148,7 @@
     <div class="mx-auto max-w-7xl px-4 py-10 sm:py-14">
       <!-- Brand row: who this is, in one line, before the link columns. -->
       <div class="mb-8 flex items-center gap-3 border-b border-white/10 pb-8 sm:mb-10 sm:pb-10">
-        <BrandMark class="size-8 shrink-0 text-white" />
+        <BrandMark class="size-8 shrink-0 text-white" ring="rgba(255,255,255,0.7)" />
         <div>
           <p class="text-base font-semibold tracking-tight text-white">AI Job Copilot</p>
           <p class="text-sm text-white/60">Jobs from company career pages, matched to your CV.</p>
