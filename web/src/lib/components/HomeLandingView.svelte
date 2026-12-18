@@ -229,8 +229,14 @@
      `dot-grid-centred` (also in app.css) is its one variant: the same grid, the same
      fade from the top, moved to the horizontal centre because this hero is not a left
      column beside a visual. -->
-<section class="-mx-4 bg-brand-strong px-4 py-10 text-white sm:py-14">
-  <div class="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
+<section class="relative -mx-4 bg-[#05060A] px-4 py-10 text-white sm:py-14">
+  <!-- Same near-black and blue glows as the footer. The glows live in their own clipped
+       layer so the search suggestions can still drop below the hero. -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+    <div class="absolute -top-10 left-[6%] h-40 w-72 rounded-full bg-[#1D4ED8]/35 blur-3xl"></div>
+    <div class="absolute -bottom-8 right-[4%] h-36 w-60 rounded-full bg-[#0EA5E9]/20 blur-3xl"></div>
+  </div>
+  <div class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
     <div class="flex min-w-0 flex-col gap-5">
       <span class="inline-flex w-fit items-center rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
         {jobsFigure} live jobs from company career pages
