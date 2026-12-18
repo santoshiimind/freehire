@@ -78,7 +78,7 @@
   onfocusout={play}
 >
   <a href={resolve('/')} class="flex items-center gap-2 text-sm font-semibold tracking-tight">
-    <BrandMark />
+    <BrandMark ring="rgba(255,255,255,0.7)" />
     Job Copilot
   </a>
 

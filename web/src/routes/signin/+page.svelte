@@ -242,7 +242,7 @@
     <div class="m-auto flex w-full max-w-sm flex-col gap-6 px-5 py-16">
       <div class="lg:hidden">
         <a href={resolve('/')} class="flex items-center gap-2 text-sm font-semibold tracking-tight">
-          <BrandMark />
+          <BrandMark class="size-6 shrink-0 text-brand-strong" />
           Job Copilot
         </a>
       </div>
