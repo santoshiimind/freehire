@@ -30,7 +30,7 @@
     ]}
   >
     <div class="flex items-center gap-2">
-      <BrandMark class="size-5 text-foreground" />
+      <BrandMark class="size-5 text-foreground" animated={false} />
       <span class="text-sm font-bold">Job Copilot</span>
     </div>
     <h3 class="mt-4 text-base font-semibold tracking-tight">3 new jobs for &ldquo;{search}&rdquo;</h3>
