@@ -7,8 +7,9 @@ package plan
 
 import "time"
 
-// Tier is the plan a user is on. There is no staff tier: an exemption that exists only in code
-// is invisible when the numbers look wrong.
+// Tier is the plan a user is on. There is no staff tier in code: an exemption that exists only in
+// code is invisible when the numbers look wrong. An admin holds Ultra as data instead, an
+// ultra_until_granted a trigger sets (migration 0325), so every reader sees the same plan.
 type Tier string
 
 const (
