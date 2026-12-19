@@ -12,7 +12,7 @@ var body = template.Must(mailtpl.Partials().New("pro-welcome").Parse(`
 {{template "p" "Hi — I'm Santosh, I built AI Job Copilot. Thank you for subscribing, and congratulations on being one of AI Job Copilot's earliest paying members!"}}
 {{template "lead" (printf "You're now on %s, running through %s." .TierLabel .UntilLabel)}}
 {{template "p" "Payment for the AI features is brand new, so some of it may still be rough around the edges. Feel free to ask about anything you run into — I read every message myself."}}
-{{template "p" "Just reply to this email, or reach me on Discord, whichever is easiest for you."}}
+{{template "p" "Just reply to this email, or reach me on LinkedIn or Discord, whichever is easiest for you."}}
 {{template "icon-button" (mailIconLink .DiscordURL "Join the Discord" .DiscordIcon)}}
 ` + "\n" + `{{template "signature" .}}`))
 
@@ -24,8 +24,8 @@ func text(tierLabel, untilLabel string) string {
 		"You're now on " + tierLabel + ", running through " + untilLabel + ".\n\n" +
 		"Payment for the AI features is brand new, so some of it may still be rough around\n" +
 		"the edges. Feel free to ask about anything you run into — I read every message myself.\n\n" +
-		"Just reply to this email, or reach me on Discord, whichever is easiest\n" +
+		"Just reply to this email, or reach me on LinkedIn or Discord, whichever is easiest\n" +
 		"for you.\n\n" +
 		"Join the Discord: " + mailtpl.DiscordURL + "\n\n" +
-		"— Santosh Pandit, building AI Job Copilot\n"
+		"— Santosh Pandit, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 }

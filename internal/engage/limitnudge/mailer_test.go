@@ -7,6 +7,7 @@ import (
 
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/emailprefs"
+	"github.com/strelov1/freehire/internal/engage/mailtpl"
 )
 
 // fakeSender captures what the mailer hands to the transport, mirroring
@@ -50,13 +51,13 @@ func TestMailer_RenderLinksPricing(t *testing.T) {
 	}
 }
 
-func TestMailer_RenderSignsAsFounder(t *testing.T) {
+func TestMailer_RenderLinksLinkedIn(t *testing.T) {
 	mail, err := newMailer(&fakeSender{}).render("tok")
 	if err != nil {
 		t.Fatalf("render: %v", err)
 	}
-	if !strings.Contains(mail.html, "Santosh Pandit") || strings.Contains(mail.html, "linkedin.com") {
-		t.Error("html does not carry the founder's signature, or still links a LinkedIn profile")
+	if !strings.Contains(mail.html, mailtpl.LinkedInURL) || !strings.Contains(mail.html, "Santosh Pandit") {
+		t.Error("html does not carry the founder's signature and LinkedIn link")
 	}
 }
 

@@ -28,5 +28,5 @@ func text(pricingURL string) string {
 		"See the plans: " + pricingURL + "\n\n" +
 		"Replying to this email reaches me directly — tell me if something about the limits\n" +
 		"feels off.\n\n" +
-		"— Santosh Pandit, building AI Job Copilot\n"
+		"— Santosh Pandit, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
 }

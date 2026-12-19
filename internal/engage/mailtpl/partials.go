@@ -42,7 +42,7 @@ var partials = template.Must(template.New("partials").Funcs(funcs).Parse(`
   <tr>
     <td valign="middle">
       <div class="m-ink" style="font-size:14px;font-weight:600;color:` + colorInk + `;">Santosh Pandit</div>
-      <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">building AI Job Copilot</div>
+      <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">building AI Job Copilot · <a href="` + LinkedInURL + `" class="m-muted" style="color:` + colorMuted + `;text-decoration:none;">LinkedIn</a></div>
     </td>
   </tr>
 </table>{{end}}
@@ -134,6 +134,9 @@ type Job struct {
 	LogoURL  string
 	Monogram string
 }
+
+// LinkedInURL is the founder's profile the sign-off points at, so the signature has one copy.
+const LinkedInURL = "https://www.linkedin.com/in/santoshpandit26/"
 
 // companyLogoBase is our logo proxy, the same origin the SPA uses (see
 // web/src/lib/logo.ts). It resolves a company mark by name and 404s on a miss.

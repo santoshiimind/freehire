@@ -129,6 +129,6 @@ func (m *Mailer) render(l Letter, unsubscribe string) (rendered, error) {
 		Footer:         spec.footerText(),
 		UnsubscribeURL: unsubscribe,
 	})
-	text := spec.text(d) + "\n— Santosh Pandit, building AI Job Copilot\n" + emailprefs.TextFooter(unsubscribe)
+	text := spec.text(d) + "\n— Santosh Pandit, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n" + emailprefs.TextFooter(unsubscribe)
 	return rendered{subject: spec.subject(d), html: html, text: text}, nil
 }
