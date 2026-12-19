@@ -127,9 +127,14 @@ export default defineConfig({
           // DOES take arbitrary query parameters. It is accepted anyway because
           // anything smuggled through it lands in Google's logs, not an attacker's —
           // and left off, every page view logs a CSP violation in the console.
+          // d1xr2ct9xplawg.cloudfront.net is Dialora's asset CDN, where the voice widget
+          // (app.html) serves its launcher avatar from; left off, the round launcher shows
+          // its alt text ("Avatar") instead of the picture. It is a single static host
+          // that takes no query we control, the same argument as the badge hosts above.
           'img-src': [
             'self',
             'data:',
+            'https://d1xr2ct9xplawg.cloudfront.net',
             'https://logo.freehire.me',
             'https://api.producthunt.com',
             'https://avatars.githubusercontent.com',
