@@ -233,7 +233,7 @@
 <div class="mx-auto w-full max-w-6xl px-4 py-6">
   <!-- One sticky block: the banner and every tab stay on screen while the page scrolls, and
        while a tab loads or fails, so switching tabs never makes the others vanish. -->
-  <div class="sticky top-header z-30 -mx-4 mb-5 bg-background/95 px-4 pb-3 pt-1 backdrop-blur">
+  <div class="sticky top-header z-30 -mx-4 mb-5 bg-background px-4 pb-3 pt-1">
     <header class="rounded-2xl bg-brand-strong px-5 py-3 text-white">
       <h1 class="text-xl font-semibold tracking-tight">Admin dashboard</h1>
       <p class="mt-0.5 hidden text-sm text-white/80 sm:block">Users, plans and payments at a glance.</p>
