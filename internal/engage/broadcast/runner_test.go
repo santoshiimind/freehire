@@ -156,7 +156,7 @@ func TestSend_LinksBackThroughTheConfiguredOrigin(t *testing.T) {
 		if strings.Contains(sent.html, "https://freehire.me") || strings.Contains(sent.text, "https://freehire.me") {
 			t.Errorf("%s: a body spells the production origin out instead of taking it from the Mailer", c.Name)
 		}
-		if !strings.Contains(sent.from, "Ilya") {
+		if !strings.Contains(sent.from, "Santosh") {
 			t.Errorf("%s: from = %q, want a person's name", c.Name, sent.from)
 		}
 		if strings.TrimSpace(sent.text) == "" {

@@ -8,7 +8,6 @@ import (
 
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/emailprefs"
-	"github.com/strelov1/freehire/internal/engage/mailtpl"
 )
 
 type captureSender struct {
@@ -54,10 +53,10 @@ func TestMailer_TagsEveryLetter(t *testing.T) {
 		if !strings.HasPrefix(m.UnsubscribeURL, "https://freehire.me/") || !strings.Contains(m.Text, m.UnsubscribeURL) || !strings.Contains(m.HTML, m.UnsubscribeURL) {
 			t.Errorf("step %d: one-click unsubscribe link %q missing or not in both parts", l.Step, m.UnsubscribeURL)
 		}
-		if m.To != "reader@example.test" || m.ReplyTo != "ilya@freehire.me" || !strings.Contains(m.From, "Ilya from AI Job Copilot") {
+		if m.To != "reader@example.test" || m.ReplyTo != "ilya@freehire.me" || !strings.Contains(m.From, "Santosh from AI Job Copilot") {
 			t.Errorf("step %d: envelope %q / %q / %q", l.Step, m.From, m.To, m.ReplyTo)
 		}
-		if !strings.Contains(m.HTML, mailtpl.LinkedInURL) || !strings.Contains(m.Text, mailtpl.LinkedInURL) {
+		if !strings.Contains(m.HTML, "Santosh Pandit") || !strings.Contains(m.Text, "Santosh Pandit") || strings.Contains(m.HTML, "linkedin.com") || strings.Contains(m.Text, "linkedin.com") {
 			t.Errorf("step %d: the founder's signature is missing", l.Step)
 		}
 	}

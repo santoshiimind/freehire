@@ -40,7 +40,7 @@ describe('TailorLandingView', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent?.trim()).toBe(
       'Your CV, rewritten for this job. Nothing made up.',
     );
-    expect(screen.getByText('— Ilya Strelov, founder')).toBeTruthy();
+    expect(screen.getByText('— Santosh Pandit, founder')).toBeTruthy();
   });
 
   it('quotes the price in the comparison table', () => {

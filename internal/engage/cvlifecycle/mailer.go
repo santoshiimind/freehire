@@ -71,9 +71,6 @@ type data struct {
 	ReportURL          string
 	TailorURL          string
 	OfferURL           string
-	PortraitURL        string
-	LinkedInIcon       string
-	LinkedInURL        string
 
 	// The paywall letter: what the account tried (Attempt names the posting when the hit
 	// had one, AttemptGeneric never does, for the subject) and where to go next.
@@ -85,11 +82,8 @@ type data struct {
 func (m *Mailer) data(l Letter) (data, error) {
 	d := data{
 		Overall: l.Overall, Potential: l.Potential, Gaps: l.Gaps, Keywords: l.Keywords,
-		ReportURL:    m.baseURL + "/my/profile/cv-readiness?utm_source=email",
-		TailorURL:    m.baseURL + "/features/tailor?utm_source=email",
-		PortraitURL:  m.baseURL + "/ilya.jpg",
-		LinkedInIcon: m.baseURL + "/email-icon-linkedin.png",
-		LinkedInURL:  mailtpl.LinkedInURL,
+		ReportURL: m.baseURL + "/my/profile/cv-readiness?utm_source=email",
+		TailorURL: m.baseURL + "/features/tailor?utm_source=email",
 	}
 	if l.Step == StepPaywall {
 		if l.Paywall == nil {
@@ -135,6 +129,6 @@ func (m *Mailer) render(l Letter, unsubscribe string) (rendered, error) {
 		Footer:         spec.footerText(),
 		UnsubscribeURL: unsubscribe,
 	})
-	text := spec.text(d) + "\n— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n" + emailprefs.TextFooter(unsubscribe)
+	text := spec.text(d) + "\n— Santosh Pandit, building AI Job Copilot\n" + emailprefs.TextFooter(unsubscribe)
 	return rendered{subject: spec.subject(d), html: html, text: text}, nil
 }

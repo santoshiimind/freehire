@@ -41,9 +41,8 @@ const (
 	repoURL = "https://github.com/strelov1/freehire"
 	// storeURL is the extension's Chrome Web Store listing. A mistyped id is a live page for
 	// somebody else's extension, not a 404.
-	storeURL    = "https://chromewebstore.google.com/detail/freehire/ijfaechijopdlikalojadpojmpilplnj"
-	firefoxURL  = "https://addons.mozilla.org/firefox/addon/freehire/"
-	linkedInURL = "https://www.linkedin.com/in/istrelov/"
+	storeURL   = "https://chromewebstore.google.com/detail/freehire/ijfaechijopdlikalojadpojmpilplnj"
+	firefoxURL = "https://addons.mozilla.org/firefox/addon/freehire/"
 )
 
 // Mailer renders and sends the sequence.
@@ -99,11 +98,8 @@ type content struct {
 	GitHubIcon        string
 	ChromeIcon        string
 	DiscordIcon       string
-	LinkedInIcon      string
-	PortraitURL       string
 	RepoURL           string
 	DiscordURL        string
-	LinkedInURL       string
 }
 
 func (m *Mailer) render(step Step, unsubscribe string) (rendered, error) {
@@ -143,10 +139,7 @@ func (m *Mailer) content() content {
 		GitHubIcon:        m.baseURL + "/email-icon-github.png",
 		ChromeIcon:        m.baseURL + "/email-icon-chrome.png",
 		DiscordIcon:       m.baseURL + "/email-icon-discord.png",
-		LinkedInIcon:      m.baseURL + "/email-icon-linkedin.png",
-		PortraitURL:       m.baseURL + "/ilya.jpg",
 		RepoURL:           repoURL,
 		DiscordURL:        mailtpl.DiscordURL,
-		LinkedInURL:       linkedInURL,
 	}
 }

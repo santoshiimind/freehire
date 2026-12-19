@@ -50,7 +50,7 @@ var campaigns = map[string]Campaign{
 				"Join the Discord: " + mailtpl.DiscordURL + "\n\n" +
 				"It's free, it's small, and lurking is fine. If you'd rather just tell me something, reply to\n" +
 				"this — I read every one.\n\n" +
-				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
+				"— Santosh Pandit, building AI Job Copilot\n"
 		},
 	},
 
@@ -86,7 +86,7 @@ var campaigns = map[string]Campaign{
 				"Find your interview buddies: " + base + "/features/interview-buddies\n\n" +
 				"It's new, so the network is small and grows with every person who joins. If you'd rather\n" +
 				"just tell me what you think, reply — I read every one.\n\n" +
-				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
+				"— Santosh Pandit, building AI Job Copilot\n"
 		},
 	},
 
@@ -118,7 +118,7 @@ var campaigns = map[string]Campaign{
 				"Ver os planos: " + base + "/pricing\n\n" +
 				"Se você tentou pagar antes e não conseguiu, desculpe pelo transtorno. Se algo der errado\n" +
 				"agora, é só responder este e-mail — eu leio todos.\n\n" +
-				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
+				"— Santosh Pandit, building AI Job Copilot\n"
 		},
 	},
 	// The Data plan letter tells the plan's holders that the public job reads stopped carrying the
@@ -157,7 +157,7 @@ var campaigns = map[string]Campaign{
 				"changes for you.\n\n" +
 				"Read the Data plan reference: " + base + "/docs/api/data\n\n" +
 				"Something breaks or you need more time? Reply to this — I read every one.\n\n" +
-				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
+				"— Santosh Pandit, building AI Job Copilot\n"
 		},
 	},
 	// The API plan letter: the same change as data-plan-endpoints, for the API plan, which got the
@@ -195,7 +195,7 @@ var campaigns = map[string]Campaign{
 				"changes for you.\n\n" +
 				"Read the reference: " + base + "/docs/api/data\n\n" +
 				"Something breaks or you need more time? Reply to this — I read every one.\n\n" +
-				"— Ilya Strelov, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
+				"— Santosh Pandit, building AI Job Copilot\n"
 		},
 	},
 }

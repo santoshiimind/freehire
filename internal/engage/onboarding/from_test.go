@@ -17,7 +17,7 @@ func TestSenderCarriesAHumanName(t *testing.T) {
 	if err := m.Send(context.Background(), onboarding.StepWelcome, 1, "someone@example.com"); err != nil {
 		t.Fatalf("Send: %v", err)
 	}
-	if !strings.Contains(sender.sent[0].from, "Ilya") {
+	if !strings.Contains(sender.sent[0].from, "Santosh") {
 		t.Errorf("From = %q, want a person's name in it", sender.sent[0].from)
 	}
 	if !strings.Contains(sender.sent[0].from, "notifications@freehire.me") {

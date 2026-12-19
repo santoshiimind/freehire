@@ -40,15 +40,9 @@ func Partials() *template.Template {
 var partials = template.Must(template.New("partials").Funcs(funcs).Parse(`
 {{define "signature"}}<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
   <tr>
-    <td width="52" valign="top" style="width:52px;padding-right:12px;">
-      <img src="{{.PortraitURL}}" width="44" height="44" alt="Ilya" style="display:block;border:0;border-radius:22px;">
-    </td>
     <td valign="middle">
-      <div class="m-ink" style="font-size:14px;font-weight:600;color:` + colorInk + `;">Ilya Strelov</div>
-      <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">
-        building AI Job Copilot ·
-        <a href="{{.LinkedInURL}}" class="m-muted" style="color:` + colorMuted + `;text-decoration:none;"><img src="{{.LinkedInIcon}}" width="14" height="14" alt="" class="m-logo" style="vertical-align:-2px;border:0;padding-right:4px;">LinkedIn</a>
-      </div>
+      <div class="m-ink" style="font-size:14px;font-weight:600;color:` + colorInk + `;">Santosh Pandit</div>
+      <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">building AI Job Copilot</div>
     </td>
   </tr>
 </table>{{end}}
@@ -115,10 +109,6 @@ type ImageLink struct {
 	Alt   string
 	Width int
 }
-
-// LinkedInURL is the profile the sign-off points at, kept beside DiscordURL so the
-// signature has one copy.
-const LinkedInURL = "https://www.linkedin.com/in/istrelov/"
 
 // TextLink is the argument to "p-link": a sentence that ends in a link.
 //

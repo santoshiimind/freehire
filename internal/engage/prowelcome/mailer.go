@@ -67,13 +67,10 @@ type rendered struct {
 
 // content is what the body template renders from.
 type content struct {
-	TierLabel    string
-	UntilLabel   string
-	DiscordURL   string
-	DiscordIcon  string
-	LinkedInURL  string
-	LinkedInIcon string
-	PortraitURL  string
+	TierLabel   string
+	UntilLabel  string
+	DiscordURL  string
+	DiscordIcon string
 }
 
 // tierLabel is the only place a plan.Tier becomes the word this letter uses; Pro and
@@ -96,13 +93,10 @@ func (m *Mailer) render(tier plan.Tier, until time.Time, unsubscribe string) (re
 	}
 
 	c := content{
-		TierLabel:    label,
-		UntilLabel:   until.Format("January 2, 2006"),
-		DiscordURL:   mailtpl.DiscordURL,
-		DiscordIcon:  m.baseURL + "/email-icon-discord.png",
-		LinkedInURL:  mailtpl.LinkedInURL,
-		LinkedInIcon: m.baseURL + "/email-icon-linkedin.png",
-		PortraitURL:  m.baseURL + "/ilya.jpg",
+		TierLabel:   label,
+		UntilLabel:  until.Format("January 2, 2006"),
+		DiscordURL:  mailtpl.DiscordURL,
+		DiscordIcon: m.baseURL + "/email-icon-discord.png",
 	}
 
 	var buf bytes.Buffer

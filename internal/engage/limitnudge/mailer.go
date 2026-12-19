@@ -54,18 +54,12 @@ type rendered struct {
 
 // content is what the body template renders from.
 type content struct {
-	PricingURL   string
-	LinkedInURL  string
-	LinkedInIcon string
-	PortraitURL  string
+	PricingURL string
 }
 
 func (m *Mailer) render(unsubscribe string) (rendered, error) {
 	c := content{
-		PricingURL:   m.baseURL + "/pricing?utm_source=email",
-		LinkedInURL:  mailtpl.LinkedInURL,
-		LinkedInIcon: m.baseURL + "/email-icon-linkedin.png",
-		PortraitURL:  m.baseURL + "/ilya.jpg",
+		PricingURL: m.baseURL + "/pricing?utm_source=email",
 	}
 
 	var buf bytes.Buffer

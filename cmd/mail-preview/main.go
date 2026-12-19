@@ -72,8 +72,6 @@ func copyAssets(dir string) error {
 		"email-icon-github.png",
 		"email-icon-discord.png",
 		"email-icon-chrome.png",
-		"email-icon-linkedin.png",
-		"ilya.jpg",
 		"email-buddies-demo.gif",
 	} {
 		b, err := os.ReadFile(filepath.Join("web/static", name))

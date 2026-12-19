@@ -88,11 +88,8 @@ func (m *Mailer) Send(ctx context.Context, c Campaign, userID int64, to string) 
 // assets is what the campaign templates render from: image URLs and site links (origin-dependent)
 // plus the two outward links. Each link sits beside its own icon so a mark can never point elsewhere.
 type assets struct {
-	PortraitURL    string
 	DiscordIcon    string
 	DiscordURL     string
-	LinkedInIcon   string
-	LinkedInURL    string
 	BuddiesURL     string
 	BuddiesDemoURL string
 	PricingURL     string
@@ -101,11 +98,8 @@ type assets struct {
 
 func (m *Mailer) assets() assets {
 	return assets{
-		PortraitURL:    m.baseURL + "/ilya.jpg",
 		DiscordIcon:    m.baseURL + "/email-icon-discord.png",
 		DiscordURL:     mailtpl.DiscordURL,
-		LinkedInIcon:   m.baseURL + "/email-icon-linkedin.png",
-		LinkedInURL:    mailtpl.LinkedInURL,
 		BuddiesURL:     m.baseURL + "/features/interview-buddies",
 		BuddiesDemoURL: m.baseURL + "/email-buddies-demo.gif",
 		PricingURL:     m.baseURL + "/pricing",

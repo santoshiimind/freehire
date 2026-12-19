@@ -12,7 +12,7 @@ import (
 
 // senderName is what the recipient's message list shows: a person, since the letters are
 // first-person and invite a reply. "freehire" would invite a reply to a company no one answers.
-const senderName = "Ilya from AI Job Copilot"
+const senderName = "Santosh from AI Job Copilot"
 
 // Mailer sends founder letters through a Sender.
 type Mailer struct {

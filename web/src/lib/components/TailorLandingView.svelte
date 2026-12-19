@@ -246,7 +246,7 @@
         actually did, and when the job asks for something it can't find in your history, it asks you instead of writing
         it. That rule lives in the code, not in a prompt, and the code is open for you to check.
       </blockquote>
-      <figcaption class="mt-6 text-sm text-muted-foreground">— Ilya Strelov, founder</figcaption>
+      <figcaption class="mt-6 text-sm text-muted-foreground">— Santosh Pandit, founder</figcaption>
     </figure>
   </section>
 
