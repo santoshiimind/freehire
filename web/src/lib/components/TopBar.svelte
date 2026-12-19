@@ -90,7 +90,14 @@
   let lastScrollY = 0;
   let headerEl: HTMLElement | undefined = $state();
   const SCROLL_SLOP = 6; // ignore trackpad jitter so the bar does not flicker
+  // The admin dashboard keeps the header pinned: its tabs and the header are one working
+  // surface, so the bar must not slide away while an admin scrolls a long user list.
+  const pinHeader = $derived(page.url.pathname === '/admin' || page.url.pathname.startsWith('/admin/'));
   function onWindowScroll() {
+    if (pinHeader) {
+      siteHeader.hidden = false;
+      return;
+    }
     const y = window.scrollY;
     const delta = y - lastScrollY;
     // The header's own height (taller under a larger root font): it never slides away over nothing.
