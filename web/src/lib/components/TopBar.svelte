@@ -79,38 +79,10 @@
   // than stretching across the monitor.
   const wideHeader = $derived(isWideHeaderRoute(page.url.pathname));
 
-  // The header slides away while the visitor scrolls down and comes back on any scroll
-  // up, the way Safari's bars do: reading a long list gets the full screen, and the
-  // header is one flick away rather than at the top of the page. Near the top it always
-  // shows, and it comes back whenever focus enters it (a keyboard user tabbing to it).
-  // The state lives on <html> as `data-header-hidden` so the sticky rails pinned under
-  // the header (`top-header`, `top-header-air` in app.css) follow it from one variable.
-  // `top` rather than a transform: a transform would become the containing block for
-  // the mobile menu's `position: fixed` drawer, the same trap as backdrop-blur below.
-  let lastScrollY = 0;
-  let headerEl: HTMLElement | undefined = $state();
-  const SCROLL_SLOP = 6; // ignore trackpad jitter so the bar does not flicker
-  // The admin dashboard keeps the header pinned: its tabs and the header are one working
-  // surface, so the bar must not slide away while an admin scrolls a long user list.
-  const pinHeader = $derived(page.url.pathname === '/admin' || page.url.pathname.startsWith('/admin/'));
-  function onWindowScroll() {
-    if (pinHeader) {
-      siteHeader.hidden = false;
-      return;
-    }
-    const y = window.scrollY;
-    const delta = y - lastScrollY;
-    // The header's own height (taller under a larger root font): it never slides away over nothing.
-    const hideAfter = headerEl?.offsetHeight ?? 57;
-    if (y < hideAfter) siteHeader.hidden = false;
-    // Never slide away a control that holds focus: PageDown from a focused link would hide it.
-    else if (delta > SCROLL_SLOP) siteHeader.hidden = !headerEl?.contains(document.activeElement);
-    else if (delta < -SCROLL_SLOP) siteHeader.hidden = false;
-    if (Math.abs(delta) > SCROLL_SLOP || y < hideAfter) lastScrollY = y;
-  }
-  $effect(() => {
-    document.documentElement.toggleAttribute('data-header-hidden', siteHeader.hidden);
-  });
+  // The header stays pinned at the top on every page: it no longer slides away on scroll
+  // down (the owner asked for an always-visible header). `siteHeader.hidden` and the
+  // `data-header-hidden` rules in app.css stay as they are and simply never turn on, so
+  // the sticky rails under the header keep reading `top-header` as a constant 3.5rem.
 
   // A failed OAuth callback lands back wherever that attempt's `returnTo` pointed,
   // carrying `?auth_error` (appended by the backend — see internal/api/handler/oauth.go)
@@ -140,12 +112,7 @@
 <!-- Solid (not backdrop-blur) on purpose: a backdrop-filter here would become the
      containing block for the mobile menu's `position: fixed` full-screen drawer,
      pinning it to the header instead of the viewport and breaking it. -->
-<svelte:window onscroll={onWindowScroll} />
-<header
-  bind:this={headerEl}
-  class="top-site-header sticky z-40 border-b border-border bg-background"
-  onfocusin={() => (siteHeader.hidden = false)}
->
+<header class="top-site-header sticky z-40 border-b border-border bg-background">
   <div class={['mx-auto flex h-14 items-center gap-3 px-4 sm:gap-4', wideHeader ? 'max-w-none' : 'max-w-6xl']}>
     <!-- Wide header only: the two side slots grow from a zero basis, so the free space
          splits evenly between them and the search sits on the container's axis — the
