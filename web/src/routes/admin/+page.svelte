@@ -231,17 +231,14 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl px-4 py-6">
-  <header class="mb-5 rounded-2xl bg-brand-strong px-6 py-5 text-white">
-    <h1 class="text-2xl font-semibold tracking-tight">Admin dashboard</h1>
-    <p class="mt-1 text-sm text-white/80">Users, plans and payments at a glance.</p>
-  </header>
-
-  {#if error}
-    <p class="rounded-xl border border-border bg-card p-6 text-sm" role="alert">{error}</p>
-  {:else if loading}
-    <p class="text-sm text-muted-foreground">Loading…</p>
-  {:else}
-    <div class="mb-5 flex gap-2" role="tablist">
+  <!-- One sticky block: the banner and every tab stay on screen while the page scrolls, and
+       while a tab loads or fails, so switching tabs never makes the others vanish. -->
+  <div class="sticky top-header z-30 -mx-4 mb-5 bg-background/95 px-4 pb-3 pt-1 backdrop-blur">
+    <header class="rounded-2xl bg-brand-strong px-5 py-3 text-white">
+      <h1 class="text-xl font-semibold tracking-tight">Admin dashboard</h1>
+      <p class="mt-0.5 hidden text-sm text-white/80 sm:block">Users, plans and payments at a glance.</p>
+    </header>
+    <div class="mt-3 flex gap-2" role="tablist">
       {#each [['overview', 'Overview'], ['users', 'Users'], ['payments', 'Payments']] as [id, label] (id)}
         <button
           type="button"
@@ -258,7 +255,13 @@
         >
       {/each}
     </div>
+  </div>
 
+  {#if error}
+    <p class="rounded-xl border border-border bg-card p-6 text-sm" role="alert">{error}</p>
+  {:else if loading}
+    <p class="text-sm text-muted-foreground">Loading…</p>
+  {:else}
     {#if tab === 'overview' && overview}
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {#each cards as card (card.label)}
