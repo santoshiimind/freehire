@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { CLI_REPO, MCP_REPO } from '#lib/cliLinks.js';
+  import { CLI_REPO } from '#lib/cliLinks.js';
   import CliView from '#lib/components/CliView.svelte';
   import Seo from '#lib/components/Seo.svelte';
   import { breadcrumbJsonLd, jsonLdScript } from '#lib/seo.js';
@@ -10,7 +10,7 @@
   const canonical = $derived(`${origin}/cli`);
   const jsonLd = $derived(
     jsonLdScript([
-      cliApplicationJsonLd(origin, [CLI_REPO, MCP_REPO]),
+      cliApplicationJsonLd(origin, [CLI_REPO]),
       breadcrumbJsonLd([
         { name: 'AI Job Copilot', url: `${origin}/` },
         { name: 'CLI', url: canonical },

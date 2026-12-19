@@ -4,8 +4,7 @@
 // the page does not link to. The skill link lives in the view, which is its only
 // consumer.
 
-export const CLI_REPO = 'https://github.com/strelov1/freehire-cli';
-export const MCP_REPO = 'https://github.com/strelov1/freehire-mcp';
+export const CLI_REPO = 'https://github.com/santoshiimind/aijobcopilot-cli';
 
 /** What a visitor copies to install it, and what `web/static/install.sh` is served at.
  *  Lives here because two pages now offer it to the clipboard: a second spelling would

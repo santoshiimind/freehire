@@ -5,7 +5,7 @@
 
   // Points a candidate's own coding agent at this CV, without teaching the reader
   // the CLI's flags — an agent with the freehire-tailor-cv skill installed (ships
-  // in freehire-cli, see /cli) already knows the cv context/get/edit/render loop
+  // in aijobcopilot-cli, see /cli) already knows the cv context/get/edit/render loop
   // and the evidence rule; all it's missing is which CV. So the copyable text is
   // one prompt naming this CV's id, not the commands themselves.
   let { cvId, onClose }: { cvId: string; onClose: () => void } = $props();

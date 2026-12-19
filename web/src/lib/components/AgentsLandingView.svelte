@@ -4,7 +4,7 @@
   import { Braces, MessageSquare, Plug, Terminal } from '@lucide/svelte';
   import { announce } from '#lib/announce.svelte.js';
   import { AGENTS_FAQ } from '#lib/agentsFaq.js';
-  import { CLI_INSTALL, CLI_REPO, MCP_REPO } from '#lib/cliLinks.js';
+  import { CLI_INSTALL, CLI_REPO } from '#lib/cliLinks.js';
   import { Button, TabStrip, tabStripId } from '#lib/ui/index.js';
   import AgentSetupButton from './AgentSetupButton.svelte';
   import McpSetup from './McpSetup.svelte';
