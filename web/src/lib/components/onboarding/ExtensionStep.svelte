@@ -3,7 +3,6 @@
   // application forms is Pro. The claims follow /features/extension.
   import { resolve } from '$app/paths';
   import { ArrowRight, Keyboard, ListChecks, MousePointerClick, ScanText } from '@lucide/svelte';
-  import { EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
   import ExtensionPanelPreview from '#lib/components/ExtensionPanelPreview.svelte';
   import FeatureGrid from './FeatureGrid.svelte';
   import ProBar from './ProBar.svelte';

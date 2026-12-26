@@ -35,8 +35,8 @@
 
 <Dialog bind:open title="Edit this CV from the CLI" class="sm:max-w-lg">
   <p class="text-sm leading-relaxed text-muted-foreground">
-    Give this to your own coding agent — with the AI Job Copilot CLI installed and signed in, it reads and writes this exact
-    CV the same way the in-app assistant does.
+    Give this to your own coding agent — with the AI Job Copilot CLI installed and signed in, it reads and writes this
+    exact CV the same way the in-app assistant does.
   </p>
   <div
     class="mt-3 flex items-start gap-2 rounded-md border border-border bg-background/60 p-3 font-mono text-sm leading-relaxed"

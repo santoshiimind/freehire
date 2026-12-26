@@ -54,8 +54,8 @@
         Some postings are not being filled. AI Job Copilot tells you which, and why it thinks so.
       </h1>
       <p class="text-base leading-relaxed text-muted-foreground">
-        You can't tell by looking at the page. An hour spent on one is work you'll never hear back about. So AI Job Copilot
-        checks two things it can actually see: how the posting behaves, and what happened to people who applied.
+        You can't tell by looking at the page. An hour spent on one is work you'll never hear back about. So AI Job
+        Copilot checks two things it can actually see: how the posting behaves, and what happened to people who applied.
       </p>
 
       <!-- Two lines, not a section. The limit on the claim is the feature's most

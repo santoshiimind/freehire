@@ -41,8 +41,8 @@
         You don't refresh the feed. It comes to you.
       </h1>
       <p class="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
-        Save a search once and AI Job Copilot watches it for you and sends a daily digest at a time you pick; Pro and Ultra
-        can get matches sooner. The same settings also carry your tracking nudges, so a new match and a stalled
+        Save a search once and AI Job Copilot watches it for you and sends a daily digest at a time you pick; Pro and
+        Ultra can get matches sooner. The same settings also carry your tracking nudges, so a new match and a stalled
         application both reach you the same way: email, Telegram, or push.
       </p>
       <div class="mt-9 flex flex-wrap items-center gap-3">
@@ -109,8 +109,8 @@
       <div class="bg-background p-6 sm:p-7">
         <h3 class="text-lg font-semibold tracking-tight">A job that just appeared</h3>
         <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Save a search — stack, seniority, region, salary — and AI Job Copilot matches new postings against it as they're
-          added. Get a daily digest at a time you pick; Pro and Ultra can choose instant or batched alerts.
+          Save a search — stack, seniority, region, salary — and AI Job Copilot matches new postings against it as
+          they're added. Get a daily digest at a time you pick; Pro and Ultra can choose instant or batched alerts.
         </p>
         <a
           href={resolve('/my/notifications/searches')}

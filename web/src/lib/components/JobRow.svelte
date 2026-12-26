@@ -248,7 +248,9 @@
   data-testid="job-card"
   class={[
     'group relative transition hover:bg-accent',
-    flat ? 'first:rounded-t-xl last:rounded-b-xl' : 'rounded-xl border border-border bg-card shadow-sm hover:border-brand hover:shadow-md',
+    flat
+      ? 'first:rounded-t-xl last:rounded-b-xl'
+      : 'rounded-xl border border-border bg-card shadow-sm hover:border-brand hover:shadow-md',
   ]}
 >
   <!-- The title link stretches over this content area. Keeping the containing block

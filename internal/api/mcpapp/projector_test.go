@@ -15,7 +15,7 @@ import (
 	"github.com/strelov1/freehire/internal/platform/db"
 )
 
-const testOrigin = "https://freehire.me"
+const testOrigin = "https://aijobcopilot.in"
 
 // aJob builds a fixture the way a read path does, through jobview.FromRow.
 //
@@ -78,10 +78,10 @@ func TestEverySearchResultNamesItsSourceAndItsLinks(t *testing.T) {
 	if got.Source != "greenhouse" {
 		t.Errorf("source = %q, want the board it came from", got.Source)
 	}
-	if got.URL != "https://freehire.me/jobs/senior-go-engineer-acme-abc123" {
+	if got.URL != "https://aijobcopilot.in/jobs/senior-go-engineer-acme-abc123" {
 		t.Errorf("url = %q, want the posting's page on freehire", got.URL)
 	}
-	if want := "https://freehire.me/api/v1/go/senior-go-engineer-acme-abc123?src=mcp"; got.ApplyURL != want {
+	if want := "https://aijobcopilot.in/api/v1/go/senior-go-engineer-acme-abc123?src=mcp"; got.ApplyURL != want {
 		t.Errorf("apply_url = %q, want %q", got.ApplyURL, want)
 	}
 	raw, err := json.Marshal(got)
@@ -96,7 +96,7 @@ func TestEverySearchResultNamesItsSourceAndItsLinks(t *testing.T) {
 func TestAnUnconfiguredOriginResearchLinkIsTheRedirect(t *testing.T) {
 	got := NewProjector("").JobSummary(aJob(t))
 
-	if want := "https://freehire.me/api/v1/go/senior-go-engineer-acme-abc123?src=mcp"; researchURL(got) != want {
+	if want := "https://aijobcopilot.in/api/v1/go/senior-go-engineer-acme-abc123?src=mcp"; researchURL(got) != want {
 		t.Errorf("research url = %q, want %q", researchURL(got), want)
 	}
 }

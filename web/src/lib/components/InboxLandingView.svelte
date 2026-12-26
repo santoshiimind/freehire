@@ -179,9 +179,9 @@
           <h3 class="text-lg font-semibold tracking-tight">Connect Gmail, read-only</h3>
         </div>
         <p class="text-sm leading-relaxed text-muted-foreground">
-          Sign in with Google once and AI Job Copilot syncs the job-related mail it finds — it learns the senders that write
-          about your applications rather than reading your whole mailbox. Disconnecting stops the sync immediately.
-          Google is still reviewing the app, so this route is open to test users for now.
+          Sign in with Google once and AI Job Copilot syncs the job-related mail it finds — it learns the senders that
+          write about your applications rather than reading your whole mailbox. Disconnecting stops the sync
+          immediately. Google is still reviewing the app, so this route is open to test users for now.
         </p>
       </div>
     </div>
@@ -303,11 +303,11 @@
       <div>
         <h2 class="max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">Bring your own mail client.</h2>
         <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-          The whole inbox is in the AI Job Copilot CLI, so your own client — himalaya, mbsync, anything that speaks IMAP — can
-          fetch the mail and hand it over with
+          The whole inbox is in the AI Job Copilot CLI, so your own client — himalaya, mbsync, anything that speaks IMAP
+          — can fetch the mail and hand it over with
           <code class="font-mono text-foreground">inbox push</code>. Each message is keyed by its Message-ID, so a
-          nightly re-sync updates rather than duplicates. AI Job Copilot stores it, links it and shows it on the board like
-          any other message, but never classifies it: that tier costs nothing to run and nothing to use.
+          nightly re-sync updates rather than duplicates. AI Job Copilot stores it, links it and shows it on the board
+          like any other message, but never classifies it: that tier costs nothing to run and nothing to use.
         </p>
         <p class="mt-4 max-w-md leading-relaxed text-muted-foreground">
           <code class="font-mono text-foreground">inbox list --unclassified --body</code> is then your agent's work
@@ -368,8 +368,8 @@ AI Job Copilot <span class="text-foreground">inbox list --link unlinked</span>  
     <div class="flex flex-col items-start gap-4 rounded-xl border border-border bg-secondary/40 p-6 sm:p-8">
       <h2 class="text-2xl font-semibold tracking-tight">Stop guessing where you stand.</h2>
       <p class="max-w-xl leading-relaxed text-muted-foreground">
-        Claim your AI Job Copilot address, apply with it, and watch the replies sort themselves onto your board. It's free,
-        like the rest of AI Job Copilot.
+        Claim your AI Job Copilot address, apply with it, and watch the replies sort themselves onto your board. It's
+        free, like the rest of AI Job Copilot.
       </p>
       <div class="flex flex-wrap gap-3">
         <Button href={resolve('/my/inbox')} variant="primary" size="lg">Open your inbox</Button>

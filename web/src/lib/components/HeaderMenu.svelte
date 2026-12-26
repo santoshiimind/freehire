@@ -12,15 +12,14 @@
   import { cn } from '#lib/ui/index.js';
   import { menuNav } from '#lib/actions/menuNav.js';
   import BrandMark from './BrandMark.svelte';
-    import NotificationBell from './NotificationBell.svelte';
+  import NotificationBell from './NotificationBell.svelte';
   import HeaderProfileMenu from './HeaderProfileMenu.svelte';
   import WorkspaceSwitcher from './WorkspaceSwitcher.svelte';
   import { ensureAccountSetupLoaded, setupOutstanding } from '#lib/accountSetup.svelte.js';
-  import { ProviderIcon } from '#lib/ui/index.js';
   import { MATCHES_LINK, NAV } from '#lib/siteNav.js';
   import { PUBLIC_MATCHES } from '$app/env/public';
   import { matchesEnabled } from '#lib/features.js';
-    import { isAccountArea } from '#lib/shellLayout.js';
+  import { isAccountArea } from '#lib/shellLayout.js';
 
   // This menu carries the site nav and the theme toggle on every viewport; on
   // mobile it additionally carries the workspace switcher and the auth
@@ -196,6 +195,7 @@
        bell is how they learn something happened, and it cannot be a tap deeper than
        the menu that would tell them. -->
   {#if !inAccount}
+
   {/if}
 
   <NotificationBell />

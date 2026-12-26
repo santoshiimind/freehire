@@ -50,9 +50,13 @@
       <Body />
     </div>
 
-    <aside class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-strong px-5 py-4 text-white">
+    <aside
+      class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-strong px-5 py-4 text-white"
+    >
       <p class="font-semibold">See how your CV matches live jobs</p>
-      <a href={resolve('/onboarding')} class="rounded-lg bg-white px-4 py-2 text-sm font-medium text-brand-strong">Check my match</a>
+      <a href={resolve('/onboarding')} class="rounded-lg bg-white px-4 py-2 text-sm font-medium text-brand-strong"
+        >Check my match</a
+      >
     </aside>
   </article>
 </div>

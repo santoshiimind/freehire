@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Check } from '@lucide/svelte';
+  import { resolve } from '$app/paths';
   import { isAuthenticated } from '#lib/auth.svelte.js';
   import { promptSignIn } from '#lib/signin.js';
   import { formatMinorUnits } from '#lib/money.js';
@@ -8,7 +9,10 @@
   type RazorpayConfig = { enabled: boolean; key_id?: string; monthly_paise: number; annual_paise: number };
   type Order = { order_id: string; amount: number; currency: string; key_id: string };
   type CheckoutResult = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
-  type RazorpayCtor = new (options: Record<string, unknown>) => { open: () => void; on: (e: string, cb: () => void) => void };
+  type RazorpayCtor = new (options: Record<string, unknown>) => {
+    open: () => void;
+    on: (e: string, cb: () => void) => void;
+  };
 
   let { config }: { config: RazorpayConfig } = $props();
 
@@ -44,11 +48,13 @@
   function loadCheckout(): Promise<RazorpayCtor> {
     const w = window as unknown as { Razorpay?: RazorpayCtor };
     if (w.Razorpay) return Promise.resolve(w.Razorpay);
-    return new Promise((resolve, reject) => {
+    return new Promise((done, reject) => {
       const s = document.createElement('script');
       s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      s.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(new Error('checkout unavailable')));
-      s.onerror = () => reject(new Error('Could not load the payment window. Check your connection and try again.'));
+      s.addEventListener('load', () => (w.Razorpay ? done(w.Razorpay) : reject(new Error('checkout unavailable'))));
+      s.addEventListener('error', () =>
+        reject(new Error('Could not load the payment window. Check your connection and try again.')),
+      );
       document.head.appendChild(s);
     });
   }
@@ -57,7 +63,10 @@
     error = '';
     busy = true;
     try {
-      const [Razorpay, order] = await Promise.all([loadCheckout(), post<Order>('/api/v1/razorpay/order', { interval })]);
+      const [Razorpay, order] = await Promise.all([
+        loadCheckout(),
+        post<Order>('/api/v1/razorpay/order', { interval }),
+      ]);
       const checkout = new Razorpay({
         key: order.key_id,
         order_id: order.order_id,
@@ -91,7 +100,11 @@
 </script>
 
 <div class="flex justify-center">
-  <div role="group" aria-label="Billing period" class="inline-flex rounded-lg border border-border bg-card p-1 shadow-sm">
+  <div
+    role="group"
+    aria-label="Billing period"
+    class="inline-flex rounded-lg border border-border bg-card p-1 shadow-sm"
+  >
     {#each [['month', 'Monthly'], ['year', 'Yearly']] as [value, label] (value)}
       <button
         type="button"
@@ -121,12 +134,16 @@
     </div>
     <ul class="flex flex-col gap-2 text-sm">
       {#each FREE as item (item)}
-        <li class="flex items-start gap-2"><Check class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />{item}</li>
+        <li class="flex items-start gap-2">
+          <Check class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />{item}
+        </li>
       {/each}
     </ul>
     {#if !isAuthenticated()}
-      <button type="button" class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-2')} onclick={promptSignIn}
-        >Sign up free</button
+      <button
+        type="button"
+        class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-2')}
+        onclick={promptSignIn}>Sign up free</button
       >
     {/if}
   </section>
@@ -142,15 +159,22 @@
     </div>
     <ul class="flex flex-col gap-2 text-sm">
       {#each PRO as item (item)}
-        <li class="flex items-start gap-2"><Check class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />{item}</li>
+        <li class="flex items-start gap-2">
+          <Check class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />{item}
+        </li>
       {/each}
     </ul>
     {#if paid}
       <p class="rounded-lg bg-brand-muted p-3 text-sm font-medium text-brand-strong" role="status">
-        Payment received. Pro is active on your account. <a class="underline" href="/jobs">Browse jobs</a>
+        Payment received. Pro is active on your account. <a class="underline" href={resolve('/jobs')}>Browse jobs</a>
       </p>
     {:else if isAuthenticated()}
-      <button type="button" class={cn(buttonVariants({ variant: 'cta', size: 'lg' }), 'mt-2')} disabled={busy} onclick={buy}>
+      <button
+        type="button"
+        class={cn(buttonVariants({ variant: 'cta', size: 'lg' }), 'mt-2')}
+        disabled={busy}
+        onclick={buy}
+      >
         {busy ? 'Opening payment…' : `Upgrade to Pro · ${money(amount)}`}
       </button>
     {:else}
@@ -163,6 +187,6 @@
 </div>
 
 <p class="text-center text-sm text-muted-foreground">
-  Pay once for the period you choose, by UPI, card or netbanking through Razorpay. It does not renew automatically;
-  you keep Pro until the period ends. Not what you expected? Email hello@aijobcopilot.in within 14 days for a refund.
+  Pay once for the period you choose, by UPI, card or netbanking through Razorpay. It does not renew automatically; you
+  keep Pro until the period ends. Not what you expected? Email hello@aijobcopilot.in within 14 days for a refund.
 </p>

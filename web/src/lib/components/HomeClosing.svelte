@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths';
   import { HOME_FAQ } from '#lib/homeFaq.js';
   import { Button, SectionLabel } from '#lib/ui/index.js';
-  </script>
+</script>
 
 <!-- The landing page's closing sections, split out of HomeView: the CLI for agents, the
      open-source invitation and the FAQ. -->
@@ -42,7 +42,6 @@ aijobcopilot save <span class="text-foreground">&lt;slug&gt;</span></pre>
     </figure>
   </div>
 </section>
-
 
 <!-- FAQ. Visible answers mirror the FAQPage JSON-LD (see homeFaq.ts) so the
      structured data always matches what's on the page. -->

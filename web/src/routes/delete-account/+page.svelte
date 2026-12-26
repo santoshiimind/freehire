@@ -20,8 +20,8 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      You can permanently delete your AI Job Copilot account and its data at any time, from the website or the mobile app.
-      This cannot be undone — there is no grace period and no recovery.
+      You can permanently delete your AI Job Copilot account and its data at any time, from the website or the mobile
+      app. This cannot be undone — there is no grace period and no recovery.
     </p>
 
     <section class="flex flex-col gap-3">

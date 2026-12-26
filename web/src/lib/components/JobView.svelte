@@ -351,7 +351,9 @@
     {#snippet meta()}<JobPostingMeta {job} className="ml-auto hidden shrink-0 lg:flex" />{/snippet}
   </JobProvenanceLine>
 
-  <header class="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm lg:col-start-2 lg:row-start-2">
+  <header
+    class="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm lg:col-start-2 lg:row-start-2"
+  >
     <JobTitle title={job.title} lang={contentLang} {applied} {appliedToCompany} />
 
     <JobClosedNotice {job} {hasSimilar} />

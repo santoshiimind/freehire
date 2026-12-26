@@ -16,4 +16,4 @@ reports the whole graph at once, including imports that exist only in test files
 
 ## Packages
 
-`accountdelete` `accounts` `apiusage` `auth` `auth/apple` `auth/applejobs` `auth/mobileauth` `auth/oauth` `auth/oauth2server` `auth/recentauth` `userprofile`
+`accountdelete` `accounts` `adminstore` `apiusage` `auth` `auth/apple` `auth/applejobs` `auth/mobileauth` `auth/oauth` `auth/oauth2server` `auth/recentauth` `razorpay` `userprofile`

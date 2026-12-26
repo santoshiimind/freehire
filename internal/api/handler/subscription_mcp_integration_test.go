@@ -173,6 +173,10 @@ func TestSubscriptionMCP_SubscribeListUpdateUnsubscribe(t *testing.T) {
 		t.Fatal("a refused update renamed the alert")
 	}
 
+	// Telegram alerts are a Pro channel.
+	if _, err := pool.Exec(ctx, `UPDATE users SET pro_until_granted = now() + interval '1 day' WHERE id = $1`, alice); err != nil {
+		t.Fatalf("make alice pro: %v", err)
+	}
 	// Once Telegram is linked: change a filter, rename, move to Telegram and pause, in one call.
 	if _, err := pool.Exec(ctx, `INSERT INTO telegram_links (user_id, chat_id) VALUES ($1, 4242)`, alice); err != nil {
 		t.Fatalf("link telegram: %v", err)

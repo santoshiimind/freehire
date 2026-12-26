@@ -299,7 +299,9 @@
                   {row.cmd}
                 </dt>
                 <dd class="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{row.desc}</dd>
-                <dd class="hidden justify-self-end sm:block">{@render copyButton(`aijobcopilot ${row.cmd}`, row.cmd)}</dd>
+                <dd class="hidden justify-self-end sm:block">
+                  {@render copyButton(`aijobcopilot ${row.cmd}`, row.cmd)}
+                </dd>
               </div>
             {/each}
           </dl>
@@ -313,8 +315,8 @@
     <SectionLabel text="MCP" />
     <h2 class="mt-6 text-2xl font-semibold tracking-tight">Connect any AI host by URL — nothing to install</h2>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-      In Claude, add a custom connector; in ChatGPT, add a custom MCP server. Your assistant asks you to sign in to
-      AI Job Copilot when you add it.
+      In Claude, add a custom connector; in ChatGPT, add a custom MCP server. Your assistant asks you to sign in to AI
+      Job Copilot when you add it.
     </p>
     <div class="mt-6 max-w-2xl rounded-xl border border-border bg-secondary/40 p-4">
       <div class="flex items-center gap-3 rounded-lg border border-border bg-secondary/60 px-3 py-2">
@@ -333,10 +335,13 @@
 
     <h3 class="mt-10 text-lg font-semibold tracking-tight">Or run it locally from the CLI</h3>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-      After <code class="font-mono text-foreground">aijobcopilot auth login</code>, one command adds the same tools to Claude Code, signed in as you.
+      After <code class="font-mono text-foreground">aijobcopilot auth login</code>, one command adds the same tools to
+      Claude Code, signed in as you.
     </p>
     <div class="mt-4 flex max-w-2xl items-center gap-3 rounded-lg border border-border bg-secondary/60 px-3 py-2">
-      <code class="min-w-0 flex-1 overflow-x-auto font-mono text-sm">claude mcp add aijobcopilot -- aijobcopilot mcp</code>
+      <code class="min-w-0 flex-1 overflow-x-auto font-mono text-sm"
+        >claude mcp add aijobcopilot -- aijobcopilot mcp</code
+      >
       {@render copyButton('claude mcp add aijobcopilot -- aijobcopilot mcp', 'local MCP command')}
     </div>
   </section>
@@ -350,7 +355,7 @@
         <p class="mt-4 leading-relaxed text-muted-foreground">
           Each
           <!-- eslint-disable svelte/no-navigation-without-resolve -- absolute GitHub URL, not a SvelteKit route -->
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
+          <!-- eslint-enable svelte/no-navigation-without-resolve -->
           is named for the task, so a host loads only what the question needs. Install the Claude Code plugin to get them
           with their slash commands.
         </p>

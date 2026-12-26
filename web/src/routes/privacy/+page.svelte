@@ -29,8 +29,9 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      AI Job Copilot (<a href="https://aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
-        >aijobcopilot.in</a
+      AI Job Copilot (<a
+        href="https://aijobcopilot.in"
+        class="font-medium text-foreground underline-offset-4 hover:underline">aijobcopilot.in</a
       >) is a free, open-source IT job aggregator. This policy explains what data we collect, why, and who we share it
       with. We collect only what the product needs to work, and we never sell your data.
     </p>
@@ -108,8 +109,8 @@
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Applying on AI Job Copilot</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
-        Some vacancies are published by their employer directly on AI Job Copilot and take applications here. When you apply
-        to one, we email that employer the CV you chose, your answers to their questions, your note and your email
+        Some vacancies are published by their employer directly on AI Job Copilot and take applications here. When you
+        apply to one, we email that employer the CV you chose, your answers to their questions, your note and your email
         address, so they can reply to you. Nothing reaches an employer until you press Send, and only the employer of
         that vacancy receives it. We keep a record of the application so you cannot send it twice and so it shows in
         your tracking; we also remember your answers to prefill your next application, and delete them on request (see
@@ -142,7 +143,9 @@
 
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Third-party services</h2>
-      <p class="text-sm leading-relaxed text-muted-foreground">We rely on a small set of processors to run AI Job Copilot:</p>
+      <p class="text-sm leading-relaxed text-muted-foreground">
+        We rely on a small set of processors to run AI Job Copilot:
+      </p>
       <ul class="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
         <li>
           <span class="font-medium text-foreground">A language-model provider</span> — processes CV and job text to produce
@@ -166,9 +169,9 @@
           — only if you choose to sign in with them, to verify your identity and email.
         </li>
         <li>
-          <span class="font-medium text-foreground">ChatGPT Actions</span> — if you connect AI Job Copilot to a custom GPT, ChatGPT
-          sends your search and tracking requests (authenticated with your API key) to our API. Your use of ChatGPT is also
-          governed by OpenAI's own privacy policy.
+          <span class="font-medium text-foreground">ChatGPT Actions</span> — if you connect AI Job Copilot to a custom GPT,
+          ChatGPT sends your search and tracking requests (authenticated with your API key) to our API. Your use of ChatGPT
+          is also governed by OpenAI's own privacy policy.
         </li>
       </ul>
     </section>
@@ -176,31 +179,32 @@
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Browser extension</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
-        The AI Job Copilot Chrome extension puts a job-application agent in a side panel next to whatever page you are on. It
-        does nothing until you sign in from the panel.
+        The AI Job Copilot Chrome extension puts a job-application agent in a side panel next to whatever page you are
+        on. It does nothing until you sign in from the panel.
       </p>
       <ul class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
         <li>
-          <span class="font-medium text-foreground">Session token.</span> Signing in stores your AI Job Copilot session token
-          in <code class="font-mono text-foreground">chrome.storage.local</code>, scoped to your browser profile,
+          <span class="font-medium text-foreground">Session token.</span> Signing in stores your AI Job Copilot session
+          token in <code class="font-mono text-foreground">chrome.storage.local</code>, scoped to your browser profile,
           alongside the random analytics id described below. Nothing else is stored there.
         </li>
         <li>
           <span class="font-medium text-foreground">Page content.</span> While the panel is open and only in service of what
           you asked for, it can read the current page's URL, title, and visible text (capped at 5,000 characters), or the
-          fields of a job-application form you asked it to fill. This is sent to aijobcopilot.in and nowhere else, and kept in
-          that conversation's transcript, which you can read and delete from your account. A read is always named in the panel,
-          and browser-internal pages, other extensions' pages, and local files are never read.
+          fields of a job-application form you asked it to fill. This is sent to aijobcopilot.in and nowhere else, and kept
+          in that conversation's transcript, which you can read and delete from your account. A read is always named in the
+          panel, and browser-internal pages, other extensions' pages, and local files are never read.
         </li>
         <li>
           <span class="font-medium text-foreground">Profile data for Autofill.</span> Filling an application form sends the
-          relevant fields from your AI Job Copilot profile (name, email, phone, CV fields) to the page; you review and submit yourself.
+          relevant fields from your AI Job Copilot profile (name, email, phone, CV fields) to the page; you review and submit
+          yourself.
         </li>
         <li>
           <span class="font-medium text-foreground">Usage analytics.</span> The extension sends anonymous usage events to
           Google Analytics — that the panel was opened, that you signed in, sent a chat message, ran Autofill, or reached
-          a plan limit — under a random id minted for this browser profile, not your AI Job Copilot account. No page address, page
-          content, message, or profile field is ever part of an event.
+          a plan limit — under a random id minted for this browser profile, not your AI Job Copilot account. No page address,
+          page content, message, or profile field is ever part of an event.
         </li>
       </ul>
       <p class="text-sm leading-relaxed text-muted-foreground">
@@ -240,9 +244,9 @@
           <span class="font-medium text-foreground">Automated processing.</span> To decide which application a message belongs
           to and what stage it signals, we first try a fixed keyword vocabulary that runs entirely on our own servers. Only
           when that cannot decide do we send the sender, the subject, and the first 4,000 characters of the body to TypeSafe,
-          and, if TypeSafe cannot answer, to our language-model provider (see “Third-party services”). No human at AI Job Copilot
-          reads your mail, except where you explicitly ask us to look at a specific message for support, or where we are legally
-          required to.
+          and, if TypeSafe cannot answer, to our language-model provider (see “Third-party services”). No human at AI Job
+          Copilot reads your mail, except where you explicitly ask us to look at a specific message for support, or where
+          we are legally required to.
         </li>
         <li>
           <span class="font-medium text-foreground">Your Google token.</span> The refresh token that lets us sync is encrypted
@@ -269,11 +273,11 @@
         on for one CV does not affect any other.
       </p>
       <p class="text-sm leading-relaxed text-muted-foreground">
-        When it is on, the links in that CV's PDF point at AI Job Copilot and forward to the real destination. Following one
-        records the time, the browser and operating system family, the device type, and the host — not the full address
-        — of the page the visitor came from. It also records a keyed hash of the visitor's IP address and browser
-        identity, so that repeat visits can be told from separate people. We do not store the IP address itself, and the
-        hash is keyed with a secret so it cannot be turned back into an address.
+        When it is on, the links in that CV's PDF point at AI Job Copilot and forward to the real destination. Following
+        one records the time, the browser and operating system family, the device type, and the host — not the full
+        address — of the page the visitor came from. It also records a keyed hash of the visitor's IP address and
+        browser identity, so that repeat visits can be told from separate people. We do not store the IP address itself,
+        and the hash is keyed with a secret so it cannot be turned back into an address.
       </p>
       <p class="text-sm leading-relaxed text-muted-foreground">
         These records are deleted after 180 days, and immediately if you delete the CV. Your own clicks are marked as

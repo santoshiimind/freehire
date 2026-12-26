@@ -4,7 +4,7 @@
   import { Braces, MessageSquare, Plug, Terminal } from '@lucide/svelte';
   import { announce } from '#lib/announce.svelte.js';
   import { AGENTS_FAQ } from '#lib/agentsFaq.js';
-  import { CLI_INSTALL, CLI_REPO } from '#lib/cliLinks.js';
+  import { CLI_INSTALL } from '#lib/cliLinks.js';
   import { Button, TabStrip, tabStripId } from '#lib/ui/index.js';
   import AgentSetupButton from './AgentSetupButton.svelte';
   import McpSetup from './McpSetup.svelte';
@@ -200,8 +200,12 @@
         variant="outline"
         size="sm">OpenAPI schema</Button
       >
-      <Button href="https://aijobcopilot.in/llms.txt" target="_blank" rel="noopener noreferrer" variant="outline" size="sm"
-        >llms.txt</Button
+      <Button
+        href="https://aijobcopilot.in/llms.txt"
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="outline"
+        size="sm">llms.txt</Button
       >
       <Button href={resolve('/cli') + '#mcp'} variant="outline" size="sm">Local MCP setup</Button>
     </div>

@@ -54,8 +54,8 @@
 
 <div class="mx-auto w-full max-w-4xl px-4 py-8">
   <div class="rounded-2xl bg-brand-strong px-6 py-8 text-white">
-  <h1 class="text-3xl font-semibold tracking-tight">Job Market Insights</h1>
-  <p class="mt-3 text-lg text-white/80">{description}</p>
+    <h1 class="text-3xl font-semibold tracking-tight">Job Market Insights</h1>
+    <p class="mt-3 text-lg text-white/80">{description}</p>
   </div>
   <p class="mt-1 text-sm text-muted-foreground">
     Aggregated from open postings on AI Job Copilot, refreshed through the day. All data is also available on the <a

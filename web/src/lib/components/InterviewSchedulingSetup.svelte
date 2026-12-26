@@ -113,8 +113,8 @@
               a time and nothing else. Every other email stays with you.
             </li>
             <li>
-              Offers three times from the hours above, minus busy time in your Google Calendar and your other AI Job Copilot
-              meetings, plus your booking link.
+              Offers three times from the hours above, minus busy time in your Google Calendar and your other AI Job
+              Copilot meetings, plus your booking link.
             </li>
             <li>
               Replies from your Gmail in short fixed wording with only the times and the link. Never your salary,
