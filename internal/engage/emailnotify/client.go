@@ -193,8 +193,10 @@ func (c *Client) Send(ctx context.Context, m Message) error {
 			return err
 		}
 		err = c.relay.send(ctx, m.From, m.To, raw)
-		if c.breaker != nil && errors.Is(err, errRelayDown) {
-			c.breaker.tripped.Store(true)
+		if rateLimited(err) || (c.breaker != nil && errors.Is(err, errRelayDown)) {
+			if c.breaker != nil {
+				c.breaker.tripped.Store(true)
+			}
 			return fmt.Errorf("%w: %w", ErrSendingPaused, err)
 		}
 		return err

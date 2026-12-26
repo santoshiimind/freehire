@@ -32,6 +32,13 @@ func TestParseSMTPURL(t *testing.T) {
 // fakeSMTP answers one SMTP session over TLS and returns what DATA carried.
 func fakeSMTP(t *testing.T) (*smtpRelay, <-chan string) {
 	t.Helper()
+	return fakeSMTPReplying(t, "250 ok", "250 queued")
+}
+
+// fakeSMTPReplying is fakeSMTP with its answers to RCPT TO and to the end of DATA chosen
+// by the caller.
+func fakeSMTPReplying(t *testing.T, rcpt, queued string) (*smtpRelay, <-chan string) {
+	t.Helper()
 	srv := httptest.NewUnstartedServer(nil)
 	srv.StartTLS() // only for its certificate and trusting client config
 	cert := srv.TLS.Certificates[0]
@@ -65,8 +72,10 @@ func fakeSMTP(t *testing.T) (*smtpRelay, <-chan string) {
 				say("250 AUTH PLAIN")
 			case strings.HasPrefix(cmd, "AUTH"):
 				say("235 ok")
-			case strings.HasPrefix(cmd, "MAIL"), strings.HasPrefix(cmd, "RCPT"):
+			case strings.HasPrefix(cmd, "MAIL"):
 				say("250 ok")
+			case strings.HasPrefix(cmd, "RCPT"):
+				say(rcpt)
 			case cmd == "DATA":
 				say("354 go")
 				for {
@@ -77,7 +86,7 @@ func fakeSMTP(t *testing.T) (*smtpRelay, <-chan string) {
 					data.WriteString(l)
 				}
 				got <- data.String()
-				say("250 queued")
+				say(queued)
 			case cmd == "QUIT":
 				say("221 bye")
 				return
@@ -138,4 +147,45 @@ func TestClient_AnUnreachableRelayTripsTheBreaker(t *testing.T) {
 			t.Fatalf("send %d: got %v, want ErrSendingPaused", i, err)
 		}
 	}
+}
+
+// A relay that says its rate limit is used up has judged no address, so the caller hears
+// ErrSendingPaused. Any other refusal is about this one message.
+func TestClient_ARelayRateLimitPausesSending(t *testing.T) {
+	const limit = "451 4.7.1 hostinger_out_ratelimit"
+	m := Message{From: "n@mail.freehire.me", To: "a@example.com", Subject: "s", HTML: "h", Text: "t", Group: emailprefs.GroupEssential}
+
+	for name, tc := range map[string]struct {
+		rcpt, queued string
+		paused       bool
+	}{
+		"at RCPT TO":          {rcpt: limit, queued: "250 queued", paused: true},
+		"after DATA":          {rcpt: "250 ok", queued: limit, paused: true},
+		"spelled in words":    {rcpt: "450 Rate limit exceeded", queued: "250 queued", paused: true},
+		"mailbox unavailable": {rcpt: "450 mailbox busy", queued: "250 queued"},
+		"permanent refusal":   {rcpt: "550 no such user", queued: "250 queued"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			relay, _ := fakeSMTPReplying(t, tc.rcpt, tc.queued)
+			err := (&Client{ses: &fakeSES{}, relay: relay}).Send(context.Background(), m)
+			if err == nil {
+				t.Fatal("want the refusal as an error")
+			}
+			if got := errors.Is(err, ErrSendingPaused); got != tc.paused {
+				t.Errorf("paused = %v, want %v (err: %v)", got, tc.paused, err)
+			}
+		})
+	}
+
+	t.Run("trips the breaker", func(t *testing.T) {
+		relay, _ := fakeSMTPReplying(t, limit, "250 queued")
+		c := (&Client{ses: &fakeSES{}, relay: relay}).WithSendingBreaker()
+		if err := c.Send(context.Background(), m); !errors.Is(err, ErrSendingPaused) {
+			t.Fatalf("first send: %v", err)
+		}
+		// The fake answers one session only, so a second dial would not get this far.
+		if err := c.Send(context.Background(), m); err != ErrSendingPaused {
+			t.Errorf("second send = %v, want the bare ErrSendingPaused of a tripped breaker", err)
+		}
+	})
 }

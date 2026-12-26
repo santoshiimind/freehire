@@ -465,3 +465,49 @@ func TestRun_ReleaseErrorDoesNotStopThePass(t *testing.T) {
 		t.Errorf("attempted %d sends, want both tried", len(sender.sent))
 	}
 }
+
+// The cap bounds the whole pass, not each step, and what it cuts off stays pending.
+func TestRun_StopsAtThePerRunCap(t *testing.T) {
+	for name, sendErr := range map[string]error{"sent": nil, "failed": errors.New("bounce")} {
+		t.Run(name, func(t *testing.T) {
+			store := &fakeStore{welcome: []int64{1, 2}, advancedSearch: []int64{3, 4}, noAlert: []int64{5}}
+			sender := &fakeSender{err: sendErr}
+			mailer := onboarding.NewMailer(sender, "notifications@freehire.me", "ilya@example.test", "https://freehire.me", testLinks())
+			cfg := onboarding.DefaultConfig()
+			cfg.MaxPerRun = 3
+
+			if _, err := onboarding.New(store, mailer, cfg).Run(context.Background()); err != nil {
+				t.Fatalf("Run: %v", err)
+			}
+			if len(sender.sent) != 3 || len(store.recorded) != 3 {
+				t.Errorf("attempted %d, recorded %d; want 3 of each", len(sender.sent), len(store.recorded))
+			}
+			if got := store.Holder(4); got != "" {
+				t.Errorf("user 4 is past the cap but its day is held by %q", got)
+			}
+		})
+	}
+}
+
+// A letter another sender's claim defers costs nothing against the relay's limit.
+func TestRun_DeferredStepsDoNotCountAgainstTheCap(t *testing.T) {
+	store := &fakeStore{welcome: []int64{1, 2}}
+	store.Hold(1, maildaily.SourceBroadcast)
+	sender := &fakeSender{}
+	mailer := onboarding.NewMailer(sender, "notifications@freehire.me", "ilya@example.test", "https://freehire.me", testLinks())
+	cfg := onboarding.DefaultConfig()
+	cfg.MaxPerRun = 1
+
+	if _, err := onboarding.New(store, mailer, cfg).Run(context.Background()); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(sender.sent) != 1 {
+		t.Errorf("sent %d mails, want the unclaimed account's", len(sender.sent))
+	}
+}
+
+func TestDefaultConfig_CapsEachRun(t *testing.T) {
+	if got := onboarding.DefaultConfig().MaxPerRun; got <= 0 {
+		t.Errorf("MaxPerRun = %d, want a positive cap", got)
+	}
+}
