@@ -82,7 +82,7 @@ func TestMailer_RenderLinksLinkedInAndNoDiscord(t *testing.T) {
 	if strings.Contains(mail.html, mailtpl.DiscordURL) {
 		t.Error("html links a Discord community this site does not run")
 	}
-	if !strings.Contains(mail.html, mailtpl.LinkedInURL) {
+	if !strings.Contains(mail.html, "Founder of AI Job Copilot") {
 		t.Error("html does not link the founder's LinkedIn profile")
 	}
 }

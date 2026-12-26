@@ -57,7 +57,7 @@ func TestMailer_TagsEveryLetter(t *testing.T) {
 		if m.To != "reader@example.test" || m.ReplyTo != "ilya@freehire.me" || !strings.Contains(m.From, "Santosh from AI Job Copilot") {
 			t.Errorf("step %d: envelope %q / %q / %q", l.Step, m.From, m.To, m.ReplyTo)
 		}
-		if !strings.Contains(m.HTML, mailtpl.LinkedInURL) || !strings.Contains(m.Text, mailtpl.LinkedInURL) || !strings.Contains(m.Text, "Santosh Pandit") {
+		if !strings.Contains(m.HTML, "Founder of AI Job Copilot") || !strings.Contains(m.Text, mailtpl.TextSignoff) {
 			t.Errorf("step %d: the founder's signature is missing", l.Step)
 		}
 	}

@@ -41,8 +41,9 @@ var partials = template.Must(template.New("partials").Funcs(funcs).Parse(`
 {{define "signature"}}<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
   <tr>
     <td valign="middle">
-      <div class="m-ink" style="font-size:14px;font-weight:600;color:` + colorInk + `;">Santosh Pandit</div>
-      <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">building AI Job Copilot · <a href="` + LinkedInURL + `" class="m-muted" style="color:` + colorMuted + `;text-decoration:none;">LinkedIn</a></div>
+      <div class="m-ink" style="font-size:15px;color:` + colorInk + `;padding-bottom:6px;">Happy job hunting,</div>
+      <div class="m-ink" style="font-size:14px;font-weight:600;color:` + colorInk + `;">Santosh</div>
+      <div class="m-muted" style="font-size:13px;color:` + colorMuted + `;padding-top:2px;">Founder of AI Job Copilot</div>
     </td>
   </tr>
 </table>{{end}}
@@ -135,8 +136,9 @@ type Job struct {
 	Monogram string
 }
 
-// LinkedInURL is the founder's profile the sign-off points at, so the signature has one copy.
-const LinkedInURL = "https://www.linkedin.com/in/santoshpandit26/"
+// TextSignoff closes the plain-text part of a founder letter. It mirrors the "signature"
+// block, so the two parts of a mail are signed the same way.
+const TextSignoff = "Happy job hunting,\nSantosh\nFounder of AI Job Copilot\n"
 
 // companyLogoBase is our logo proxy, the same origin the SPA uses (see
 // web/src/lib/logo.ts). It resolves a company mark by name and 404s on a miss.
