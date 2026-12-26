@@ -63,8 +63,7 @@ func sendFoxPayload(m Message) sendFoxEmail {
 		out.Headers[*h.Name] = *h.Value
 	}
 	for _, a := range m.Attachments {
-		out.Attachments = append(out.Attachments, sendFoxAttachment{
-			Filename: a.Filename, ContentType: a.ContentType, Content: a.Content})
+		out.Attachments = append(out.Attachments, sendFoxAttachment(a))
 	}
 	return out
 }

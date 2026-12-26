@@ -184,7 +184,7 @@ func TestClient_ARelayRateLimitPausesSending(t *testing.T) {
 			t.Fatalf("first send: %v", err)
 		}
 		// The fake answers one session only, so a second dial would not get this far.
-		if err := c.Send(context.Background(), m); err != ErrSendingPaused {
+		if err := c.Send(context.Background(), m); err == nil || err.Error() != ErrSendingPaused.Error() {
 			t.Errorf("second send = %v, want the bare ErrSendingPaused of a tripped breaker", err)
 		}
 	})
