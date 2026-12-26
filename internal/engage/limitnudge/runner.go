@@ -11,9 +11,11 @@ package limitnudge
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 
+	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/maildaily"
 	"github.com/strelov1/freehire/internal/platform/db"
 )
@@ -87,11 +89,15 @@ func (r *Runner) Run(ctx context.Context) (Stats, error) {
 			stats.Deferred++
 			continue
 		}
-		if err := r.mailer.Send(ctx, row.ID, row.Email); err != nil {
+		if sendErr := r.mailer.Send(ctx, row.ID, row.Email); sendErr != nil {
 			stats.Failed++
-			log.Printf("limitnudge: nudge mail to user %d failed: %v", row.ID, err)
+			log.Printf("limitnudge: nudge mail to user %d failed: %v", row.ID, sendErr)
 			if err := r.claims.Release(ctx, claim); err != nil {
 				log.Printf("limitnudge: %v", err)
+			}
+			// The account is refused: the rest would be too.
+			if errors.Is(sendErr, emailnotify.ErrSendingPaused) {
+				break
 			}
 			continue
 		}

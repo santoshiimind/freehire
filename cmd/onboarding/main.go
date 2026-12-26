@@ -8,7 +8,8 @@
 //
 // It refuses to run without three settings rather than send something worse than nothing:
 //
-//	AWS_REGION + NOTIFY_EMAIL_FROM   the SES transport, as for every other mail
+//	AWS_REGION + NOTIFY_EMAIL_FROM   the mail channel and sender, as for every other mail;
+//	                                 SENDFOX_API_KEY, when set, is what carries it
 //	ONBOARDING_REPLY_TO              the human inbox that answers these letters
 //	FRONTEND_ORIGIN                  where the logo, portrait and links resolve
 package main

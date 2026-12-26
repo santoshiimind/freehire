@@ -319,3 +319,19 @@ func TestRun_ReleaseErrorDoesNotStopTheBatch(t *testing.T) {
 		t.Errorf("attempted %d sends, want both tried", len(sender.sent))
 	}
 }
+
+// A refused account says nothing about the person, so nobody is written off.
+func TestRun_PausedSendingEndsTheRunAndRecordsNothing(t *testing.T) {
+	store := &fakeStore{ids: []int64{1, 2}}
+	sender := &fakeSender{err: emailnotify.ErrSendingPaused}
+
+	if _, err := newRunner(store, sender, 0).Run(context.Background(), campaign(t, "discord-invite")); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(sender.sent) != 1 || len(store.recorded) != 0 {
+		t.Errorf("attempted %d, recorded %d; want 1 and 0", len(sender.sent), len(store.recorded))
+	}
+	if got := store.Holder(1); got != "" {
+		t.Errorf("holder = %q, want the daily claim released", got)
+	}
+}

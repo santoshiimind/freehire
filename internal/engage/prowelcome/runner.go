@@ -2,11 +2,13 @@ package prowelcome
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/strelov1/freehire/internal/ai/plan"
+	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/platform/db"
 )
 
@@ -65,6 +67,10 @@ func (r *Runner) Run(ctx context.Context) (Stats, error) {
 		if err := r.mailer.Send(ctx, row.ID, row.Email, tier, until); err != nil {
 			stats.Failed++
 			log.Printf("prowelcome: welcome mail to user %d failed: %v", row.ID, err)
+			// The account is refused: the rest would be too.
+			if errors.Is(err, emailnotify.ErrSendingPaused) {
+				break
+			}
 			continue
 		}
 		if _, err := r.store.SetProWelcomeSent(ctx, row.ID); err != nil {

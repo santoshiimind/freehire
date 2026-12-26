@@ -12,9 +12,10 @@ import (
 
 // ErrSendingPaused is what Send returns when the transport refuses the whole
 // account rather than one message: SES paused the account, the SMTP relay is
-// unreachable, or the relay says its send rate limit is used up. The first two
-// are recognised only WithSendingBreaker; a rate limit always is. The mail did
-// not go out and no recipient was judged: a caller must neither count the attempt
+// unreachable, the relay says its send rate limit is used up, or SendFox cannot
+// take mail (rate limit, quota, key, account or domain, or unreachable). The SES
+// and unreachable-relay cases are recognised only WithSendingBreaker; the others
+// always are. No recipient was judged: a caller must neither count the attempt
 // against the item nor close it out, and should stop its pass.
 var ErrSendingPaused = errors.New("emailnotify: sending is paused for this account")
 
