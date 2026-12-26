@@ -7,7 +7,6 @@ import (
 
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/emailprefs"
-	"github.com/strelov1/freehire/internal/engage/mailtpl"
 )
 
 // fakeSender captures what the mailer hands to the transport, mirroring
