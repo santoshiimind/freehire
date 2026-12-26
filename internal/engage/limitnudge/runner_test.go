@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/maildaily"
 	"github.com/strelov1/freehire/internal/platform/db"
 )
@@ -38,9 +39,15 @@ func (s *fakeStore) SetLimitNudgeSent(_ context.Context, id int64) (int64, error
 type fakeMailer struct {
 	sent    []int64
 	failFor int64
+	// paused refuses the whole account; sent then records the attempts.
+	paused bool
 }
 
 func (m *fakeMailer) Send(_ context.Context, userID int64, _ string) error {
+	if m.paused {
+		m.sent = append(m.sent, userID)
+		return emailnotify.ErrSendingPaused
+	}
 	if userID == m.failFor {
 		return errors.New("simulated send failure")
 	}
@@ -171,5 +178,23 @@ func TestRunner_ReleaseErrorDoesNotStopThePass(t *testing.T) {
 	}
 	if stats.Sent != 1 || stats.Failed != 1 {
 		t.Errorf("stats = %+v, want the second account still sent", stats)
+	}
+}
+
+func TestRunner_PausedSendingEndsThePass(t *testing.T) {
+	store := &fakeStore{rows: []db.ListLimitHitUsersMissingNudgeEmailRow{
+		row(1, "a@example.test"),
+		row(2, "b@example.test"),
+	}}
+	mailer := &fakeMailer{paused: true}
+
+	if _, err := New(store, mailer, 3, 500).Run(context.Background()); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(mailer.sent) != 1 || len(store.claimed) != 0 {
+		t.Errorf("attempted %v, stamped %v; want one attempt and nothing stamped", mailer.sent, store.claimed)
+	}
+	if got := store.Holder(1); got != "" {
+		t.Errorf("holder = %q, want the daily claim released", got)
 	}
 }

@@ -2,9 +2,11 @@ package broadcast
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 
+	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/maildaily"
 	"github.com/strelov1/freehire/internal/platform/db"
 )
@@ -89,6 +91,15 @@ func (r *Runner) Run(ctx context.Context, c Campaign) (Stats, error) {
 		}
 
 		sendErr := r.mailer.Send(ctx, c, row.ID, row.Email)
+		// The account is refused, not this person: record nothing and end the run.
+		if errors.Is(sendErr, emailnotify.ErrSendingPaused) {
+			stats.Failed++
+			log.Printf("broadcast: %s to user %d not sent, ending the run: %v", c.Name, row.ID, sendErr)
+			if err := r.claims.Release(ctx, claim); err != nil {
+				log.Printf("broadcast: %v", err)
+			}
+			break
+		}
 
 		var errText string
 		if sendErr != nil {

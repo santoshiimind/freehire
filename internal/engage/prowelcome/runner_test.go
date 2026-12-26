@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/strelov1/freehire/internal/ai/plan"
+	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/platform/db"
 )
 
@@ -42,9 +43,15 @@ type fakeMailer struct {
 	sent     []int64
 	lastTier plan.Tier
 	failFor  int64
+	// paused refuses the whole account; sent then records the attempts.
+	paused bool
 }
 
 func (m *fakeMailer) Send(_ context.Context, userID int64, _ string, tier plan.Tier, _ time.Time) error {
+	if m.paused {
+		m.sent = append(m.sent, userID)
+		return emailnotify.ErrSendingPaused
+	}
 	if userID == m.failFor {
 		return errors.New("simulated send failure")
 	}
@@ -132,5 +139,20 @@ func TestRunner_ResolvesTierFromTheCandidateRow(t *testing.T) {
 	}
 	if mailer.lastTier != plan.TierUltra {
 		t.Errorf("tier = %q, want %q", mailer.lastTier, plan.TierUltra)
+	}
+}
+
+func TestRunner_PausedSendingEndsThePass(t *testing.T) {
+	store := &fakeStore{rows: []db.ListNewlyPayingUsersMissingWelcomeEmailRow{
+		proUntilRow(1, "a@example.test", 30),
+		proUntilRow(2, "b@example.test", 30),
+	}}
+	mailer := &fakeMailer{paused: true}
+
+	if _, err := New(store, mailer, 500).Run(context.Background()); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(mailer.sent) != 1 || len(store.claimed) != 0 {
+		t.Errorf("attempted %v, stamped %v; want one attempt and nothing stamped", mailer.sent, store.claimed)
 	}
 }

@@ -125,6 +125,8 @@ type Client struct {
 	breaker *breaker
 	// relay, when SMTP_URL is set, carries every message instead of SES.
 	relay *smtpRelay
+	// sendFox, when SENDFOX_API_KEY is set, carries every message instead of relay or SES.
+	sendFox *sendFoxRelay
 }
 
 // WithEngagementTracking returns the Client with the SES configuration set that
@@ -145,7 +147,7 @@ const trackingCheckTimeout = 10 * time.Second
 // whole audience, so a sender checks once before its first letter. Without a set there is
 // nothing to check.
 func (c *Client) CheckEngagementTracking(ctx context.Context) error {
-	if c.trackingSet == "" || c.relay != nil {
+	if c.trackingSet == "" || c.relay != nil || c.sendFox != nil {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, trackingCheckTimeout)
@@ -161,7 +163,8 @@ func (c *Client) CheckEngagementTracking(ctx context.Context) error {
 }
 
 // NewClient builds a Client from AWS config resolved via the default chain. With
-// SMTP_URL set it sends through that relay and SES is never called.
+// SENDFOX_API_KEY set it sends through SendFox, otherwise with SMTP_URL set through that
+// relay; in both cases SES is never called.
 func NewClient(ctx context.Context, region string) (*Client, error) {
 	cfg, err := awsconfig.LoadDefaultConfig(ctx, awsconfig.WithRegion(region))
 	if err != nil {
@@ -169,6 +172,10 @@ func NewClient(ctx context.Context, region string) (*Client, error) {
 	}
 	c := &Client{ses: sesv2.NewFromConfig(cfg)}
 	// Read here so every worker that builds a Client follows the switch.
+	if key := os.Getenv("SENDFOX_API_KEY"); key != "" {
+		c.sendFox = newSendFoxRelay(key)
+		return c, nil
+	}
 	if raw := os.Getenv("SMTP_URL"); raw != "" {
 		if c.relay, err = parseSMTPURL(raw); err != nil {
 			return nil, err
@@ -187,14 +194,23 @@ func (c *Client) Send(ctx context.Context, m Message) error {
 	if c.breaker != nil && c.breaker.tripped.Load() {
 		return ErrSendingPaused
 	}
+	if c.sendFox != nil {
+		err := c.sendFox.send(ctx, m)
+		if c.breaker != nil && errors.Is(err, ErrSendingPaused) {
+			c.breaker.tripped.Store(true)
+		}
+		return err
+	}
 	if c.relay != nil {
 		raw, err := buildRawMessage(m)
 		if err != nil {
 			return err
 		}
 		err = c.relay.send(ctx, m.From, m.To, raw)
-		if c.breaker != nil && errors.Is(err, errRelayDown) {
-			c.breaker.tripped.Store(true)
+		if rateLimited(err) || (c.breaker != nil && errors.Is(err, errRelayDown)) {
+			if c.breaker != nil {
+				c.breaker.tripped.Store(true)
+			}
 			return fmt.Errorf("%w: %w", ErrSendingPaused, err)
 		}
 		return err

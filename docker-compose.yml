@@ -115,6 +115,7 @@ services:
       S3_ACCESS_KEY: "${S3_ACCESS_KEY:-s3mock}"
       S3_SECRET_KEY: "${S3_SECRET_KEY:-s3mock}"
       AWS_REGION: "${AWS_REGION:-us-east-1}"
+      SENDFOX_API_KEY: "${SENDFOX_API_KEY:-}"
       # LLM-backed features (enrich, fit analysis, résumé structuring, the assistant, …)
       # were silently unreachable locally: these were never passed through from .env at
       # all, so every model call degraded as "unconfigured" with no error. Empty is a
