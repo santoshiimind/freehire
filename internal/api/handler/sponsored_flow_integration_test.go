@@ -170,7 +170,7 @@ func TestSponsoredFlowEndToEnd(t *testing.T) {
 	clicks := clickApp(svc, db.New(pool))
 	token := strings.TrimPrefix(url, sponsored.ClickPath)
 	for _, ua := range []string{clickUA, clickUA + " Second"} {
-		if status, loc := getClick(t, clicks, token, ua); status != 302 || loc != "https://example.test/j3?utm_source=freehire.me" {
+		if status, loc := getClick(t, clicks, token, ua); status != 302 || loc != "https://example.test/j3?utm_source=aijobcopilot.in" {
 			t.Fatalf("click: %d %q", status, loc)
 		}
 	}

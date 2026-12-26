@@ -65,7 +65,7 @@ var blocks = map[string][]string{
 		"skillvec", "skillvec/gen", "vocab", "wordmatch",
 	},
 	"ai": {
-		"aiarchetype", "assistant", "autofillagent", "browsertools", "embed",
+		"aiarchetype", "assistant", "autofillagent", "browsertools", "byok", "embed",
 		"enrich", "llmkey",
 		// plan holds the user's plan and the per-day allowance of each metered feature. It reads
 		// users.pro_until, which argues for identity, but identity shares this layer and
@@ -75,7 +75,7 @@ var blocks = map[string][]string{
 	},
 	"identity": {
 		"accountdelete", "accounts", "auth", "auth/apple", "auth/applejobs",
-		"apiusage", "auth/mobileauth", "auth/oauth", "auth/oauth2server", "auth/recentauth",
+		"adminstore", "apiusage", "auth/mobileauth", "auth/oauth", "auth/oauth2server", "auth/recentauth",
 		// billing is here, not in ai: a subscription belongs to the ACCOUNT. plan reads
 		// users.pro_until through platform/db and never imports billing, so ai/identity sharing a
 		// layer is no constraint. Callers are the webhook handler in api and a cmd binary.
@@ -84,7 +84,7 @@ var blocks = map[string][]string{
 		// discount, referrer credit). It sits beside billing, not inside it; neither imports the
 		// other, and promo reads its own tables through platform/db.
 		"promo",
-		"userprofile", "username",
+		"razorpay", "userprofile", "username",
 	},
 	"candidate": {
 		"answerbank",

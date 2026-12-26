@@ -11,7 +11,7 @@ import (
 	"github.com/strelov1/freehire/internal/platform/db"
 )
 
-const testOrigin = "https://freehire.me"
+const testOrigin = "https://aijobcopilot.in"
 
 // sourceJobURL is the posting's URL as the SOURCE published it. What reaches a projection
 // is never a hand-built literal: tests that built a jobview.Job skipped the read path's

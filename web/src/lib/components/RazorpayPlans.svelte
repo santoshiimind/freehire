@@ -47,8 +47,12 @@
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      s.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(new Error('checkout unavailable')));
-      s.onerror = () => reject(new Error('Could not load the payment window. Check your connection and try again.'));
+      s.addEventListener('load', () =>
+        w.Razorpay ? resolve(w.Razorpay) : reject(new Error('checkout unavailable')),
+      );
+      s.addEventListener('error', () =>
+        reject(new Error('Could not load the payment window. Check your connection and try again.')),
+      );
       document.head.appendChild(s);
     });
   }

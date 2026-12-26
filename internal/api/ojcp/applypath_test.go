@@ -121,7 +121,7 @@ func TestPostingWithNoCapturedFormStillOffersAWayToApply(t *testing.T) {
 	if path.Type != "external_redirect" {
 		t.Errorf("type = %q, want external_redirect", path.Type)
 	}
-	if want := "https://freehire.me/api/v1/go/senior-go-engineer-at-acme?src=ojcp"; path.URL != want {
+	if want := "https://aijobcopilot.in/api/v1/go/senior-go-engineer-at-acme?src=ojcp"; path.URL != want {
 		t.Errorf("url = %q, want the click redirect %q", path.URL, want)
 	}
 	if posting.OfficialJobURL != sourceJobURL {

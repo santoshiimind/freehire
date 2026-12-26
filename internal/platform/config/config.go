@@ -62,8 +62,8 @@ type Settings struct {
 	// BYOKKey is the 32-byte AES key (BYOK_KEY, base64) that encrypts the model-provider keys
 	// people bring. Empty or invalid disables bring-your-own-key. RequireBYOK (REQUIRE_BYOK)
 	// makes it mandatory for every AI feature.
-	BYOKKey     []byte
-	RequireBYOK bool
+	BYOKKey                        []byte
+	RequireBYOK                    bool
 	InterviewSchedulingEnabled     bool
 	InterviewSchedulingPilotUserID int64
 	InterviewSchedulingRecruiter   string

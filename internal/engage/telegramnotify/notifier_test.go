@@ -16,7 +16,7 @@ import (
 )
 
 func TestNotifier_Render(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me/")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in/")
 	d := notify.Digest{
 		SavedSearchName: "Go & <remote>",
 		Total:           3,
@@ -37,11 +37,11 @@ func TestNotifier_Render(t *testing.T) {
 	}
 	// Line: a bullet whose escaped title links to the click redirect (trailing
 	// slash trimmed) counted as a telegram click, then " — Company · salary".
-	if want := `• <a href="https://freehire.me/api/v1/go/go-dev-acme?src=telegram">Go Dev &lt;x&gt;</a> — Acme · $130K—$170K / year`; !strings.Contains(got, want) {
+	if want := `• <a href="https://aijobcopilot.in/api/v1/go/go-dev-acme?src=telegram">Go Dev &lt;x&gt;</a> — Acme · $130K—$170K / year`; !strings.Contains(got, want) {
 		t.Errorf("line missing %q in: %q", want, got)
 	}
 	// A job with no company/salary omits those suffixes but still renders the link.
-	if want := `• <a href="https://freehire.me/api/v1/go/rustacean-foo?src=telegram">Rustacean</a>` + "\n"; !strings.Contains(got, want) {
+	if want := `• <a href="https://aijobcopilot.in/api/v1/go/rustacean-foo?src=telegram">Rustacean</a>` + "\n"; !strings.Contains(got, want) {
 		t.Errorf("company/salary-less line wrong: %q", got)
 	}
 	if strings.Contains(got, " — ·") || strings.Count(got, "·") != 1 {
@@ -54,7 +54,7 @@ func TestNotifier_Render(t *testing.T) {
 }
 
 func TestNotifier_RenderSingularNoOverflow(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	got := n.render(msgOf(notify.Digest{SavedSearchName: "x", Total: 1, Jobs: []notify.DigestJob{{Title: "A", Slug: "a"}}}))
 	if !strings.Contains(got, "<b>1</b> new job for") || strings.Contains(got, "more") {
 		t.Errorf("singular render wrong: %q", got)
@@ -66,7 +66,7 @@ func TestNotifier_RenderSingularNoOverflow(t *testing.T) {
 // re-fails, and the whole batch is dead-lettered (the user loses all of it). The
 // jobs that don't fit fall into the "+ N more" tail, and none are lost.
 func TestNotifier_RenderCapsAtTelegramLimit(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	const total = 20
 	// Long enough that fewer than notify.ListLimit lines fit, so the length guard
 	// — not the product bound — is what stops the loop.
@@ -106,7 +106,7 @@ func TestNotifier_Send(t *testing.T) {
 
 	c := NewClient("BOTTOKEN")
 	c.base = srv.URL
-	n := NewNotifier(c, "https://freehire.me")
+	n := NewNotifier(c, "https://aijobcopilot.in")
 
 	err := n.Send(context.Background(), notify.ChannelTelegram, "12345", msgOf(notify.Digest{SavedSearchName: "x", Total: 1, Jobs: []notify.DigestJob{{Title: "A", Slug: "a"}}}))
 	if err != nil {
@@ -124,7 +124,7 @@ func TestNotifier_Send(t *testing.T) {
 }
 
 func TestNotifier_SendBadChatID(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	if err := n.Send(context.Background(), notify.ChannelTelegram, "not-a-number", msgOf(notify.Digest{})); err == nil {
 		t.Error("Send with non-numeric dest succeeded, want error")
 	}
@@ -193,7 +193,7 @@ func tgDigest(n int, notificationID int64) notify.Digest {
 }
 
 func TestNotifier_RenderListsAtMostTenJobs(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	got := n.render(msgOf(tgDigest(67, 42)))
 
 	if shown := strings.Count(got, "• "); shown != notify.ListLimit {
@@ -202,19 +202,19 @@ func TestNotifier_RenderListsAtMostTenJobs(t *testing.T) {
 	if !strings.Contains(got, "<b>67</b> new jobs for") {
 		t.Errorf("heading must still carry the true count: %q", got)
 	}
-	if want := `<a href="https://freehire.me/my/notifications/42/jobs?utm_source=telegram-bot">+ 57 more</a>`; !strings.Contains(got, want) {
+	if want := `<a href="https://aijobcopilot.in/my/notifications/42/jobs?utm_source=telegram-bot">+ 57 more</a>`; !strings.Contains(got, want) {
 		t.Errorf("tail missing %q in: %q", want, got)
 	}
 }
 
 func TestNotifier_RenderTailFallsBackWithoutANotificationID(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	got := n.render(msgOf(tgDigest(67, 0)))
 
 	if strings.Contains(got, "/my/notifications/0/jobs") {
 		t.Errorf("a zero notification id must not be rendered as a URL: %q", got)
 	}
-	if want := `<a href="https://freehire.me/my/notifications">+ 57 more</a>`; !strings.Contains(got, want) {
+	if want := `<a href="https://aijobcopilot.in/my/notifications">+ 57 more</a>`; !strings.Contains(got, want) {
 		t.Errorf("tail missing fallback %q in: %q", want, got)
 	}
 }
@@ -222,13 +222,13 @@ func TestNotifier_RenderTailFallsBackWithoutANotificationID(t *testing.T) {
 // A digest that counts more than it carries links its tail to the saved search's
 // live results, escaped: the query is the user's own string.
 func TestNotifier_OverflowedTailLinksToTheSavedSearch(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	d := tgDigest(67, 42)
 	d.Total = 600
 	d.SearchQuery = `seniority=senior&q="go"`
 	got := n.render(msgOf(d))
 
-	if want := `<a href="https://freehire.me/jobs?seniority=senior&amp;q=&#34;go&#34;&amp;utm_source=telegram-bot">+ 590 more</a>`; !strings.Contains(got, want) {
+	if want := `<a href="https://aijobcopilot.in/jobs?seniority=senior&amp;q=&#34;go&#34;&amp;utm_source=telegram-bot">+ 590 more</a>`; !strings.Contains(got, want) {
 		t.Errorf("tail missing %q in: %q", want, got)
 	}
 }
@@ -237,13 +237,13 @@ func TestNotifier_OverflowedTailLinksToTheSavedSearch(t *testing.T) {
 // out of Telegram's 4096 before any job is listed. A query too long to fit sensibly
 // falls back to the saved searches page, which opens the same results.
 func TestNotifier_OverflowedTailWithAHugeQueryFallsBack(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	d := tgDigest(67, 42)
 	d.Total = 600
 	d.SearchQuery = "skills=" + strings.Repeat("x", 3900)
 	got := n.render(msgOf(d))
 
-	if want := `<a href="https://freehire.me/my/notifications/searches">+ 590 more</a>`; !strings.Contains(got, want) {
+	if want := `<a href="https://aijobcopilot.in/my/notifications/searches">+ 590 more</a>`; !strings.Contains(got, want) {
 		t.Errorf("tail missing %q in: %q", want, got)
 	}
 	if shown := strings.Count(got, "• "); shown != notify.ListLimit {
@@ -329,7 +329,7 @@ func TestNotifier_ForbiddenSurfacesAsRecipientGone(t *testing.T) {
 
 	c := NewClient("t")
 	c.base = srv.URL
-	n := NewNotifier(c, "https://freehire.me")
+	n := NewNotifier(c, "https://aijobcopilot.in")
 	err := n.Send(context.Background(), notify.ChannelTelegram, "555", msgOf(notify.Digest{SavedSearchName: "Go", Total: 1}))
 	if !errors.Is(err, notify.ErrRecipientGone) {
 		t.Errorf("Send err = %v, want it to wrap notify.ErrRecipientGone", err)
@@ -345,7 +345,7 @@ func msgOf(d notify.Digest) notify.Message {
 }
 
 func TestNotifier_RenderBundleHasASectionPerDigest(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	a, b := tgDigest(2, 1), tgDigest(1, 2)
 	b.SavedSearchName = "My profile"
 	got := n.render(notify.Message{Digests: []notify.Digest{a, b}})
@@ -363,7 +363,7 @@ func TestNotifier_RenderBundleHasASectionPerDigest(t *testing.T) {
 // Seven busy alerts of long titles must still fit one Telegram message, and the last
 // alert must keep its heading and tail rather than being squeezed out by the first.
 func TestNotifier_RenderBundleStaysWithinTheMessageLimit(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	var m notify.Message
 	for i := range 7 {
 		d := notify.Digest{SavedSearchName: "alert " + strconv.Itoa(i), Total: 200, SearchQuery: strings.Repeat("q", 900)}
@@ -385,7 +385,7 @@ func TestNotifier_RenderBundleStaysWithinTheMessageLimit(t *testing.T) {
 // Fifty alerts' headings and tails alone exceed the limit; the sections that do not
 // fit fold into one closing line rather than making Telegram refuse the message.
 func TestNotifier_RenderFoldsAlertsThatDoNotFit(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
 	var m notify.Message
 	for i := range 50 {
 		m.Digests = append(m.Digests, notify.Digest{
@@ -407,8 +407,8 @@ func TestNotifier_RenderFoldsAlertsThatDoNotFit(t *testing.T) {
 // A job with no employer destination (direct-apply or private) keeps the
 // freehire page.
 func TestNotifier_PageOnlyJobKeepsItsPage(t *testing.T) {
-	n := NewNotifier(NewClient("t"), "https://freehire.me")
-	if got, want := n.applyURL(notify.DigestJob{Slug: "native-acme", StaysOnSite: true}), "https://freehire.me/jobs/native-acme?utm_source=telegram-bot"; got != want {
+	n := NewNotifier(NewClient("t"), "https://aijobcopilot.in")
+	if got, want := n.applyURL(notify.DigestJob{Slug: "native-acme", StaysOnSite: true}), "https://aijobcopilot.in/jobs/native-acme?utm_source=telegram-bot"; got != want {
 		t.Errorf("applyURL = %q, want %q", got, want)
 	}
 }
