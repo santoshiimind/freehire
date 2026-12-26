@@ -49,6 +49,8 @@ type Config struct {
 	// MaxPerStep caps one pass per step, so a backlog or a bad candidate query cannot become
 	// one enormous send.
 	MaxPerStep int32
+	// Skip names steps this deployment does not send.
+	Skip map[Step]bool
 }
 
 // DefaultConfig is the shipped schedule: greet immediately, show the filter panel on
@@ -97,6 +99,9 @@ func (r *Runner) Run(ctx context.Context) (Stats, error) {
 	stats := Stats{Sent: map[Step]int{}, Failed: map[Step]int{}, Deferred: map[Step]int{}}
 
 	for _, step := range []Step{StepWelcome, StepAdvancedSearch, StepNoAlert, StepExtension, StepOpenSource, StepTailor, StepBuddies} {
+		if r.cfg.Skip[step] {
+			continue
+		}
 		recipients, err := r.candidates(ctx, step)
 		if err != nil {
 			return stats, fmt.Errorf("onboarding: listing %s candidates: %w", step, err)

@@ -99,7 +99,11 @@ func run() int {
 	ses = ses.WithSendingBreaker()
 
 	mailer := onboarding.NewMailer(ses, cfg.NotifyEmailFrom, cfg.OnboardingReplyTo, cfg.FrontendOrigin, emailprefs.NewLinks(cfg.JWTSecret, cfg.FrontendOrigin))
-	runner := onboarding.New(db.New(pool), mailer, onboarding.DefaultConfig())
+	// This site runs no browser extension of its own and does not publish the project, so those
+	// two letters stay unsent.
+	steps := onboarding.DefaultConfig()
+	steps.Skip = map[onboarding.Step]bool{onboarding.StepExtension: true, onboarding.StepOpenSource: true}
+	runner := onboarding.New(db.New(pool), mailer, steps)
 
 	stats, err := runner.Run(ctx)
 	if err != nil {

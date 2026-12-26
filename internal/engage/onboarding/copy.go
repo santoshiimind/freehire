@@ -32,7 +32,7 @@ var specs = map[Step]spec{
 		heading:   "Hi, I’m Santosh",
 		body: body("welcome", `
 {{template "p" "I built AI Job Copilot because job boards kept wasting my time — the same posting reposted for months, “remote” that turned out to be hybrid, roles that were already filled before I applied."}}
-{{template "p" "So I built an aggregator that pulls from hundreds of company boards, merges the duplicates, and flags postings that look dead. The whole thing is open source."}}
+{{template "p" "So I built an aggregator that pulls from hundreds of company boards, merges the duplicates, and flags postings that look dead."}}
 {{template "lead" "If something gets in your way, reply to this email."}}
 {{template "p" "A filter you can’t find, a search that comes back empty, a posting that turned out to be dead. I read every reply myself, and the more specific it is, the sooner it gets fixed — that is usually what I work on next."}}
 {{template "button" (mailLink .AlertsURL "Set up a job alert")}}`),
@@ -40,7 +40,7 @@ var specs = map[Step]spec{
 			return "I built AI Job Copilot because job boards kept wasting my time — the same posting reposted for months,\n" +
 				"\"remote\" that turned out to be hybrid, roles that were already filled before I applied.\n\n" +
 				"So I built an aggregator that pulls from hundreds of company boards, merges the duplicates,\n" +
-				"and flags postings that look dead. The whole thing is open source.\n\n" +
+				"and flags postings that look dead.\n\n" +
 				"If something gets in your way, reply to this email.\n\n" +
 				"A filter you can't find, a search that comes back empty, a posting that turned out to be dead.\n" +
 				"I read every reply myself, and the more specific it is, the sooner it gets fixed — that is\n" +
