@@ -222,13 +222,13 @@
        groups above — compact, the footer's own top border already does that job. -->
     <div class={compact ? undefined : 'border-t border-white/10'}>
       <div
-        class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:gap-1"
+        class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:gap-1"
       >
         <div class="flex items-center gap-4">
           <p>© {year} AI Job Copilot</p>
           <!-- Re-opens the consent banner so a prior cookie choice can be changed —
              withdrawal as easy as granting (GDPR). -->
-          <button type="button" onclick={reopen} class="text-white/45 transition-colors hover:text-white">
+          <button type="button" onclick={reopen} class="text-white/60 transition-colors hover:text-white">
             Cookie settings
           </button>
           <div class="flex items-center gap-3">
@@ -239,7 +239,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={social.label}
-                class="text-white/45 transition-colors hover:text-white"
+                class="text-white/60 transition-colors hover:text-white"
               >
                 <ProviderIcon provider={social.provider} />
               </a><!-- eslint-enable svelte/no-navigation-without-resolve -->

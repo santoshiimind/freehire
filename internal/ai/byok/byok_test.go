@@ -12,7 +12,9 @@ import (
 	"github.com/strelov1/freehire/internal/platform/tokencrypt"
 )
 
-type fakeQueries struct{ rows map[int64]db.UpsertUserBYOKLLMParams }
+type fakeQueries struct {
+	rows map[int64]db.UpsertUserBYOKLLMParams
+}
 
 func (f *fakeQueries) GetUserBYOKLLM(_ context.Context, id int64) (db.GetUserBYOKLLMRow, error) {
 	r, ok := f.rows[id]
