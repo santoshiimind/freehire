@@ -38,6 +38,10 @@ vi.mock('#lib/auth.svelte.js', () => ({ currentUser: () => user.current }));
 vi.mock('#lib/components/DeleteAccountButton.svelte', async () => ({
   default: (await import('./DeleteAccountButtonStub.svelte')).default,
 }));
+// The AI key card loads the stored key on mount and would show its own error line here.
+vi.mock('./AiKeyCard.svelte', async () => ({
+  default: (await import('./DeleteAccountButtonStub.svelte')).default,
+}));
 // Sign-in methods fetch the providers on mount and have their own spec.
 vi.mock('./SignInMethods.svelte', async () => ({
   default: (await import('./SignInMethodsStub.svelte')).default,

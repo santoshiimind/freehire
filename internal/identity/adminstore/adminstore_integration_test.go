@@ -17,7 +17,7 @@ func TestStoreReadsAccountsAndPayments(t *testing.T) {
 	store := adminstore.New(pool)
 
 	var withCV, withoutCV int64
-	if err := pool.QueryRow(ctx, `INSERT INTO users (email, resume_uploaded_at, pro_until)
+	if err := pool.QueryRow(ctx, `INSERT INTO users (email, resume_uploaded_at, pro_until_granted)
 		VALUES ('with-cv@example.test', now(), now() + interval '1 day') RETURNING id`).Scan(&withCV); err != nil {
 		t.Fatalf("insert user with a CV: %v", err)
 	}

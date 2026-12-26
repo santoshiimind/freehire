@@ -80,15 +80,15 @@ func TestSaveEncryptsAndEndpointDecrypts(t *testing.T) {
 func TestValidateRefusesUnsafeEndpoints(t *testing.T) {
 	ctx := context.Background()
 	for _, raw := range []string{
-		"http://8.8.8.8/v1",             // not https
-		"https://127.0.0.1/v1",          // loopback
-		"https://169.254.169.254/",      // cloud metadata
-		"https://10.0.0.5/v1",           // private
-		"https://user:pw@8.8.8.8/v1",    // credentials in the URL
-		"https://8.8.8.8/v1?x=1",        // query
-		"",                              // empty
-		"not a url",                     // junk
-		"https://[::1]/v1",              // IPv6 loopback
+		"http://8.8.8.8/v1",          // not https
+		"https://127.0.0.1/v1",       // loopback
+		"https://169.254.169.254/",   // cloud metadata
+		"https://10.0.0.5/v1",        // private
+		"https://user:pw@8.8.8.8/v1", // credentials in the URL
+		"https://8.8.8.8/v1?x=1",     // query
+		"",                           // empty
+		"not a url",                  // junk
+		"https://[::1]/v1",           // IPv6 loopback
 	} {
 		if _, err := ValidateBaseURL(ctx, raw); !errors.Is(err, ErrInvalid) {
 			t.Errorf("ValidateBaseURL(%q) err = %v, want ErrInvalid", raw, err)

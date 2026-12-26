@@ -133,13 +133,13 @@ type Config struct {
 	TelegramWebhookSecret string
 	// GmailConnector + GmailCipher enable the Connect-Gmail inbox. Both nil = the
 	// feature is off (connect routes unregistered, inbox empty).
-	GmailConnector                 *gmailsync.Connector
-	GmailCipher                    *tokencrypt.Cipher
+	GmailConnector *gmailsync.Connector
+	GmailCipher    *tokencrypt.Cipher
 	// BYOKCipher encrypts the provider keys people bring (internal/ai/byok). Nil disables
 	// bring-your-own-key. RequireBYOK makes it the only way to a model: no account is served
 	// on the operator's credential.
-	BYOKCipher  *tokencrypt.Cipher
-	RequireBYOK bool
+	BYOKCipher                     *tokencrypt.Cipher
+	RequireBYOK                    bool
 	InterviewSchedulingEnabled     bool
 	InterviewSchedulingPilotUserID int64
 	// OJCPSigner signs the OJCP manifest. Nil = the manifest is unsigned and no key set is

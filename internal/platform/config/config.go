@@ -58,7 +58,7 @@ type Settings struct {
 
 	// GmailTokenKey is the 32-byte AES key (GMAIL_TOKEN_KEY, base64) that encrypts stored
 	// Gmail refresh tokens. Empty or invalid disables the Connect-Gmail feature.
-	GmailTokenKey                  []byte
+	GmailTokenKey []byte
 	// BYOKKey is the 32-byte AES key (BYOK_KEY, base64) that encrypts the model-provider keys
 	// people bring. Empty or invalid disables bring-your-own-key. RequireBYOK (REQUIRE_BYOK)
 	// makes it mandatory for every AI feature.
