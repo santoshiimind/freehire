@@ -74,13 +74,13 @@ func TestMailer_RenderRefusesFree(t *testing.T) {
 	}
 }
 
-func TestMailer_RenderLinksDiscordAndLinkedIn(t *testing.T) {
+func TestMailer_RenderLinksLinkedInAndNoDiscord(t *testing.T) {
 	mail, err := newMailer(&fakeSender{}).render(plan.TierPro, time.Now().Add(30*24*time.Hour), "tok")
 	if err != nil {
 		t.Fatalf("render: %v", err)
 	}
-	if !strings.Contains(mail.html, mailtpl.DiscordURL) {
-		t.Error("html does not link the Discord community")
+	if strings.Contains(mail.html, mailtpl.DiscordURL) {
+		t.Error("html links a Discord community this site does not run")
 	}
 	if !strings.Contains(mail.html, mailtpl.LinkedInURL) {
 		t.Error("html does not link the founder's LinkedIn profile")
