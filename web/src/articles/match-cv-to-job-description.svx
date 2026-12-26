@@ -1,0 +1,35 @@
+---
+title: How to match your CV to a job description
+date: 2026-12-26
+summary: Find the gaps between your CV and a listing before you apply.
+type: article
+tags:
+  - CV tips
+draft: false
+---
+
+A recruiter reads your CV with the job listing in mind. Your job is to make the overlap easy to see, without claiming anything you have not done.
+
+## 1. List what the role asks for
+
+Copy the requirements into a list. Separate the must-haves from the nice-to-haves. Listings often repeat the skills that matter most, so note anything mentioned twice.
+
+## 2. Mark what your CV already shows
+
+Go through the list and find the line in your CV that proves each item. A skill that only appears in a skills section is weak proof. A line describing what you did with it is stronger.
+
+## 3. Rewrite the gaps with real examples
+
+If you have the experience but your CV does not show it, add it. Say what you did, what you used and what changed as a result. If you do not have the experience, leave it out.
+
+## 4. Use the words the listing uses
+
+If the listing says "PostgreSQL" and your CV says "relational databases", name PostgreSQL, provided you have used it. Screening software and busy readers both look for the exact term.
+
+## 5. Put the relevant work first
+
+Reorder bullet points so the ones that match the role come at the top of each job. Cut details that do not help this application.
+
+## Check before you send
+
+Read the listing once more, then your CV. Could a stranger see in half a minute why you fit? If not, fix the top third of the first page.

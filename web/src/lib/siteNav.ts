@@ -22,6 +22,7 @@ import {
   Layers,
   ListChecks,
   MessagesSquare,
+  Newspaper,
   Radar,
   TrendingUp,
   Unlock,
@@ -71,6 +72,7 @@ export const NAV = {
   analytics: { href: '/analytics', label: 'Analytics', icon: ChartColumn },
   trends: { href: '/trends', label: 'Trends', icon: TrendingUp },
   discussions: { href: '/discussions', label: 'Discussions', icon: MessagesSquare },
+  blog: { href: '/blog', label: 'Blog', icon: Newspaper },
 } as const satisfies Record<string, SiteNavItem>;
 
 /** What the homepage header shows where every other page shows the search box.

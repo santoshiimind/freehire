@@ -57,6 +57,7 @@
       links: [
         { label: 'How it works', href: resolve('/how-it-works') },
         { label: 'Discussions', href: resolve('/discussions') },
+        { label: 'Blog', href: resolve('/blog') },
         { label: 'Insights', href: resolve('/insights') },
         { label: 'Compare hiring demand', href: resolve('/insights/compare') },
         { label: 'Salaries', href: resolve('/salaries') },

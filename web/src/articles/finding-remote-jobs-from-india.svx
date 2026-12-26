@@ -1,0 +1,31 @@
+---
+title: Finding remote jobs from India
+date: 2026-12-26
+summary: What to check in a remote listing before you spend time applying.
+type: article
+tags:
+  - Remote jobs
+draft: false
+---
+
+"Remote" does not always mean you can work from India. Check these points before you apply.
+
+## Which countries can apply
+
+Look for a country or region in the location line and in the small print. "Remote (US)" or "remote within the EU" usually means you cannot apply from India. If the listing says nothing, ask before doing a long application.
+
+## Working hours
+
+Check the time zone overlap the team expects. A few hours of overlap with Europe fits an Indian working day well. A full US day means working nights.
+
+## Employee or contractor
+
+Some companies hire through a local entity or an employer-of-record service. Others pay you as an independent contractor. As a contractor you handle your own tax and usually get no paid leave or provident fund, so compare offers on that basis.
+
+## Pay and currency
+
+Ask which currency you will be paid in, how often and by what method. Find out who pays the transfer fees.
+
+## Signs of a scam
+
+Do not pay to apply, to be interviewed or to receive equipment. Be careful with offers made without an interview, and check that emails come from the company's own domain.

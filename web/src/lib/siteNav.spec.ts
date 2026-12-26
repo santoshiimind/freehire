@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { NAV, HEADER_LINKS } from './siteNav';
-import { STATIC_PATHS } from './sitemap';
+import { STATIC_PATHS, blogPaths } from './sitemap';
 
 // A `.spec.ts`, so it runs under the `components` project: siteNav carries a Lucide glyph
 // per destination, and those are real `.svelte` files the `unit` project cannot load. That
@@ -15,7 +15,8 @@ describe('site navigation', () => {
   // told the same thing.
   it('leads only to destinations the sitemap also offers', () => {
     for (const { href, label } of Object.values(NAV)) {
-      expect(STATIC_PATHS, `${label} (${href}) is in the site nav but not the sitemap`).toContain(href);
+      // /blog is offered by blogPaths, alongside its posts, rather than by STATIC_PATHS.
+      expect([...STATIC_PATHS, ...blogPaths([]).map((entry) => entry.path)], `${label} (${href}) is in the site nav but not the sitemap`).toContain(href);
     }
   });
 

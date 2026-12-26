@@ -1,0 +1,35 @@
+---
+title: A one-week plan for your first tech interview
+date: 2026-12-26
+summary: Seven days of focused preparation, one topic at a time.
+type: article
+tags:
+  - Interviews
+draft: false
+---
+
+One week is enough to get organised, if you work on one thing each day.
+
+## Day 1. Understand the role
+
+Read the listing again and learn what the company does. Write down the three skills the role depends on most.
+
+## Day 2. Prepare your stories
+
+Pick three pieces of work you can explain in detail. For each, note the problem, what you did, the result and what you would change.
+
+## Days 3 and 4. Practise the basics
+
+Revise the core ideas of the main language or tool in the listing. For coding rounds, solve a few small problems and explain your thinking aloud as you go.
+
+## Day 5. Design and debugging
+
+Sketch how you would build a small service or feature. Practise saying how you would find the cause of a bug.
+
+## Day 6. Mock interview
+
+Ask a friend to question you, or record yourself answering. Shorten any answer that runs past two minutes.
+
+## Day 7. Get ready and rest
+
+Test your camera, microphone and internet. Prepare two or three questions about the team and the work. Then stop studying and sleep.

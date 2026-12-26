@@ -1,4 +1,5 @@
-// Blog post discovery. Posts are `.svx` files under web/src/posts/, compiled by
+// Blog post discovery. Posts are `.svx` files under web/src/articles/ (web/src/posts/ holds the upstream
+// project's own write-ups, which this site does not publish), compiled by
 // mdsvex at build time (see svelte.options.ts). This is the single source of truth
 // for which posts exist — the /blog index, the post page, the sitemap, and the RSS
 // feed all read through `listPosts`/`getPost`, so draft-filtering and ordering
@@ -23,7 +24,7 @@ const INCLUDE_DRAFTS = import.meta.env.DEV;
 // dev dep-scanner, which parses `.svx` without mdsvex and can't find the export;
 // reading `metadata` off the namespace is opaque to the scanner. The post count
 // is tiny, so eagerly pulling the bodies for a listing is negligible.
-const postModules = import.meta.glob<{ default: Component; metadata: Record<string, unknown> }>('/src/posts/*.svx', {
+const postModules = import.meta.glob<{ default: Component; metadata: Record<string, unknown> }>('/src/articles/*.svx', {
   eager: true,
 });
 

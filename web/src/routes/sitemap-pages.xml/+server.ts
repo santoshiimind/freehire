@@ -1,4 +1,5 @@
-import { STATIC_PATHS, collectionPaths, urlsetXml, xmlResponse } from '#lib/sitemap.js';
+import { listPosts } from '#lib/blogPosts.js';
+import { STATIC_PATHS, blogPaths, collectionPaths, urlsetXml, xmlResponse } from '#lib/sitemap.js';
 import type { PathEntry } from '#lib/sitemap.js';
 import type { RequestHandler } from './$types';
 
@@ -11,7 +12,7 @@ import type { RequestHandler } from './$types';
 // ignore the field everywhere.
 export const GET: RequestHandler = ({ url }) => {
   const undated: PathEntry[] = [...STATIC_PATHS, ...collectionPaths()].map((path) => ({ path }));
-  const entries = undated.map(({ path, lastmod }) => ({
+  const entries = [...undated, ...blogPaths(listPosts())].map(({ path, lastmod }) => ({
     loc: `${url.origin}${path}`,
     lastmod,
   }));

@@ -89,6 +89,7 @@
     NAV.analytics,
     NAV.trends,
     NAV.discussions,
+    NAV.blog,
   ];
 
   // What the setup dot reads. The signed-in check is inside the call, shared with the
