@@ -10,7 +10,7 @@ const msg = (seq: number, role: StoredMessage['role'], content: unknown): Stored
 
 describe('eventsFromTranscript', () => {
   it('never shows a status note, and starts a new answer after one', () => {
-    // A note is freehire telling the model what happened to the application. It is not the
+    // A note is AI Job Copilot telling the model what happened to the application. It is not the
     // candidate's message and must not render as one — but it does begin a new turn, so the
     // narration after it is a separate answer, not more of the one before.
     const events = eventsFromTranscript([

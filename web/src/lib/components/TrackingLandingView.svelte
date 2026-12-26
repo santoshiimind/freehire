@@ -114,8 +114,8 @@
       Every application, one board. Nothing falls through.
     </h1>
     <p class="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
-      Save what's worth a second look and AI Job Copilot keeps it visible until it's resolved — through four stages, from
-      Preparing to Offer, with a day-counter when an employer goes quiet and a place for the notes only you need.
+      Save what's worth a second look and AI Job Copilot keeps it visible until it's resolved — through four stages,
+      from Preparing to Offer, with a day-counter when an employer goes quiet and a place for the notes only you need.
     </p>
     <div class="mt-9 flex flex-wrap items-center gap-3">
       <Button href={resolve('/my/tracking')} variant="primary" size="lg">Open Tracking</Button>
@@ -238,9 +238,9 @@
     <div class="mt-6 max-w-2xl">
       <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">See where every application lands.</h2>
       <p class="mt-5 leading-relaxed text-muted-foreground">
-        As cards move through the board, AI Job Copilot rolls them into one funnel — how many are still in Preparing, sitting
-        in Applied, in an active Interview loop, or turned into an Offer. Whatever settled moves to Closed: out of the
-        active board, never erased.
+        As cards move through the board, AI Job Copilot rolls them into one funnel — how many are still in Preparing,
+        sitting in Applied, in an active Interview loop, or turned into an Offer. Whatever settled moves to Closed: out
+        of the active board, never erased.
       </p>
     </div>
     <figure class="mt-10 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -284,8 +284,8 @@
           Or let a script keep the board current.
         </h2>
         <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-          The AI Job Copilot CLI drives the same board with one API key — save, apply, move a stage, leave a note — so your
-          own agent can keep it current without a browser.
+          The AI Job Copilot CLI drives the same board with one API key — save, apply, move a stage, leave a note — so
+          your own agent can keep it current without a browser.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <Button href={resolve('/cli')} variant="primary" size="lg">Explore the CLI</Button>

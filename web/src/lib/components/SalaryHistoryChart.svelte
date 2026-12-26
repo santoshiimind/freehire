@@ -250,8 +250,8 @@
       Months follow the date a posting was published, and count postings closed since — the table below counts only
       those open now. A month needs 30 postings with a salary to be shown; a missing month is a gap, not a guess. A
       dashed step means the month had at least {MIX_SHIFT_RATIO}× the postings of the one before, so part of that change
-      is which postings are counted. The hollow point is the current month, still filling up. These are postings on
-      AI Job Copilot, not the whole job market.
+      is which postings are counted. The hollow point is the current month, still filling up. These are postings on AI
+      Job Copilot, not the whole job market.
     </p>
   </section>
 {/if}

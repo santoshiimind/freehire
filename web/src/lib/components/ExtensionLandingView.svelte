@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import { Button, NumberedGrid, SectionLabel } from '#lib/ui/index.js';
   import { EXTENSION_FAQ } from '#lib/extensionFaq.js';
-  import { EXTENSION_CLAIMS, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
+  import { EXTENSION_CLAIMS } from '#lib/extensionLinks.js';
 
   // The three claims the panel makes, in the order it makes them on a posting:
   // it reads, it scores, it fills.
@@ -119,9 +119,9 @@
           coverage count you can read line by line and disagree with.
         </p>
         <p class="mt-5 max-w-md leading-relaxed text-muted-foreground">
-          It works on a posting AI Job Copilot has never seen, too. On a page outside the catalogue the card still scores; the
-          actions that need a catalogue entry — saving it, running the full match analysis — are simply not shown rather
-          than offered and then failing.
+          It works on a posting AI Job Copilot has never seen, too. On a page outside the catalogue the card still
+          scores; the actions that need a catalogue entry — saving it, running the full match analysis — are simply not
+          shown rather than offered and then failing.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <Button href={resolve('/features/tailor')} variant="ghost" size="lg">Then tailor the CV</Button>
@@ -314,8 +314,8 @@
       {/each}
     </div>
     <p class="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-      Everything the extension sends goes to AI Job Copilot and nowhere else. There is no analytics endpoint on the side, and
-      no second host in the manifest.
+      Everything the extension sends goes to AI Job Copilot and nowhere else. There is no analytics endpoint on the
+      side, and no second host in the manifest.
     </p>
   </section>
 

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
-  import { siClaude, siCursor } from 'simple-icons';
   import { CHATGPT_APP_URL, MCP_PATH, OPENAI_MARK } from '#lib/appLinks.js';
   import { sourceLogoUrl } from '#lib/logo.js';
   import { announce } from '#lib/announce.svelte.js';

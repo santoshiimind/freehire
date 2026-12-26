@@ -360,8 +360,8 @@
             {/if}
           </h3>
           <p class="mt-1 text-xs text-muted-foreground">
-            Let AI Job Copilot offer times and reply to recruiters from your Gmail. It can book Google Meet interviews and
-            invite recruiters from your Calendar. See what happened in one daily email. Pro and Ultra only.
+            Let AI Job Copilot offer times and reply to recruiters from your Gmail. It can book Google Meet interviews
+            and invite recruiters from your Calendar. See what happened in one daily email. Pro and Ultra only.
           </p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">

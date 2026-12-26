@@ -94,8 +94,8 @@
       <div class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
         <p>
           <span class="text-foreground">What does "Open 75d" mean on a card?</span> How long the posting has actually been
-          open, when that is longer than its date suggests. AI Job Copilot also marks a posting that has been reposted, or that
-          has several live copies — the signals that usually mean a role is not really being filled.
+          open, when that is longer than its date suggests. AI Job Copilot also marks a posting that has been reposted, or
+          that has several live copies — the signals that usually mean a role is not really being filled.
         </p>
         <p>
           <span class="text-foreground">A job I applied to is gone.</span> Postings disappear when the source removes them.
@@ -143,8 +143,9 @@
       <h2 class="text-xl font-semibold tracking-tight">The mobile app</h2>
       <div class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
         <p>
-          <span class="text-foreground">Notifications are not arriving.</span> Check that notifications are allowed for AI Job Copilot
-          in your device settings, and that the device is listed on your account. Signing out removes that device's registration.
+          <span class="text-foreground">Notifications are not arriving.</span> Check that notifications are allowed for AI
+          Job Copilot in your device settings, and that the device is listed on your account. Signing out removes that device's
+          registration.
         </p>
         <p>
           <span class="text-foreground">The app and the website disagree.</span> They share one account and one database,
@@ -162,8 +163,8 @@
           <a href={resolve('/delete-account')} class={link}>Deleting your account</a> — how, and what it removes.
         </li>
         <li>
-          <a href={resolve('/how-it-works')} class={link}>How AI Job Copilot works</a> — where the jobs come from and how they are
-          deduplicated.
+          <a href={resolve('/how-it-works')} class={link}>How AI Job Copilot works</a> — where the jobs come from and how
+          they are deduplicated.
         </li>
       </ul>
     </section>

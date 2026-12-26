@@ -16,7 +16,9 @@
   // The description is the page's own sentence, so it is also the meta description —
   // one claim, not a summary of a summary. The posting count trails it as a fact about
   // the catalogue, stated whether or not the list below is shown.
-  const metaDescription = $derived(`${data.description} ${count(data.total)} open ${data.label} jobs on AI Job Copilot.`);
+  const metaDescription = $derived(
+    `${data.description} ${count(data.total)} open ${data.label} jobs on AI Job Copilot.`,
+  );
   // Where "the open X jobs" goes. A collection pinning exactly this skill is the same
   // set behind a self-canonical URL, so it wins: /jobs?skills=X answers the reader fine
   // but its own canonical names /jobs, and this page's most-followed link should not

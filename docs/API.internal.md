@@ -320,11 +320,11 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 
 | `posted_within_days` | Posted within | integer — jobs whose SOURCE states a posting date in the last N days. Some boards restate that date on every crawl, so a job open for months can satisfy a narrow bound here; open_within_days is the one that cannot be rewritten from outside |
 
-| `open_within_days` | Open within | integer — jobs first recorded by freehire in the last N days, i.e. how long the posting has been in the catalogue regardless of the date its source states. Independent of posted_within_days; both may be set and they narrow together |
+| `open_within_days` | Open within | integer — jobs first recorded by AI Job Copilot in the last N days, i.e. how long the posting has been in the catalogue regardless of the date its source states. Independent of posted_within_days; both may be set and they narrow together |
 
-| `apply_questions_max` | Application questions | integer ≥ 0 — jobs whose application form requires at most N questions beyond name, contact details and CV (3 = the "short form" filter). Jobs with no form freehire could read are excluded: unknown is not short |
+| `apply_questions_max` | Application questions | integer ≥ 0 — jobs whose application form requires at most N questions beyond name, contact details and CV (3 = the "short form" filter). Jobs with no form AI Job Copilot could read are excluded: unknown is not short |
 
-| `auto_apply_available` | Auto-apply can attempt it | true — only postings whose ATS freehire auto-apply can currently attempt to fill and submit for; a provider-eligibility signal, never a guarantee the submission succeeds |
+| `auto_apply_available` | Auto-apply can attempt it | true — only postings whose ATS AI Job Copilot auto-apply can currently attempt to fill and submit for; a provider-eligibility signal, never a guarantee the submission succeeds |
 
 | `work_mode_remote_anywhere` | Remote from anywhere, other modes at home | true — with `remote` and a physical work_mode both selected and a geography facet set, reads "remote anywhere, OR hybrid/onsite within the geography" instead of ANDing them. Otherwise, or with work_mode_mode=and, it changes nothing |
 
@@ -921,7 +921,7 @@ curl -X POST "https://freehire.me/api/v1/auth/logout-all" -b cookies.txt
 
 **Auth:** Session only
 
-Consent screen for "Sign in with freehire" from the browser extension.
+Consent screen for "Sign in with AI Job Copilot" from the browser extension.
 
 Opened by the extension via `chrome.identity.launchWebAuthFlow`, not called directly — renders an HTML consent page, not JSON. `redirect_uri` must be an allowlisted `https://<extension-id>.chromiumapp.org` origin, or this is a `400`. A signed-out visitor is bounced through sign-in first, then back to this same consent step.
 
@@ -2700,7 +2700,7 @@ curl "https://freehire.me/api/v1/me/webhook" -b cookies.txt
 
 Create your webhook destination, or update its URL if one already exists.
 
-There is exactly one destination per account. Subscribe a saved search to the `webhook` channel (see `POST /me/subscriptions`) to receive its matches here. Every delivery is a signed HTTP POST, the same way change webhooks are: `X-AI-Job-Copilot-Timestamp` (unix seconds), `X-AI-Job-Copilot-Signature` = `v1=` + hex HMAC-SHA256(`secret`, timestamp + "." + raw body), and `X-AI-Job-Copilot-Event` (`saved_search.digest`, or `webhook.test` for a test). Compare the signature in constant time and refuse a timestamp more than 5 minutes off. The `secret` is created with the destination, shown in every response here, and kept when the URL changes. Before the URL is stored it receives a signed test delivery (`saved_search_name` "freehire webhook test", an empty `jobs` list); a URL that does not answer it with a 2xx is refused with 422, naming what it answered. On the very first save your endpoint does not know the secret yet, so let it answer the test event with a 2xx.
+There is exactly one destination per account. Subscribe a saved search to the `webhook` channel (see `POST /me/subscriptions`) to receive its matches here. Every delivery is a signed HTTP POST, the same way change webhooks are: `X-AI-Job-Copilot-Timestamp` (unix seconds), `X-AI-Job-Copilot-Signature` = `v1=` + hex HMAC-SHA256(`secret`, timestamp + "." + raw body), and `X-AI-Job-Copilot-Event` (`saved_search.digest`, or `webhook.test` for a test). Compare the signature in constant time and refuse a timestamp more than 5 minutes off. The `secret` is created with the destination, shown in every response here, and kept when the URL changes. Before the URL is stored it receives a signed test delivery (`saved_search_name` "AI Job Copilot webhook test", an empty `jobs` list); a URL that does not answer it with a 2xx is refused with 422, naming what it answered. On the very first save your endpoint does not know the secret yet, so let it answer the test event with a 2xx.
 
 **Body**
 

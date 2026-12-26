@@ -227,279 +227,279 @@
         Get your top job matches every day for free, or go Pro for unlimited matches and instant alerts.
       </p>
     {:else}
-    <h1 class="max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-      Free to find a job. {monthly ? `${money(monthly)} a month` : 'Pro'} for the AI that applies with you.
-    </h1>
-    <p class="max-w-2xl text-balance text-white/80">
-      Finding and tracking jobs is free, for good — on the site, in your AI agent and from the CLI. Pro adds the AI that
-      does the applying with you; the Jobs API is for building on the catalogue.
-    </p>
+      <h1 class="max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+        Free to find a job. {monthly ? `${money(monthly)} a month` : 'Pro'} for the AI that applies with you.
+      </h1>
+      <p class="max-w-2xl text-balance text-white/80">
+        Finding and tracking jobs is free, for good — on the site, in your AI agent and from the CLI. Pro adds the AI
+        that does the applying with you; the Jobs API is for building on the catalogue.
+      </p>
     {/if}
   </header>
 
   {#if razorpay}
     <RazorpayPlans config={razorpay} />
   {:else}
-  <SectionLabel text="For job seekers" class="-mb-6 text-center" />
+    <SectionLabel text="For job seekers" class="-mb-6 text-center" />
 
-  {#if monthly && annual}
-    <div class="flex justify-center">
-      <div
-        class="inline-flex rounded-lg border border-border p-1"
-        role="tablist"
-        aria-label="Billing interval"
-        use:tablist={interval}
-      >
-        <button
-          type="button"
-          role="tab"
-          id="pricing-tab-month"
-          aria-selected={interval === 'month'}
-          aria-controls="pricing-plans"
-          class="rounded-md px-4 py-1.5 text-sm font-medium {interval === 'month'
-            ? 'bg-secondary text-foreground shadow-xs'
-            : 'text-muted-foreground'}"
-          onclick={() => (interval = 'month')}
+    {#if monthly && annual}
+      <div class="flex justify-center">
+        <div
+          class="inline-flex rounded-lg border border-border p-1"
+          role="tablist"
+          aria-label="Billing interval"
+          use:tablist={interval}
         >
-          Monthly
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="pricing-tab-year"
-          aria-selected={interval === 'year'}
-          aria-controls="pricing-plans"
-          class="rounded-md px-4 py-1.5 text-sm font-medium {interval === 'year'
-            ? 'bg-secondary text-foreground shadow-xs'
-            : 'text-muted-foreground'}"
-          onclick={() => (interval = 'year')}
-        >
-          Yearly
-          {#if saving > 0}
-            <!-- The saving is the reason to pick this tab, so it gets the accent, not a fade. -->
-            <span class="ml-1 rounded-full bg-brand-muted px-1.5 py-0.5 text-xs font-semibold text-brand-strong"
-              >−{saving}%</span
-            >
-          {/if}
-        </button>
+          <button
+            type="button"
+            role="tab"
+            id="pricing-tab-month"
+            aria-selected={interval === 'month'}
+            aria-controls="pricing-plans"
+            class="rounded-md px-4 py-1.5 text-sm font-medium {interval === 'month'
+              ? 'bg-secondary text-foreground shadow-xs'
+              : 'text-muted-foreground'}"
+            onclick={() => (interval = 'month')}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="pricing-tab-year"
+            aria-selected={interval === 'year'}
+            aria-controls="pricing-plans"
+            class="rounded-md px-4 py-1.5 text-sm font-medium {interval === 'year'
+              ? 'bg-secondary text-foreground shadow-xs'
+              : 'text-muted-foreground'}"
+            onclick={() => (interval = 'year')}
+          >
+            Yearly
+            {#if saving > 0}
+              <!-- The saving is the reason to pick this tab, so it gets the accent, not a fade. -->
+              <span class="ml-1 rounded-full bg-brand-muted px-1.5 py-0.5 text-xs font-semibold text-brand-strong"
+                >−{saving}%</span
+              >
+            {/if}
+          </button>
+        </div>
       </div>
-    </div>
-  {/if}
+    {/if}
 
-  <!-- What a plan includes, each line linking to the page that explains it. -->
-  {#snippet perkList(items: Perk[])}
-    <ul class="flex flex-col gap-2 text-sm">
-      {#each items as item (item.text)}
-        <li class="flex items-baseline gap-2">
-          <Check class="size-4 shrink-0 translate-y-0.5 text-primary" aria-hidden="true" />
-          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- every href is built with resolve() in FREE_FEATURES / PRO_PERKS; the linter can't trace it via the variable -->
-          <a href={item.href} class="hover:underline">{item.text}</a>
-        </li>
-      {/each}
-    </ul>
-  {/snippet}
-
-  <!-- The daily amounts of the metered features, as the backend states them. -->
-  {#snippet allowanceList(items: PlansMatrix['features'], tier: 'free' | 'pro' | 'ultra')}
-    <div class="flex flex-col gap-2">
-      <p class="text-xs font-medium text-muted-foreground">Daily allowance</p>
+    <!-- What a plan includes, each line linking to the page that explains it. -->
+    {#snippet perkList(items: Perk[])}
       <ul class="flex flex-col gap-2 text-sm">
-        {#each items as f (f.feature)}
-          <li class="flex items-baseline justify-between gap-3 border-b border-border/60 pb-2">
-            <span class="text-muted-foreground">{label(f.feature)}</span>
-            <span class="shrink-0 font-medium tabular-nums">{allowanceText(f[tier])}</span>
+        {#each items as item (item.text)}
+          <li class="flex items-baseline gap-2">
+            <Check class="size-4 shrink-0 translate-y-0.5 text-primary" aria-hidden="true" />
+            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- every href is built with resolve() in FREE_FEATURES / PRO_PERKS; the linter can't trace it via the variable -->
+            <a href={item.href} class="hover:underline">{item.text}</a>
           </li>
         {/each}
       </ul>
-    </div>
-  {/snippet}
+    {/snippet}
 
-  <!-- Three tracks only when there is a third card to fill one: a grid fixed at
+    <!-- The daily amounts of the metered features, as the backend states them. -->
+    {#snippet allowanceList(items: PlansMatrix['features'], tier: 'free' | 'pro' | 'ultra')}
+      <div class="flex flex-col gap-2">
+        <p class="text-xs font-medium text-muted-foreground">Daily allowance</p>
+        <ul class="flex flex-col gap-2 text-sm">
+          {#each items as f (f.feature)}
+            <li class="flex items-baseline justify-between gap-3 border-b border-border/60 pb-2">
+              <span class="text-muted-foreground">{label(f.feature)}</span>
+              <span class="shrink-0 font-medium tabular-nums">{allowanceText(f[tier])}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/snippet}
+
+    <!-- Three tracks only when there is a third card to fill one: a grid fixed at
      lg:grid-cols-3 with two children leaves the third an empty gap on wide screens instead
      of the two cards sharing the row the way they already do at the sm breakpoint.
      The billing-interval tabs above (rendered only when both intervals are sold) control
      the prices on these cards, so the grid is their tabpanel. -->
-  <div
-    id="pricing-plans"
-    role={monthly && annual ? 'tabpanel' : undefined}
-    aria-labelledby={monthly && annual ? `pricing-tab-${interval}` : undefined}
-    class="grid gap-4 sm:grid-cols-2 {ultraChosen ? 'lg:grid-cols-3' : ''}"
-  >
-    <!-- Free. As tall as its own content (`self-start`): stretched to Pro's height it opened a
+    <div
+      id="pricing-plans"
+      role={monthly && annual ? 'tabpanel' : undefined}
+      aria-labelledby={monthly && annual ? `pricing-tab-${interval}` : undefined}
+      class="grid gap-4 sm:grid-cols-2 {ultraChosen ? 'lg:grid-cols-3' : ''}"
+    >
+      <!-- Free. As tall as its own content (`self-start`): stretched to Pro's height it opened a
          hollow band between its list and its button. -->
-    <section class="flex flex-col gap-4 self-start rounded-xl border border-border bg-card p-6 shadow-sm">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-lg font-semibold">Free</h2>
-        <p class="text-3xl font-semibold tracking-tight">$0</p>
-        <p class="text-sm text-muted-foreground">Everything you need to find and track a job.</p>
-      </div>
-      {@render perkList(FREE_FEATURES)}
-      {#if freeRows.length > 0}
-        {@render allowanceList(freeRows, 'free')}
-      {/if}
-      {#if !isAuthenticated()}
-        <button
-          type="button"
-          class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-auto')}
-          onclick={promptSignIn}>Sign up free</button
-        >
-      {/if}
-    </section>
-
-    <!-- Pro -->
-    <section class="flex flex-col gap-4 rounded-xl border-2 border-brand bg-card p-6 shadow-lg">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-lg font-semibold">Pro</h2>
-        {#if chosen}
-          {@const next = upcomingCents(chosen)}
-          <p class="text-3xl font-semibold tracking-tight">
-            {#if next}<s class="mr-1 text-xl font-normal text-muted-foreground"
-                >{formatMinorUnits(next, chosen.currency, undefined, { trimWhole: true })}</s
-              >{/if}
-            {money(chosen)}
-            <span class="text-base font-normal text-muted-foreground"
-              >/ {chosen.interval === 'year' ? 'year' : 'month'}</span
-            >
-          </p>
-          {#if next}
-            <p class="text-sm font-medium text-brand">
-              Price goes up on {PRICE_INCREASE_LABEL}. Subscribe now and keep {money(chosen)}.
-            </p>
-          {/if}
-        {:else}
-          <p class="text-3xl font-semibold tracking-tight text-muted-foreground">—</p>
-        {/if}
-        <p class="text-sm text-muted-foreground">Everything in Free, plus:</p>
-      </div>
-      {@render perkList(PRO_PERKS)}
-      {@render allowanceList(rows, 'pro')}
-
-      {#if chosen}
-        {#if isAuthenticated()}
-          <div class="mt-auto flex flex-col gap-2">
-            <label class="text-sm text-muted-foreground" for="promo-code"> Have a promo code? </label>
-            <div class="flex gap-2">
-              <!-- The placeholder is deliberately not shaped like a code. A public
-                   repository showing an example that looks redeemable is showing a code,
-                   as far as anyone reading it is concerned. -->
-              <input
-                id="promo-code"
-                type="text"
-                bind:value={code}
-                placeholder="Enter your code"
-                autocomplete="off"
-                spellcheck="false"
-                class="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm uppercase"
-              />
-              <button
-                type="button"
-                class={cn(buttonVariants({ variant: 'outline' }), 'h-auto shrink-0 py-2')}
-                disabled={checking || !code.trim()}
-                onclick={checkCode}
-              >
-                {checking ? 'Checking…' : 'Check'}
-              </button>
-            </div>
-            {#if checked !== null}
-              <p class="text-sm text-muted-foreground">
-                {checked}% off your first payment. It is applied when you continue.
-              </p>
-            {/if}
-            {#if codeError}
-              <p class="text-sm text-destructive">{codeError}</p>
-            {/if}
-          </div>
-          <button
-            type="button"
-            class={buttonVariants({ variant: 'cta', size: 'lg' })}
-            disabled={busy}
-            onclick={() => buy()}
-          >
-            {busy ? 'Opening checkout…' : 'Upgrade to Pro'}
-          </button>
-          {#if weekly && onFreePlan}
-            <button
-              type="button"
-              class={buttonVariants({ variant: 'outline', size: 'lg' })}
-              disabled={busy}
-              onclick={() => buy(weekly)}
-            >
-              Just trying it? {money(weekly)} a week, cancel anytime
-            </button>
-          {/if}
-        {:else}
-          <!-- Signing in first is not a hurdle we invented: the purchase is attached to an
-               account, and a payment made before there is one lands on nobody. The dialog
-               rather than a route, because that is what signing in is on this site. -->
-          <button
-            type="button"
-            class={cn(buttonVariants({ variant: 'cta', size: 'lg' }), 'mt-auto')}
-            onclick={promptSignIn}>Sign in to upgrade</button
-          >
-          <!-- A guest has no subscription to move, so the trial is safe to show; buying still needs an account. -->
-          {#if weekly}
-            <button type="button" class={buttonVariants({ variant: 'outline', size: 'lg' })} onclick={promptSignIn}>
-              Just trying it? {money(weekly)} a week, cancel anytime
-            </button>
-          {/if}
-        {/if}
-        {#if error}
-          <p class="text-sm text-destructive">{error}</p>
-        {/if}
-      {/if}
-    </section>
-
-    <!-- Ultra. Rendered only when the deployment actually sells it: a column with no price
-         behind it is a plan nobody can buy, which is worse than two plans. -->
-    {#if ultraChosen}
-      <section class="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm">
+      <section class="flex flex-col gap-4 self-start rounded-xl border border-border bg-card p-6 shadow-sm">
         <div class="flex flex-col gap-1">
-          <h2 class="text-lg font-semibold">Ultra</h2>
-          <p class="text-3xl font-semibold tracking-tight">
-            {money(ultraChosen)}
-            <span class="text-base font-normal text-muted-foreground"
-              >/ {ultraChosen.interval === 'year' ? 'year' : 'month'}</span
-            >
-          </p>
-          <p class="text-sm text-muted-foreground">
-            Everything in Pro, and apply to as many jobs as you like, unattended.
-          </p>
+          <h2 class="text-lg font-semibold">Free</h2>
+          <p class="text-3xl font-semibold tracking-tight">$0</p>
+          <p class="text-sm text-muted-foreground">Everything you need to find and track a job.</p>
         </div>
-        {@render allowanceList(rows, 'ultra')}
-
-        {#if isAuthenticated()}
+        {@render perkList(FREE_FEATURES)}
+        {#if freeRows.length > 0}
+          {@render allowanceList(freeRows, 'free')}
+        {/if}
+        {#if !isAuthenticated()}
           <button
             type="button"
             class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-auto')}
-            disabled={busy}
-            onclick={buyUltra}
-          >
-            {busy ? 'Opening checkout…' : 'Upgrade to Ultra'}
-          </button>
-        {:else}
-          <button
-            type="button"
-            class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-auto')}
-            onclick={promptSignIn}>Sign in to upgrade</button
+            onclick={promptSignIn}>Sign up free</button
           >
         {/if}
       </section>
-    {/if}
-  </div>
 
-  {#if plans}
-    {#if plans.prices.some((p) => p.tier === 'api' || p.tier === 'api_data')}
-      <SectionLabel text="For builders" class="-mb-6 text-center" />
-    {/if}
-    <ApiPlans prices={plans.prices} buttonVariant="outline" />
-  {/if}
+      <!-- Pro -->
+      <section class="flex flex-col gap-4 rounded-xl border-2 border-brand bg-card p-6 shadow-lg">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-lg font-semibold">Pro</h2>
+          {#if chosen}
+            {@const next = upcomingCents(chosen)}
+            <p class="text-3xl font-semibold tracking-tight">
+              {#if next}<s class="mr-1 text-xl font-normal text-muted-foreground"
+                  >{formatMinorUnits(next, chosen.currency, undefined, { trimWhole: true })}</s
+                >{/if}
+              {money(chosen)}
+              <span class="text-base font-normal text-muted-foreground"
+                >/ {chosen.interval === 'year' ? 'year' : 'month'}</span
+              >
+            </p>
+            {#if next}
+              <p class="text-sm font-medium text-brand">
+                Price goes up on {PRICE_INCREASE_LABEL}. Subscribe now and keep {money(chosen)}.
+              </p>
+            {/if}
+          {:else}
+            <p class="text-3xl font-semibold tracking-tight text-muted-foreground">—</p>
+          {/if}
+          <p class="text-sm text-muted-foreground">Everything in Free, plus:</p>
+        </div>
+        {@render perkList(PRO_PERKS)}
+        {@render allowanceList(rows, 'pro')}
 
-  <!-- Said plainly rather than buried: what a subscription does and does not commit anyone
+        {#if chosen}
+          {#if isAuthenticated()}
+            <div class="mt-auto flex flex-col gap-2">
+              <label class="text-sm text-muted-foreground" for="promo-code"> Have a promo code? </label>
+              <div class="flex gap-2">
+                <!-- The placeholder is deliberately not shaped like a code. A public
+                   repository showing an example that looks redeemable is showing a code,
+                   as far as anyone reading it is concerned. -->
+                <input
+                  id="promo-code"
+                  type="text"
+                  bind:value={code}
+                  placeholder="Enter your code"
+                  autocomplete="off"
+                  spellcheck="false"
+                  class="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm uppercase"
+                />
+                <button
+                  type="button"
+                  class={cn(buttonVariants({ variant: 'outline' }), 'h-auto shrink-0 py-2')}
+                  disabled={checking || !code.trim()}
+                  onclick={checkCode}
+                >
+                  {checking ? 'Checking…' : 'Check'}
+                </button>
+              </div>
+              {#if checked !== null}
+                <p class="text-sm text-muted-foreground">
+                  {checked}% off your first payment. It is applied when you continue.
+                </p>
+              {/if}
+              {#if codeError}
+                <p class="text-sm text-destructive">{codeError}</p>
+              {/if}
+            </div>
+            <button
+              type="button"
+              class={buttonVariants({ variant: 'cta', size: 'lg' })}
+              disabled={busy}
+              onclick={() => buy()}
+            >
+              {busy ? 'Opening checkout…' : 'Upgrade to Pro'}
+            </button>
+            {#if weekly && onFreePlan}
+              <button
+                type="button"
+                class={buttonVariants({ variant: 'outline', size: 'lg' })}
+                disabled={busy}
+                onclick={() => buy(weekly)}
+              >
+                Just trying it? {money(weekly)} a week, cancel anytime
+              </button>
+            {/if}
+          {:else}
+            <!-- Signing in first is not a hurdle we invented: the purchase is attached to an
+               account, and a payment made before there is one lands on nobody. The dialog
+               rather than a route, because that is what signing in is on this site. -->
+            <button
+              type="button"
+              class={cn(buttonVariants({ variant: 'cta', size: 'lg' }), 'mt-auto')}
+              onclick={promptSignIn}>Sign in to upgrade</button
+            >
+            <!-- A guest has no subscription to move, so the trial is safe to show; buying still needs an account. -->
+            {#if weekly}
+              <button type="button" class={buttonVariants({ variant: 'outline', size: 'lg' })} onclick={promptSignIn}>
+                Just trying it? {money(weekly)} a week, cancel anytime
+              </button>
+            {/if}
+          {/if}
+          {#if error}
+            <p class="text-sm text-destructive">{error}</p>
+          {/if}
+        {/if}
+      </section>
+
+      <!-- Ultra. Rendered only when the deployment actually sells it: a column with no price
+         behind it is a plan nobody can buy, which is worse than two plans. -->
+      {#if ultraChosen}
+        <section class="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-lg font-semibold">Ultra</h2>
+            <p class="text-3xl font-semibold tracking-tight">
+              {money(ultraChosen)}
+              <span class="text-base font-normal text-muted-foreground"
+                >/ {ultraChosen.interval === 'year' ? 'year' : 'month'}</span
+              >
+            </p>
+            <p class="text-sm text-muted-foreground">
+              Everything in Pro, and apply to as many jobs as you like, unattended.
+            </p>
+          </div>
+          {@render allowanceList(rows, 'ultra')}
+
+          {#if isAuthenticated()}
+            <button
+              type="button"
+              class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-auto')}
+              disabled={busy}
+              onclick={buyUltra}
+            >
+              {busy ? 'Opening checkout…' : 'Upgrade to Ultra'}
+            </button>
+          {:else}
+            <button
+              type="button"
+              class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-auto')}
+              onclick={promptSignIn}>Sign in to upgrade</button
+            >
+          {/if}
+        </section>
+      {/if}
+    </div>
+
+    {#if plans}
+      {#if plans.prices.some((p) => p.tier === 'api' || p.tier === 'api_data')}
+        <SectionLabel text="For builders" class="-mb-6 text-center" />
+      {/if}
+      <ApiPlans prices={plans.prices} buttonVariant="outline" />
+    {/if}
+
+    <!-- Said plainly rather than buried: what a subscription does and does not commit anyone
        to is the question people actually hesitate on. -->
-  <p class="text-center text-sm text-muted-foreground">
-    Cancel any time — you keep your plan until the end of the period you have paid for. Nothing you have created is ever
-    withdrawn when a plan lapses. Not what you expected? Email us within 14 days and we'll refund it, no questions
-    asked.
-  </p>
+    <p class="text-center text-sm text-muted-foreground">
+      Cancel any time — you keep your plan until the end of the period you have paid for. Nothing you have created is
+      ever withdrawn when a plan lapses. Not what you expected? Email us within 14 days and we'll refund it, no
+      questions asked.
+    </p>
   {/if}
 </div>

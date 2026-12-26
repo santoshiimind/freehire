@@ -27,7 +27,11 @@
     </p>
     <div class="flex flex-wrap gap-3">
       <Button href={resolve('/jobs')} variant="cta" size="lg">Browse jobs</Button>
-      <a href={resolve('/open')} class="inline-flex h-11 items-center rounded-md border border-white/40 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10">See the live catalogue</a>
+      <a
+        href={resolve('/open')}
+        class="inline-flex h-11 items-center rounded-md border border-white/40 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+        >See the live catalogue</a
+      >
     </div>
   </header>
 

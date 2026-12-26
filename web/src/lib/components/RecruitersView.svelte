@@ -29,8 +29,8 @@
         Post tech jobs. Manage applicants.
       </h1>
       <p class="max-w-md text-lg leading-relaxed text-muted-foreground">
-        Publish your vacancy for free. Accept applications on AI Job Copilot to review résumés, track hiring stages, and email
-        candidates from one shared workspace.
+        Publish your vacancy for free. Accept applications on AI Job Copilot to review résumés, track hiring stages, and
+        email candidates from one shared workspace.
       </p>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
         <Button href={vacancies} variant="primary" size="lg">
@@ -94,8 +94,8 @@
         See how each vacancy performs
       </h2>
       <p class="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-        See daily unique views, clicks on Apply, and applications delivered through AI Job Copilot over the last 30 completed
-        days. The report also shows clicks per view.
+        See daily unique views, clicks on Apply, and applications delivered through AI Job Copilot over the last 30
+        completed days. The report also shows clicks per view.
       </p>
     </div>
     <figure class="min-w-0 rounded-xl bg-muted p-3 sm:p-5 lg:col-span-3">

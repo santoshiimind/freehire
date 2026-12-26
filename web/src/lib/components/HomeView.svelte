@@ -4,7 +4,6 @@
   import { Button } from '#lib/ui/index.js';
   import HomeFunnel from '#lib/components/HomeFunnel.svelte';
   import { NumberedGrid, SectionLabel } from '#lib/ui/index.js';
-  import { GITHUB } from './homeLinks';
   import HomeClosing from './HomeClosing.svelte';
 
   // Live catalogue figures from the page's server load, all from one snapshot. Any may
@@ -178,8 +177,8 @@
         </h1>
 
         <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-white/80" style="--d:160ms">
-          AI Job Copilot pulls openings straight from company career boards, strips the duplicates, and tags each one with
-          stack, seniority and location — so you search jobs, not job boards.
+          AI Job Copilot pulls openings straight from company career boards, strips the duplicates, and tags each one
+          with stack, seniority and location — so you search jobs, not job boards.
         </p>
 
         <div class="reveal mt-9 flex flex-wrap items-center gap-3" style="--d:240ms">
@@ -304,9 +303,9 @@
     <div class="mt-6 max-w-2xl">
       <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">See where every application lands.</h2>
       <p class="mt-5 leading-relaxed text-muted-foreground">
-        As jobs move through your board, AI Job Copilot rolls them into a pipeline snapshot — how many applications are still
-        waiting on an answer, in progress, interviewing, or turned into an offer. One glance shows what's working and
-        where things stall.
+        As jobs move through your board, AI Job Copilot rolls them into a pipeline snapshot — how many applications are
+        still waiting on an answer, in progress, interviewing, or turned into an offer. One glance shows what's working
+        and where things stall.
       </p>
     </div>
 
@@ -351,8 +350,8 @@
     <div class="mt-6 max-w-2xl">
       <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">New jobs, straight to Telegram.</h2>
       <p class="mt-5 leading-relaxed text-muted-foreground">
-        Save a search — your stack, seniority, region, salary — and subscribe to it. When a matching job is added,
-        AI Job Copilot sends it to you on Telegram as a tidy digest. No inbox clutter, no checking back: connect once from
+        Save a search — your stack, seniority, region, salary — and subscribe to it. When a matching job is added, AI
+        Job Copilot sends it to you on Telegram as a tidy digest. No inbox clutter, no checking back: connect once from
         <a
           href={resolve('/my/notifications/searches')}
           class="font-medium text-foreground underline-offset-4 hover:underline">Saved searches &amp; alerts</a

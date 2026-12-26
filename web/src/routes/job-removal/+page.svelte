@@ -24,17 +24,17 @@
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">How your posting got here</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
-        AI Job Copilot shows publicly available job postings. Many of them are added by our users, who save the vacancies they
-        find, track their applications, and share them with each other. Every posting links back to its original source,
-        where candidates apply.
+        AI Job Copilot shows publicly available job postings. Many of them are added by our users, who save the
+        vacancies they find, track their applications, and share them with each other. Every posting links back to its
+        original source, where candidates apply.
       </p>
     </section>
 
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Why we don't delete postings</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
-        One of AI Job Copilot's goals is to give job seekers honest information about a vacancy, including its history: when
-        it first appeared, how long it stayed open, and whether it was reposted. That history is how we flag
+        One of AI Job Copilot's goals is to give job seekers honest information about a vacancy, including its history:
+        when it first appeared, how long it stayed open, and whether it was reposted. That history is how we flag
         <a href={resolve('/features/ghost-jobs')} class={link}>ghost jobs</a> — roles that stay listed with no real intent
         to hire. Deleting postings on request would erase exactly the record candidates rely on, so we keep them.
       </p>
@@ -43,9 +43,9 @@
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Postings close on their own</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
-        AI Job Copilot updates postings automatically. When a vacancy is taken down at its source, we detect it and mark it as
-        closed here too. If you no longer want your posting to appear as open, unpublish it at the source — it will drop
-        out of AI Job Copilot's listings within a short time, with nothing else for you to do.
+        AI Job Copilot updates postings automatically. When a vacancy is taken down at its source, we detect it and mark
+        it as closed here too. If you no longer want your posting to appear as open, unpublish it at the source — it
+        will drop out of AI Job Copilot's listings within a short time, with nothing else for you to do.
       </p>
     </section>
 

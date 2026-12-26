@@ -13,8 +13,7 @@ import type { FaqItem } from './seo';
 export const EXTENSION_FAQ: FaqItem[] = [
   {
     question: 'Which browsers does it work in?',
-    answer:
-      'Chrome and the Chromium browsers that carry its side panel. Safari is not supported today.',
+    answer: 'Chrome and the Chromium browsers that carry its side panel. Safari is not supported today.',
   },
   {
     question: 'Do I need an AI Job Copilot account?',

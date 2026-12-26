@@ -28,7 +28,7 @@
   import Footer from '#lib/components/Footer.svelte';
   import CookieConsent from '#lib/components/CookieConsent.svelte';
   import CvRefreshDialog from '#lib/components/CvRefreshDialog.svelte';
-    import SkipLink from '#lib/components/SkipLink.svelte';
+  import SkipLink from '#lib/components/SkipLink.svelte';
   import Announcer from '#lib/components/Announcer.svelte';
   import '../app.css';
   // Country-flag icon sheet for the design system's CountryFlag, which leaves loading it

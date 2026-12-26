@@ -18,7 +18,6 @@
     ExternalLink,
     FileArchive,
     Ghost,
-    GitBranch,
     HardDrive,
     History,
     LayoutList,
@@ -29,7 +28,7 @@
     Users,
   } from '@lucide/svelte';
   import { sourceLabel } from '#lib/sourceLabels.js';
-    import { JOBS_API_FAQ } from '#lib/jobsApiFaq.js';
+  import { JOBS_API_FAQ } from '#lib/jobsApiFaq.js';
   import { SOURCE_TYPE_LABELS } from '#lib/labels.js';
   import { SOURCE_LOGO_DOMAINS, sourceLogoUrl } from '#lib/logo.js';
   import type { PlansMatrix, ProviderKind } from '#lib/types.js';
