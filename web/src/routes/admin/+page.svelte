@@ -72,7 +72,9 @@
   }
 
   async function loadUsers() {
-    const r = await get<User[]>(`/api/v1/admin/users?limit=${PAGE}&offset=${offset}&q=${encodeURIComponent(query)}&cv=${cvFilter}`);
+    const r = await get<User[]>(
+      `/api/v1/admin/users?limit=${PAGE}&offset=${offset}&q=${encodeURIComponent(query)}&cv=${cvFilter}`,
+    );
     users = r.data;
     total = r.meta?.total ?? 0;
   }
@@ -193,10 +195,18 @@
   }
 
   const rupees = (paise: number) => '₹' + (paise / 100).toLocaleString('en-IN');
-  const date = (s: string | null) => (s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const date = (s: string | null) =>
+    s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
   const dateTime = (s: string | null) =>
     s
-      ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
+      ? new Date(s).toLocaleString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        })
       : '—';
   const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
   const countryName = (code: string | null) => {
@@ -215,7 +225,10 @@
           { label: 'Signups, last 7 days', value: overview.signups_7d.toLocaleString('en-IN') },
           { label: 'Signups, last 30 days', value: overview.signups_30d.toLocaleString('en-IN') },
           { label: 'Paid (Pro) users now', value: overview.paid.toLocaleString('en-IN') },
-          { label: 'Uploaded a CV', value: `${overview.with_cv.toLocaleString('en-IN')} of ${overview.users.toLocaleString('en-IN')}` },
+          {
+            label: 'Uploaded a CV',
+            value: `${overview.with_cv.toLocaleString('en-IN')} of ${overview.users.toLocaleString('en-IN')}`,
+          },
           { label: 'Email verified', value: overview.verified.toLocaleString('en-IN') },
           { label: 'Banned', value: overview.banned.toLocaleString('en-IN') },
           { label: 'Razorpay payments', value: overview.payments.toLocaleString('en-IN') },
@@ -285,7 +298,9 @@
       </div>
     {:else if tab === 'users' && selected}
       {@const u = selected}
-      <button type="button" class="mb-3 text-sm text-brand-strong hover:underline" onclick={closeUser}>← Back to users</button>
+      <button type="button" class="mb-3 text-sm text-brand-strong hover:underline" onclick={closeUser}
+        >← Back to users</button
+      >
       <div class="rounded-xl border border-border bg-card p-5 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0">
@@ -300,41 +315,102 @@
           >
         </div>
         <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
-          <div><dt class="text-xs text-muted-foreground">Plan</dt><dd class="capitalize">{u.plan}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Role</dt><dd>{u.role}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Email verified</dt><dd>{u.email_verified ? 'Yes' : 'No'}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Joined</dt><dd>{dateTime(u.created_at)}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Last active</dt><dd>{dateTime(u.last_active_at)}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Ultra until</dt><dd>{date(u.ultra_until)}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Country (first sign-in)</dt><dd>{countryName(u.signup_country)}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">CV uploaded</dt><dd>{u.cv_uploaded_at ? dateTime(u.cv_uploaded_at) : 'No'}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">CVs made in builder</dt><dd>{u.builder_cvs}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Country (from CV)</dt><dd>{u.cv_countries.length ? u.cv_countries.join(', ') : 'Not known'}</dd></div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Plan</dt>
+            <dd class="capitalize">{u.plan}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Role</dt>
+            <dd>{u.role}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Email verified</dt>
+            <dd>{u.email_verified ? 'Yes' : 'No'}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Joined</dt>
+            <dd>{dateTime(u.created_at)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Last active</dt>
+            <dd>{dateTime(u.last_active_at)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Pro until</dt>
+            <dd>{date(u.pro_until)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Ultra until</dt>
+            <dd>{date(u.ultra_until)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Country (first sign-in)</dt>
+            <dd>{countryName(u.signup_country)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">CV uploaded</dt>
+            <dd>{u.cv_uploaded_at ? dateTime(u.cv_uploaded_at) : 'No'}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">CVs made in builder</dt>
+            <dd>{u.builder_cvs}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted-foreground">Country (from CV)</dt>
+            <dd>{u.cv_countries.length ? u.cv_countries.join(', ') : 'Not known'}</dd>
+          </div>
         </dl>
 
         {#if u.banned}
           <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm">
             <p class="font-medium text-red-700">This account is banned.</p>
-            <p class="mt-1 text-red-700/90">Since {date(u.banned_at)}{u.banned_by ? ` by ${u.banned_by}` : ''}. Reason: {u.ban_reason}</p>
-            <button type="button" class="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={busy} onclick={unban}>
+            <p class="mt-1 text-red-700/90">
+              Since {date(u.banned_at)}{u.banned_by ? ` by ${u.banned_by}` : ''}. Reason: {u.ban_reason}
+            </p>
+            <button
+              type="button"
+              class="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              disabled={busy}
+              onclick={unban}
+            >
               {busy ? 'Working…' : 'Unban this user'}
             </button>
           </div>
         {:else if u.role === 'admin'}
           <p class="mt-5 text-sm text-muted-foreground">Admin accounts cannot be banned.</p>
         {:else if !confirmingBan}
-          <button type="button" class="mt-5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50" onclick={() => (confirmingBan = true)}>Ban this user</button>
+          <button
+            type="button"
+            class="mt-5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+            onclick={() => (confirmingBan = true)}>Ban this user</button
+          >
         {:else}
           <div class="mt-5 rounded-lg border border-red-200 p-4">
             <label class="text-sm font-medium" for="ban-reason">Reason (only admins and moderators see it)</label>
-            <textarea id="ban-reason" bind:value={banReason} rows="3" maxlength="500" class="mt-2 w-full rounded-lg border border-input bg-background p-2 text-sm"></textarea>
-            <p class="mt-1 text-xs text-muted-foreground">Banning signs them out everywhere at once and blocks sign-in until you unban.</p>
+            <textarea
+              id="ban-reason"
+              bind:value={banReason}
+              rows="3"
+              maxlength="500"
+              class="mt-2 w-full rounded-lg border border-input bg-background p-2 text-sm"></textarea>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Banning signs them out everywhere at once and blocks sign-in until you unban.
+            </p>
             <div class="mt-3 flex gap-2">
-              <button type="button" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={busy || !banReason.trim()} onclick={ban}>
+              <button
+                type="button"
+                class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                disabled={busy || !banReason.trim()}
+                onclick={ban}
+              >
                 {busy ? 'Banning…' : 'Confirm ban'}
               </button>
-              <button type="button" class="rounded-lg border border-border px-4 py-2 text-sm" disabled={busy} onclick={() => (confirmingBan = false)}>Cancel</button>
+              <button
+                type="button"
+                class="rounded-lg border border-border px-4 py-2 text-sm"
+                disabled={busy}
+                onclick={() => (confirmingBan = false)}>Cancel</button
+              >
             </div>
           </div>
         {/if}
@@ -347,7 +423,10 @@
           <ul class="mt-2 flex flex-col gap-2 text-sm">
             {#each u.payments as p (p.order_id)}
               <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
-                <span>{rupees(p.amount_paise)} · <span class="capitalize">{p.plan_interval}</span> · <span class="capitalize">{p.status}</span></span>
+                <span
+                  >{rupees(p.amount_paise)} · <span class="capitalize">{p.plan_interval}</span> ·
+                  <span class="capitalize">{p.status}</span></span
+                >
                 <span class="text-xs text-muted-foreground">{date(p.paid_at ?? p.created_at)}</span>
               </li>
             {/each}
@@ -372,7 +451,12 @@
           <button
             type="button"
             aria-pressed={cvFilter === v}
-            class={['rounded-full border px-3 py-1', cvFilter === v ? 'border-brand bg-brand/10 font-medium text-brand-strong' : 'border-border text-muted-foreground']}
+            class={[
+              'rounded-full border px-3 py-1',
+              cvFilter === v
+                ? 'border-brand bg-brand/10 font-medium text-brand-strong'
+                : 'border-border text-muted-foreground',
+            ]}
             onclick={() => setCv(v as '' | 'yes' | 'no')}>{label}</button
           >
         {/each}
@@ -381,16 +465,41 @@
         {#each users as u (u.id)}
           <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
             <div class="flex items-start justify-between gap-2">
-              <button type="button" class="min-w-0 break-all text-left text-sm font-medium text-brand-strong underline-offset-2 hover:underline" onclick={() => openUser(u.id)}>{u.email}</button>
-              <span class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong">{u.plan}</span>
+              <button
+                type="button"
+                class="min-w-0 break-all text-left text-sm font-medium text-brand-strong underline-offset-2 hover:underline"
+                onclick={() => openUser(u.id)}>{u.email}</button
+              >
+              <span
+                class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong"
+                >{u.plan}</span
+              >
             </div>
             <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-              <div><dt class="text-muted-foreground">Role</dt><dd>{u.role}</dd></div>
-              <div><dt class="text-muted-foreground">Status</dt><dd>{u.banned ? 'Banned' : 'Active'}</dd></div>
-              <div><dt class="text-muted-foreground">Joined</dt><dd>{dateTime(u.created_at)}</dd></div>
-              <div><dt class="text-muted-foreground">Verified</dt><dd>{u.email_verified ? 'Yes' : 'No'}</dd></div>
-              <div><dt class="text-muted-foreground">Pro until</dt><dd>{date(u.pro_until)}</dd></div>
-              <div><dt class="text-muted-foreground">CV</dt><dd>{u.cv_uploaded_at ? 'Uploaded' : 'None'}</dd></div>
+              <div>
+                <dt class="text-muted-foreground">Role</dt>
+                <dd>{u.role}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Status</dt>
+                <dd>{u.banned ? 'Banned' : 'Active'}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Joined</dt>
+                <dd>{dateTime(u.created_at)}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Verified</dt>
+                <dd>{u.email_verified ? 'Yes' : 'No'}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Pro until</dt>
+                <dd>{date(u.pro_until)}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">CV</dt>
+                <dd>{u.cv_uploaded_at ? 'Uploaded' : 'None'}</dd>
+              </div>
             </dl>
           </li>
         {:else}
@@ -400,12 +509,23 @@
       <div class="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-sm sm:block">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-border text-xs text-muted-foreground">
-            <tr><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Role</th><th class="p-3">Verified</th><th class="p-3">Joined</th><th class="p-3">Pro until</th><th class="p-3">CV</th><th class="p-3">Status</th></tr>
+            <tr
+              ><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Role</th><th class="p-3">Verified</th
+              ><th class="p-3">Joined</th><th class="p-3">Pro until</th><th class="p-3">CV</th><th class="p-3"
+                >Status</th
+              ></tr
+            >
           </thead>
           <tbody>
             {#each users as u (u.id)}
               <tr class="border-b border-border last:border-0">
-                <td class="p-3 font-medium"><button type="button" class="text-left text-brand-strong underline-offset-2 hover:underline" onclick={() => openUser(u.id)}>{u.email}</button></td>
+                <td class="p-3 font-medium"
+                  ><button
+                    type="button"
+                    class="text-left text-brand-strong underline-offset-2 hover:underline"
+                    onclick={() => openUser(u.id)}>{u.email}</button
+                  ></td
+                >
                 <td class="p-3 capitalize">{u.plan}</td>
                 <td class="p-3">{u.role}</td>
                 <td class="p-3">{u.email_verified ? 'Yes' : 'No'}</td>
@@ -421,10 +541,24 @@
         </table>
       </div>
       <div class="mt-3 flex items-center justify-between text-sm text-muted-foreground">
-        <span>{total.toLocaleString('en-IN')} users{total ? ` · showing ${offset + 1}–${Math.min(offset + PAGE, total)}` : ''}</span>
+        <span
+          >{total.toLocaleString('en-IN')} users{total
+            ? ` · showing ${offset + 1}–${Math.min(offset + PAGE, total)}`
+            : ''}</span
+        >
         <span class="flex gap-2">
-          <button type="button" class="rounded-lg border border-border px-3 py-1 disabled:opacity-40" disabled={offset === 0} onclick={() => page(-1)}>Previous</button>
-          <button type="button" class="rounded-lg border border-border px-3 py-1 disabled:opacity-40" disabled={offset + PAGE >= total} onclick={() => page(1)}>Next</button>
+          <button
+            type="button"
+            class="rounded-lg border border-border px-3 py-1 disabled:opacity-40"
+            disabled={offset === 0}
+            onclick={() => page(-1)}>Previous</button
+          >
+          <button
+            type="button"
+            class="rounded-lg border border-border px-3 py-1 disabled:opacity-40"
+            disabled={offset + PAGE >= total}
+            onclick={() => page(1)}>Next</button
+          >
         </span>
       </div>
     {:else if tab === 'payments'}
@@ -433,14 +567,29 @@
           <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
             <div class="flex items-start justify-between gap-2">
               <p class="min-w-0 break-all text-sm font-medium">{p.email}</p>
-              <span class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong">{p.status}</span>
+              <span
+                class="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium capitalize text-brand-strong"
+                >{p.status}</span
+              >
             </div>
             <p class="mt-2 text-xl font-semibold tracking-tight">{rupees(p.amount_paise)}</p>
             <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-              <div><dt class="text-muted-foreground">Plan</dt><dd class="capitalize">{p.plan_interval}</dd></div>
-              <div><dt class="text-muted-foreground">Started</dt><dd>{date(p.created_at)}</dd></div>
-              <div><dt class="text-muted-foreground">Paid</dt><dd>{date(p.paid_at)}</dd></div>
-              <div class="col-span-2"><dt class="text-muted-foreground">Order</dt><dd class="break-all font-mono">{p.order_id}</dd></div>
+              <div>
+                <dt class="text-muted-foreground">Plan</dt>
+                <dd class="capitalize">{p.plan_interval}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Started</dt>
+                <dd>{date(p.created_at)}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Paid</dt>
+                <dd>{date(p.paid_at)}</dd>
+              </div>
+              <div class="col-span-2">
+                <dt class="text-muted-foreground">Order</dt>
+                <dd class="break-all font-mono">{p.order_id}</dd>
+              </div>
             </dl>
           </li>
         {:else}
@@ -450,7 +599,10 @@
       <div class="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-sm sm:block">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-border text-xs text-muted-foreground">
-            <tr><th class="p-3">User</th><th class="p-3">Plan</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Started</th><th class="p-3">Paid</th><th class="p-3">Order</th></tr>
+            <tr
+              ><th class="p-3">User</th><th class="p-3">Plan</th><th class="p-3">Amount</th><th class="p-3">Status</th
+              ><th class="p-3">Started</th><th class="p-3">Paid</th><th class="p-3">Order</th></tr
+            >
           </thead>
           <tbody>
             {#each payments as p (p.order_id)}

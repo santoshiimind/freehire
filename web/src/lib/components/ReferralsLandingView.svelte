@@ -92,8 +92,8 @@
         </h1>
 
         <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground" style="--d:160ms">
-          Everyone knows a referral is the fastest way in. The hard part is finding someone inside who'll make it.
-          AI Job Copilot surfaces the companies that already have a willing insider — and connects you to them, so you can
+          Everyone knows a referral is the fastest way in. The hard part is finding someone inside who'll make it. AI
+          Job Copilot surfaces the companies that already have a willing insider — and connects you to them, so you can
           stop cold-DMing strangers.
         </p>
 

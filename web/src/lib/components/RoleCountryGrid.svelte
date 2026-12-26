@@ -222,8 +222,8 @@
       Change compares postings by when they were published, and shows "—" when there were fewer than {GROWTH_MIN_BASE} a month
       ago. These are postings on AI Job Copilot, not the whole job market.
       {#if grid.coverageJumps.size > 0}
-        * postings AI Job Copilot carries for that country grew {COVERAGE_JUMP_RATIO}× or more in 30 days — a jump that size
-        is usually new sources rather than hiring, and the two cannot be told apart, so its change is not shown.
+        * postings AI Job Copilot carries for that country grew {COVERAGE_JUMP_RATIO}× or more in 30 days — a jump that
+        size is usually new sources rather than hiring, and the two cannot be told apart, so its change is not shown.
       {/if}
     </p>
   </section>

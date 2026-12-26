@@ -48,9 +48,8 @@ describe('HomeLandingView hero', () => {
     expect(screen.getByText(/4\.9M\+ live postings/)).toBeTruthy();
   });
 
-  it('links the agent and API doors from the hero sentence', () => {
+  it('sends the upload card to onboarding', () => {
     render(HomeLandingView, { props: { counts: null, scale: null } });
-    expect(screen.getByRole('link', { name: 'your AI agent' }).getAttribute('href')).toBe('/agents');
-    expect(screen.getByRole('link', { name: 'the API' }).getAttribute('href')).toBe('/jobs-api');
+    expect(screen.getByRole('link', { name: 'Upload your CV' }).getAttribute('href')).toBe('/onboarding');
   });
 });

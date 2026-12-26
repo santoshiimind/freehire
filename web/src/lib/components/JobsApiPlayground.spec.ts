@@ -9,7 +9,7 @@ describe('JobsApiPlayground', () => {
     render(JobsApiPlayground);
     expect(screen.getByText(/Sample response/)).toBeTruthy();
     expect(
-      screen.getByText(/curl "https:\/\/freehire\.me\/api\/v1\/jobs\/search\?q=golang&countries=de&limit=3"/),
+      screen.getByText(/curl "https:\/\/aijobcopilot\.in\/api\/v1\/jobs\/search\?q=golang&countries=de&limit=3"/),
     ).toBeTruthy();
     expect(screen.queryByRole('tab')).toBeNull();
   });

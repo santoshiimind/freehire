@@ -33,7 +33,12 @@ describe('captureFirstTouch', () => {
 
   it('is first-touch: the OAuth redirect back does not overwrite it', () => {
     const store = memory();
-    captureFirstTouch({ href: 'https://aijobcopilot.in/?utm_source=ph', referrer: '' }, store, 'aijobcopilot.in', never);
+    captureFirstTouch(
+      { href: 'https://aijobcopilot.in/?utm_source=ph', referrer: '' },
+      store,
+      'aijobcopilot.in',
+      never,
+    );
     captureFirstTouch(
       { href: 'https://aijobcopilot.in/auth/callback', referrer: 'https://accounts.google.com/' },
       store,
@@ -45,7 +50,12 @@ describe('captureFirstTouch', () => {
 
   it('ignores the site itself and handoff hosts as a source', () => {
     const a = memory();
-    captureFirstTouch({ href: 'https://aijobcopilot.in/', referrer: 'https://aijobcopilot.in/jobs' }, a, 'aijobcopilot.in', never);
+    captureFirstTouch(
+      { href: 'https://aijobcopilot.in/', referrer: 'https://aijobcopilot.in/jobs' },
+      a,
+      'aijobcopilot.in',
+      never,
+    );
     expect(readFirstTouch(a).referrer_host).toBeUndefined();
     const b = memory();
     captureFirstTouch(

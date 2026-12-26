@@ -26,8 +26,9 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      AI Job Copilot (<a href="https://aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
-        >aijobcopilot.in</a
+      AI Job Copilot (<a
+        href="https://aijobcopilot.in"
+        class="font-medium text-foreground underline-offset-4 hover:underline">aijobcopilot.in</a
       >), including our mobile app, is a free, open-source IT job aggregator. By using it, you agree to these terms.
     </p>
 

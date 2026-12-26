@@ -3,9 +3,6 @@
   import { FOR_COMPANIES_FAQ } from '#lib/forCompaniesFaq.js';
   import { Button } from '#lib/ui/index.js';
 
-  const repoUrl = 'https://github.com/santoshiimind/freehire';
-  const telegramUrl = 'https://t.me/freehiredev';
-
   // Self-serve ATS platforms: the multi-tenant boards where a company maps to a
   // single board entry, so listing is one line in sources/<provider>.yml. This is
   // a curated subset of the source registry on purpose — aggregators (RemoteOK)
@@ -116,8 +113,7 @@
           <code class="font-mono text-foreground">internal/sources</code> — a small reader over your public job API. Send
           it as a pull request, or open an issue asking for the platform and point us at your careers page.
         </p>
-        <div class="flex flex-wrap gap-3">
-        </div>
+        <div class="flex flex-wrap gap-3"></div>
       </div>
     </div>
   </section>
@@ -205,7 +201,6 @@ curl -X POST https://aijobcopilot.in/api/v1/submissions \
     <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">
       Open an issue on GitHub and we'll take it from there. Questions first? Reach the community on Telegram.
     </p>
-    <div class="flex flex-wrap gap-3">
-    </div>
+    <div class="flex flex-wrap gap-3"></div>
   </section>
 </div>

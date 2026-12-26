@@ -47,8 +47,8 @@
         Put a tech vacancy in front of more candidates.
       </h1>
       <p class="max-w-xl text-lg leading-relaxed text-muted-foreground">
-        We’re exploring ways to give individual roles more visibility on AI Job Copilot. Share the vacancy you want to promote
-        and we’ll follow up by email about the pilot.
+        We’re exploring ways to give individual roles more visibility on AI Job Copilot. Share the vacancy you want to
+        promote and we’ll follow up by email about the pilot.
       </p>
     </div>
 
@@ -110,7 +110,8 @@
       <div class="py-4">
         <dt class="font-semibold">Which vacancies can I share?</dt>
         <dd class="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Send a public link to an open tech role on AI Job Copilot, your careers site, or your applicant tracking system.
+          Send a public link to an open tech role on AI Job Copilot, your careers site, or your applicant tracking
+          system.
         </dd>
       </div>
       <div class="py-4">

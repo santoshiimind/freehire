@@ -31,7 +31,9 @@
   // one. Mirrors the job feed. Page 1 leads with the live count and the subject —
   // see companiesPageTitle for why the bare "Companies · AI Job Copilot" was a waste.
   const title = $derived(
-    data.pageNumber > 1 ? `Companies — page ${data.pageNumber} · AI Job Copilot` : companiesPageTitle(data.initial.total),
+    data.pageNumber > 1
+      ? `Companies — page ${data.pageNumber} · AI Job Copilot`
+      : companiesPageTitle(data.initial.total),
   );
   // Structured data for the directory: a CollectionPage wrapping the server-rendered
   // first page of companies as an ItemList, plus a breadcrumb (AI Job Copilot → Companies),

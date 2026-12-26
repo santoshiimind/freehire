@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"github.com/strelov1/freehire/internal/ai/byok"
 	"cmp"
 	"time"
 
@@ -11,6 +10,7 @@ import (
 
 	"github.com/strelov1/freehire/internal/ai/assistant"
 	"github.com/strelov1/freehire/internal/ai/browsertools"
+	"github.com/strelov1/freehire/internal/ai/byok"
 	"github.com/strelov1/freehire/internal/ai/enrich"
 	"github.com/strelov1/freehire/internal/ai/llmkey"
 	"github.com/strelov1/freehire/internal/ai/plan"

@@ -26,7 +26,7 @@ func (s *captureSender) Send(_ context.Context, m emailnotify.Message) error {
 
 func TestEmailNotifier_RendersSubjectAndOnPlatformLink(t *testing.T) {
 	sender := &captureSender{}
-	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://freehire.me/", testLinks())
+	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://aijobcopilot.in/", testLinks())
 	msg := ReminderMessage{UserID: testUserID, JobTitle: "Go Dev", Company: "Acme", Slug: "go-dev-acme"}
 
 	if err := n.Send(context.Background(), "email", "u@x.com", []ReminderMessage{msg}); err != nil {
@@ -43,7 +43,7 @@ func TestEmailNotifier_RendersSubjectAndOnPlatformLink(t *testing.T) {
 	if !strings.Contains(sender.subject, "Go Dev") || !strings.Contains(sender.subject, "Acme") {
 		t.Errorf("subject = %q, want job + company", sender.subject)
 	}
-	if !strings.Contains(sender.html, "https://freehire.me/api/v1/go/go-dev-acme?src=email") {
+	if !strings.Contains(sender.html, "https://aijobcopilot.in/api/v1/go/go-dev-acme?src=email") {
 		t.Errorf("html link must be the click redirect, got %q", sender.html)
 	}
 	if strings.Contains(sender.html, "https://ats/x") {
@@ -53,7 +53,7 @@ func TestEmailNotifier_RendersSubjectAndOnPlatformLink(t *testing.T) {
 
 func TestEmailNotifier_EscapesUserData(t *testing.T) {
 	sender := &captureSender{}
-	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://freehire.me", testLinks())
+	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://aijobcopilot.in", testLinks())
 	msg := ReminderMessage{UserID: testUserID, JobTitle: "<script>x</script>", Company: "Acme", Slug: "s"}
 
 	if err := n.Send(context.Background(), "email", "u@x.com", []ReminderMessage{msg}); err != nil {
@@ -65,9 +65,9 @@ func TestEmailNotifier_EscapesUserData(t *testing.T) {
 }
 
 func TestTelegramNotifier_RendersOnPlatformLink(t *testing.T) {
-	n := newTelegramCopy("https://freehire.me/")
+	n := newTelegramCopy("https://aijobcopilot.in/")
 	got := n.render([]ReminderMessage{{JobTitle: "Go Dev", Company: "Acme", Slug: "go-dev-acme"}})
-	if !strings.Contains(got, "https://freehire.me/api/v1/go/go-dev-acme?src=telegram") {
+	if !strings.Contains(got, "https://aijobcopilot.in/api/v1/go/go-dev-acme?src=telegram") {
 		t.Errorf("telegram render missing redirect link: %q", got)
 	}
 	if !strings.Contains(got, "Go Dev") || !strings.Contains(got, "Acme") {
@@ -76,7 +76,7 @@ func TestTelegramNotifier_RendersOnPlatformLink(t *testing.T) {
 }
 
 func TestTelegramNotifier_InvalidChatIDErrors(t *testing.T) {
-	n := NewTelegramNotifier(nil, "https://freehire.me")
+	n := NewTelegramNotifier(nil, "https://aijobcopilot.in")
 	if err := n.Send(context.Background(), "telegram", "not-a-number", []ReminderMessage{{Slug: "s"}}); err == nil {
 		t.Error("want an error for a non-numeric chat id")
 	}
@@ -95,7 +95,7 @@ func batchOf(n int) []ReminderMessage {
 
 func TestEmailNotifier_BatchListsEveryJobUnderTheListLimit(t *testing.T) {
 	sender := &captureSender{}
-	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://freehire.me", testLinks())
+	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://aijobcopilot.in", testLinks())
 
 	if err := n.Send(context.Background(), "email", "u@x.com", batchOf(4)); err != nil {
 		t.Fatalf("Send: %v", err)
@@ -117,7 +117,7 @@ func TestEmailNotifier_BatchListsEveryJobUnderTheListLimit(t *testing.T) {
 // notify.ListLimit and counts the rest, while the record behind it holds them all.
 func TestEmailNotifier_BatchOverTheListLimitCountsTheRest(t *testing.T) {
 	sender := &captureSender{}
-	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://freehire.me", testLinks())
+	n := NewEmailNotifier(sender, "jobs@freehire.me", "https://aijobcopilot.in", testLinks())
 
 	size := notify.ListLimit + 5
 	if err := n.Send(context.Background(), "email", "u@x.com", batchOf(size)); err != nil {
@@ -135,7 +135,7 @@ func TestEmailNotifier_BatchOverTheListLimitCountsTheRest(t *testing.T) {
 }
 
 func TestTelegramNotifier_BatchListsJobsAndCountsTheRest(t *testing.T) {
-	n := newTelegramCopy("https://freehire.me")
+	n := newTelegramCopy("https://aijobcopilot.in")
 	got := n.render(batchOf(notify.ListLimit + 3))
 
 	if !strings.Contains(got, "+ 3 more") {
@@ -149,7 +149,7 @@ func TestTelegramNotifier_BatchListsJobsAndCountsTheRest(t *testing.T) {
 // An oversized body is rejected deterministically and every retry re-fails, so the
 // message must fit whatever the batch holds.
 func TestTelegramNotifier_BatchStaysUnderTheMessageLimit(t *testing.T) {
-	n := newTelegramCopy("https://freehire.me")
+	n := newTelegramCopy("https://aijobcopilot.in")
 	ms := batchOf(notify.ListLimit)
 	long := strings.Repeat("Extremely Long Job Title ", 40)
 	for i := range ms {
@@ -165,7 +165,7 @@ func TestTelegramNotifier_BatchStaysUnderTheMessageLimit(t *testing.T) {
 // testLinks signs the unsubscribe URLs these mails carry. The secret only has to
 // clear emailprefs' length floor - nothing here verifies a token.
 func testLinks() *emailprefs.Links {
-	return emailprefs.NewLinks("mail-test-secret-padded-to-32-byte", "https://freehire.me")
+	return emailprefs.NewLinks("mail-test-secret-padded-to-32-byte", "https://aijobcopilot.in")
 }
 
 // testUserID is whose mail these samples are. Any positive id will do: the token
@@ -180,7 +180,7 @@ func (pausedSender) Send(context.Context, emailnotify.Message) error {
 
 // A paused SES account must soft-skip, not count an attempt toward dead-lettering.
 func TestEmailNotifier_PausedTransportSoftSkips(t *testing.T) {
-	n := NewEmailNotifier(pausedSender{}, "jobs@freehire.me", "https://freehire.me", testLinks())
+	n := NewEmailNotifier(pausedSender{}, "jobs@freehire.me", "https://aijobcopilot.in", testLinks())
 	msg := ReminderMessage{UserID: testUserID, JobTitle: "Go Dev", Company: "Acme", Slug: "go-dev-acme"}
 
 	err := n.Send(context.Background(), "email", "u@x.com", []ReminderMessage{msg})
@@ -193,10 +193,10 @@ func TestEmailNotifier_PausedTransportSoftSkips(t *testing.T) {
 // freehire page.
 func TestReminderLinks_PageOnlyJobKeepsItsPage(t *testing.T) {
 	m := ReminderMessage{Slug: "native-acme", StaysOnSite: true}
-	if got, want := newTelegramCopy("https://freehire.me").jobURL(m), "https://freehire.me/jobs/native-acme?utm_source=telegram-bot"; got != want {
+	if got, want := newTelegramCopy("https://aijobcopilot.in").jobURL(m), "https://aijobcopilot.in/jobs/native-acme?utm_source=telegram-bot"; got != want {
 		t.Errorf("telegram jobURL = %q, want %q", got, want)
 	}
-	if got, want := newEmailCopy("https://freehire.me").jobURL(m), "https://freehire.me/jobs/native-acme?utm_source=email"; got != want {
+	if got, want := newEmailCopy("https://aijobcopilot.in").jobURL(m), "https://aijobcopilot.in/jobs/native-acme?utm_source=email"; got != want {
 		t.Errorf("email jobURL = %q, want %q", got, want)
 	}
 }

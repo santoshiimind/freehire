@@ -12,7 +12,6 @@
   import { countryLabel } from '#lib/locationOptions.js';
   import { emptyFilters, filtersToParams } from '#lib/facetModel.js';
   import type { StagedFilters } from '#lib/stagedFilters.svelte.js';
-  import { EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
   import ExtensionPanelPreview from './ExtensionPanelPreview.svelte';
   import { starterSuggestions } from '#lib/suggestions.js';
   import { Button, SectionLabel } from '#lib/ui/index.js';
@@ -112,8 +111,14 @@
   /** DRAFT COPY (guess): the three-step promise. */
   const stepIcons = [FileUp, Target, Bell];
   const steps = [
-    { title: 'Upload your CV', body: 'Drop in a PDF or Word file. We read your skills, seniority and experience in seconds.' },
-    { title: 'See matched jobs', body: 'Open roles ranked by how well they fit you, with the reason and any gaps shown.' },
+    {
+      title: 'Upload your CV',
+      body: 'Drop in a PDF or Word file. We read your skills, seniority and experience in seconds.',
+    },
+    {
+      title: 'See matched jobs',
+      body: 'Open roles ranked by how well they fit you, with the reason and any gaps shown.',
+    },
     { title: 'Set alerts', body: 'Get new matches on Telegram and email the day they are posted.' },
   ];
 
@@ -239,8 +244,8 @@
         Upload your CV. See the jobs that match.
       </h1>
       <p class="max-w-xl text-balance text-base leading-relaxed text-white/80 sm:text-lg">
-        AI Job Copilot reads your CV and matches it against {jobsFigure} live postings from company career pages and job
-        boards, then alerts you on Telegram and email when new ones fit.
+        AI Job Copilot reads your CV and matches it against {jobsFigure} live postings from company career pages and job boards,
+        then alerts you on Telegram and email when new ones fit.
       </p>
       <div class="relative z-30 flex w-full max-w-xl rounded-xl bg-background p-1 text-foreground">
         <HeaderSearch
@@ -255,50 +260,61 @@
         <nav aria-label="Popular searches" class="flex flex-wrap items-center gap-2 text-sm text-white/80">
           <span>Popular:</span>
           {#each crafts.slice(0, 4) as chip (chip.href)}
-            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
-            <a href={chip.href} class="rounded-full border border-white/30 px-3 py-1 text-white transition-colors hover:bg-white/10">{chip.label}</a>
+            <!-- eslint-disable svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
+            <a
+              href={chip.href}
+              class="rounded-full border border-white/30 px-3 py-1 text-white transition-colors hover:bg-white/10"
+              >{chip.label}</a
+            >
           {/each}
+          <!-- eslint-enable svelte/no-navigation-without-resolve -->
         </nav>
       {/if}
     </div>
 
     <div class="flex min-w-0 flex-col gap-4">
-    <!-- A glimpse of the result, so the promise is visible before the upload. Sample data,
+      <!-- A glimpse of the result, so the promise is visible before the upload. Sample data,
          labelled as such (the full example sits further down the page). Large screens only:
          on a phone the upload card should be the first thing under the search. -->
-    <div class="hidden flex-col gap-2 lg:flex" aria-hidden="true">
-      <p class="text-xs font-medium text-white/70">Example matches (sample data)</p>
-      <div class="flex items-center justify-between gap-3 rounded-xl bg-background p-3 text-foreground shadow-md">
-        <div class="min-w-0">
-          <p class="truncate text-sm font-semibold">Senior Backend Engineer</p>
-          <p class="truncate text-xs text-muted-foreground">Example Co · Remote</p>
+      <div class="hidden flex-col gap-2 lg:flex" aria-hidden="true">
+        <p class="text-xs font-medium text-white/70">Example matches (sample data)</p>
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-background p-3 text-foreground shadow-md">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">Senior Backend Engineer</p>
+            <p class="truncate text-xs text-muted-foreground">Example Co · Remote</p>
+          </div>
+          <span class="shrink-0 rounded-full bg-brand-muted px-2.5 py-1 text-xs font-semibold text-brand-strong"
+            >92% match</span
+          >
         </div>
-        <span class="shrink-0 rounded-full bg-brand-muted px-2.5 py-1 text-xs font-semibold text-brand-strong">92% match</span>
-      </div>
-      <div class="ml-6 flex items-center justify-between gap-3 rounded-xl bg-background p-3 text-foreground shadow-md">
-        <div class="min-w-0">
-          <p class="truncate text-sm font-semibold">Data Analyst</p>
-          <p class="truncate text-xs text-muted-foreground">Sample Systems · Hybrid</p>
+        <div
+          class="ml-6 flex items-center justify-between gap-3 rounded-xl bg-background p-3 text-foreground shadow-md"
+        >
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">Data Analyst</p>
+            <p class="truncate text-xs text-muted-foreground">Sample Systems · Hybrid</p>
+          </div>
+          <span class="shrink-0 rounded-full bg-brand-muted px-2.5 py-1 text-xs font-semibold text-brand-strong"
+            >88% match</span
+          >
         </div>
-        <span class="shrink-0 rounded-full bg-brand-muted px-2.5 py-1 text-xs font-semibold text-brand-strong">88% match</span>
       </div>
-    </div>
 
-    <div class="flex flex-col gap-3 rounded-2xl bg-background p-6 text-center text-foreground shadow-lg">
-      <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-muted text-brand-strong">
-        <FileUp class="size-6" aria-hidden="true" />
-      </span>
-      <h2 class="text-lg font-semibold">Get matched in seconds</h2>
-      <p class="text-sm leading-relaxed text-muted-foreground">
-        Drop in a PDF or Word file. No account needed to see your matches.
-      </p>
-      <Button href={resolve('/onboarding')} variant="cta" size="lg" class="group w-full justify-center">
-        Upload your CV
-        <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
-      </Button>
-      <Button href={resolve('/jobs')} variant="ghost" size="md" class="w-full justify-center">Browse all jobs</Button>
-      <p class="text-xs text-muted-foreground">Free to start. Your CV is only used to find your matches.</p>
-    </div>
+      <div class="flex flex-col gap-3 rounded-2xl bg-background p-6 text-center text-foreground shadow-lg">
+        <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-muted text-brand-strong">
+          <FileUp class="size-6" aria-hidden="true" />
+        </span>
+        <h2 class="text-lg font-semibold">Get matched in seconds</h2>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+          Drop in a PDF or Word file. No account needed to see your matches.
+        </p>
+        <Button href={resolve('/onboarding')} variant="cta" size="lg" class="group w-full justify-center">
+          Upload your CV
+          <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+        </Button>
+        <Button href={resolve('/jobs')} variant="ghost" size="md" class="w-full justify-center">Browse all jobs</Button>
+        <p class="text-xs text-muted-foreground">Free to start. Your CV is only used to find your matches.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -307,11 +323,16 @@
   <h2 class="mb-4 text-lg font-semibold tracking-tight">How it works</h2>
   <!-- A dashed line joins the three icons on wide screens, so the steps read as one flow. -->
   <ol class="relative grid grid-cols-1 gap-6 rounded-xl border border-border bg-background p-6 sm:grid-cols-3 sm:gap-0">
-    <span aria-hidden="true" class="absolute left-[16.7%] right-[16.7%] top-[2.75rem] hidden border-t-2 border-dashed border-brand/40 sm:block"></span>
+    <span
+      aria-hidden="true"
+      class="absolute left-[16.7%] right-[16.7%] top-[2.75rem] hidden border-t-2 border-dashed border-brand/40 sm:block"
+    ></span>
     {#each steps as step, i (step.title)}
       {@const StepIcon = stepIcons[i]}
       <li class="relative flex flex-col items-center gap-2 text-center sm:px-4">
-        <span class="flex size-11 items-center justify-center rounded-full bg-brand text-brand-foreground ring-4 ring-background">
+        <span
+          class="flex size-11 items-center justify-center rounded-full bg-brand text-brand-foreground ring-4 ring-background"
+        >
           <StepIcon class="size-5" aria-hidden="true" />
         </span>
         <span class="text-xs font-medium text-muted-foreground">Step {i + 1}</span>
@@ -325,9 +346,12 @@
     <h2 class="mb-4 mt-10 text-lg font-semibold tracking-tight">Browse by role</h2>
     <nav aria-label="Browse by role" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {#each crafts as chip (chip.href)}
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
+        <!-- eslint-disable svelte/no-navigation-without-resolve -- planHref resolves /jobs and appends the serialized filter -->
         {@const tile = roleTile(chip.label)}
-        <a href={chip.href} class="flex items-center gap-3 rounded-xl border border-border bg-background p-4 transition-colors hover:border-brand-strong">
+        <a
+          href={chip.href}
+          class="flex items-center gap-3 rounded-xl border border-border bg-background p-4 transition-colors hover:border-brand-strong"
+        >
           <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {tile.tint}" aria-hidden="true">
             <tile.icon class="size-5" />
           </span>
@@ -339,6 +363,7 @@
           </span>
         </a>
       {/each}
+      <!-- eslint-enable svelte/no-navigation-without-resolve -->
     </nav>
   {/if}
   {#if places.length > 1}
@@ -438,7 +463,6 @@
       <!-- Centred in whatever height the taller card beside it leaves, so the spare room
            sits around the preview instead of as one empty band above the buttons. -->
       <div class="flex flex-1 items-center"><div class="w-full [zoom:0.7]"><ExtensionPanelPreview /></div></div>
-
     </div>
   </div>
 </section>

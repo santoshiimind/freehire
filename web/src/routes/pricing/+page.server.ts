@@ -20,7 +20,11 @@ export const load: PageServerLoad = async ({ fetch, cookies }) => {
   // Razorpay checkout settings (public: the key id, never the secret). Null when unreachable.
   const razorpay = await fetch(`${API_INTERNAL_URL ?? ''}/api/v1/razorpay/config`)
     .then((r) => (r.ok ? r.json() : null))
-    .then((j) => (j?.data as { enabled: boolean; key_id?: string; monthly_paise: number; annual_paise: number } | undefined) ?? null)
+    .then(
+      (j) =>
+        (j?.data as { enabled: boolean; key_id?: string; monthly_paise: number; annual_paise: number } | undefined) ??
+        null,
+    )
     .catch(() => null);
 
   try {

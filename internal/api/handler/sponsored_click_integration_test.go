@@ -33,7 +33,7 @@ func TestSponsoredClickEndToEnd(t *testing.T) {
 
 	app := clickApp(sponsored.New(pool), db.New(pool))
 	token := sponsored.SignToken(testClickKey, sponsored.Claims{CampaignID: campaign, JobID: jobID, Placement: sponsored.PlacementSearch}, time.Now())
-	want := "https://example.test/j1?utm_source=freehire.me"
+	want := "https://example.test/j1?utm_source=aijobcopilot.in"
 	for range 2 {
 		if status, loc := getClick(t, app, token, clickUA); status != 302 || loc != want {
 			t.Fatalf("got %d %q", status, loc)

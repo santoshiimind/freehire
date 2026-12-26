@@ -16,7 +16,10 @@ describe('site navigation', () => {
   it('leads only to destinations the sitemap also offers', () => {
     for (const { href, label } of Object.values(NAV)) {
       // /blog is offered by blogPaths, alongside its posts, rather than by STATIC_PATHS.
-      expect([...STATIC_PATHS, ...blogPaths([]).map((entry) => entry.path)], `${label} (${href}) is in the site nav but not the sitemap`).toContain(href);
+      expect(
+        [...STATIC_PATHS, ...blogPaths([]).map((entry) => entry.path)],
+        `${label} (${href}) is in the site nav but not the sitemap`,
+      ).toContain(href);
     }
   });
 
