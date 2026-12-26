@@ -49,6 +49,10 @@ type Config struct {
 	// MaxPerStep caps one pass per step, so a backlog or a bad candidate query cannot become
 	// one enormous send.
 	MaxPerStep int32
+	// MaxPerRun caps the sends one pass attempts across all steps, so a backlog cannot use
+	// up the relay's send limit, which verification and password mail share. The rest stay
+	// pending for a later pass. Zero or less means no cap.
+	MaxPerRun int
 	// Skip names steps this deployment does not send.
 	Skip map[Step]bool
 }
@@ -68,6 +72,7 @@ func DefaultConfig() Config {
 		BuddiesAfterDays:        14,
 		BuddiesWindowDays:       21,
 		MaxPerStep:              200,
+		MaxPerRun:               20,
 	}
 }
 
@@ -93,11 +98,13 @@ type Stats struct {
 	Deferred map[Step]int
 }
 
-// Run sends every eligible mail in every step. A failed candidate query aborts the pass;
-// a single failed send is recorded and stepped over.
+// Run sends eligible mail step by step, up to Config.MaxPerRun attempts. A failed
+// candidate query aborts the pass; a single failed send is recorded and stepped over; a
+// refusal of the whole account (emailnotify.ErrSendingPaused) ends it.
 func (r *Runner) Run(ctx context.Context) (Stats, error) {
 	stats := Stats{Sent: map[Step]int{}, Failed: map[Step]int{}, Deferred: map[Step]int{}}
 
+	attempts := 0
 	for _, step := range []Step{StepWelcome, StepAdvancedSearch, StepNoAlert, StepExtension, StepOpenSource, StepTailor, StepBuddies} {
 		if r.cfg.Skip[step] {
 			continue
@@ -107,16 +114,22 @@ func (r *Runner) Run(ctx context.Context) (Stats, error) {
 			return stats, fmt.Errorf("onboarding: listing %s candidates: %w", step, err)
 		}
 		for _, rec := range recipients {
+			if r.cfg.MaxPerRun > 0 && attempts >= r.cfg.MaxPerRun {
+				log.Printf("onboarding: reached the cap of %d sends for this run; the rest stay pending", r.cfg.MaxPerRun)
+				return stats, nil
+			}
 			switch r.deliver(ctx, step, rec) {
 			case outcomeSent:
+				attempts++
 				stats.Sent[step]++
 			case outcomeDeferred:
 				stats.Deferred[step]++
 			case outcomeFailed:
+				attempts++
 				stats.Failed[step]++
 			case outcomePaused:
 				stats.Failed[step]++
-				log.Printf("onboarding: ses is not sending for the account, ending the pass at %s; nothing was recorded for the rest", step)
+				log.Printf("onboarding: sending is paused for the account, ending the pass at %s; nothing was recorded for the rest", step)
 				return stats, nil
 			}
 		}
@@ -248,7 +261,7 @@ const (
 	// pending and no ledger row is written.
 	outcomeDeferred
 	outcomeFailed
-	// outcomePaused: SES refused the whole account; the caller ends the pass.
+	// outcomePaused: the transport refused the whole account; the caller ends the pass.
 	outcomePaused
 )
 
@@ -260,8 +273,8 @@ const (
 // as a failure and sends nothing.
 //
 // A failure of one address burns the (user, step) pair: the ledger is written with the
-// error, because retrying an address SES just rejected accumulates bounces. Re-arming is a
-// manual DELETE. The daily claim is released all the same.
+// error, because retrying an address the transport just rejected accumulates bounces.
+// Re-arming is a manual DELETE. The daily claim is released all the same.
 //
 // An account-level refusal (emailnotify.ErrSendingPaused) writes no row, so the next pass
 // finds the step again.
@@ -277,6 +290,7 @@ func (r *Runner) deliver(ctx context.Context, step Step, rec recipient) outcome 
 
 	sendErr := r.mailer.Send(ctx, step, rec.userID, rec.email)
 	if errors.Is(sendErr, emailnotify.ErrSendingPaused) {
+		log.Printf("onboarding: %s to user %d not sent: %v", step, rec.userID, sendErr)
 		r.release(ctx, claim)
 		return outcomePaused
 	}

@@ -2,9 +2,14 @@
 // the steps (greet, filter panel, missing alert, extension, the project), sending each eligible
 // mail once and recording it. Run it hourly; it exits non-zero when any send failed.
 //
+// A pass attempts at most -max sends (default 20), so a backlog drains over several runs
+// instead of using up the relay's send limit. A rate-limit reply ends the pass without
+// recording the unsent recipients, who are picked up by a later run.
+//
 // It refuses to run without three settings rather than send something worse than nothing:
 //
-//	AWS_REGION + NOTIFY_EMAIL_FROM   the SES transport, as for every other mail
+//	AWS_REGION + NOTIFY_EMAIL_FROM   the mail channel and sender, as for every other mail;
+//	                                 SENDFOX_API_KEY, when set, is what carries it
 //	ONBOARDING_REPLY_TO              the human inbox that answers these letters
 //	FRONTEND_ORIGIN                  where the logo, portrait and links resolve
 package main
@@ -28,6 +33,7 @@ import (
 //	./onboarding -to you@example.com            # the welcome mail
 //	./onboarding -to you@example.com -step open_source
 var (
+	maxSends = flag.Int("max", onboarding.DefaultConfig().MaxPerRun, "the most sends one pass attempts, across all steps")
 	sendTo   = flag.String("to", "", "send one mail to this address and exit (no database, no ledger)")
 	sendUser = flag.Int64("to-user", 0, "the account id -to belongs to; required with -to, because the mail carries that account's unsubscribe link")
 	sendStep = flag.String("step", string(onboarding.StepWelcome), "which step -to sends: welcome | advanced_search | no_alert | extension | open_source | tailor | buddies")
@@ -73,6 +79,11 @@ func sendOne() int {
 }
 
 func run() int {
+	if *maxSends <= 0 {
+		log.Print("onboarding: -max must be at least 1")
+		return 2
+	}
+
 	ctx, cfg, pool, cleanup, err := worker.Bootstrap(context.Background())
 	if err != nil {
 		log.Printf("database: %v", err)
@@ -102,6 +113,7 @@ func run() int {
 	// This site runs no browser extension of its own and does not publish the project, so those
 	// two letters stay unsent.
 	steps := onboarding.DefaultConfig()
+	steps.MaxPerRun = *maxSends
 	steps.Skip = map[onboarding.Step]bool{onboarding.StepExtension: true, onboarding.StepOpenSource: true}
 	runner := onboarding.New(db.New(pool), mailer, steps)
 
