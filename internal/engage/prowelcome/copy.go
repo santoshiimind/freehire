@@ -24,5 +24,5 @@ func text(tierLabel, untilLabel string) string {
 		"Payment for the AI features is brand new, so some of it may still be rough around\n" +
 		"the edges. Feel free to ask about anything you run into — I read every message myself.\n\n" +
 		"Just reply to this email, or reach me on LinkedIn, whichever is easiest for you.\n\n" +
-		"— Santosh Pandit, building AI Job Copilot\n" + mailtpl.LinkedInURL + "\n"
+		mailtpl.TextSignoff
 }

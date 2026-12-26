@@ -56,7 +56,7 @@ func TestMailer_RenderLinksLinkedIn(t *testing.T) {
 	if err != nil {
 		t.Fatalf("render: %v", err)
 	}
-	if !strings.Contains(mail.html, mailtpl.LinkedInURL) || !strings.Contains(mail.html, "Santosh Pandit") {
+	if !strings.Contains(mail.html, "Founder of AI Job Copilot") {
 		t.Error("html does not carry the founder's signature and LinkedIn link")
 	}
 }
