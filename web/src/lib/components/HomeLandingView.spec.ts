@@ -53,3 +53,12 @@ describe('HomeLandingView hero', () => {
     expect(screen.getByRole('link', { name: 'Upload your CV' }).getAttribute('href')).toBe('/onboarding');
   });
 });
+
+describe('HomeLandingView video', () => {
+  it('waits for a click before loading the film', () => {
+    render(HomeLandingView, { props: { counts: null, scale: null } });
+    const video = screen.getByLabelText(/How AI Job Copilot works/);
+    expect(video.getAttribute('preload')).toBe('none');
+    expect(video.hasAttribute('autoplay')).toBe(false);
+  });
+});

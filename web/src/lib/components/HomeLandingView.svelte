@@ -342,6 +342,22 @@
     {/each}
   </ol>
 
+  <h2 class="mb-4 mt-10 text-lg font-semibold tracking-tight">Watch how it works</h2>
+  <!-- Nothing but the poster loads until somebody presses play: the film has sound, so it never autoplays. -->
+  <!-- svelte-ignore a11y_media_has_caption -->
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster="/video/find-the-jobs.jpg"
+    width="1280"
+    height="720"
+    aria-label="How AI Job Copilot works, 50 seconds"
+    class="mx-auto h-auto w-full max-w-4xl rounded-xl border border-border bg-black"
+  >
+    <source src="/video/find-the-jobs.mp4" type="video/mp4" />
+  </video>
+
   {#if crafts.length > 0}
     <h2 class="mb-4 mt-10 text-lg font-semibold tracking-tight">Browse by role</h2>
     <nav aria-label="Browse by role" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
