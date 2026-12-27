@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import Seo from '#lib/components/Seo.svelte';
 
-  const contactEmail = 'hello@aijobcopilot.in';
+  const contactEmail = 'support@aijobcopilot.in';
 
   const canonical = $derived(`${page.url.origin}/terms`);
 

@@ -81,7 +81,7 @@
             await post('/api/v1/razorpay/verify', r);
             paid = true;
           } catch (e) {
-            error = `${(e as Error).message} If you were charged, contact hello@aijobcopilot.in with payment ${r.razorpay_payment_id}.`;
+            error = `${(e as Error).message} If you were charged, contact support@aijobcopilot.in with payment ${r.razorpay_payment_id}.`;
           } finally {
             busy = false;
           }
@@ -192,5 +192,5 @@
 
 <p class="text-center text-sm text-muted-foreground">
   Pay once for the period you choose, by UPI, card or netbanking through Razorpay. It does not renew automatically; you
-  keep Pro until the period ends. Not what you expected? Email hello@aijobcopilot.in within 14 days for a refund.
+  keep Pro until the period ends. Not what you expected? Email support@aijobcopilot.in within 14 days for a refund.
 </p>

@@ -408,8 +408,8 @@
         <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Before you ask.</h2>
         <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
           Something missing? Write to
-          <a href="mailto:hello@aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
-            >hello@aijobcopilot.in</a
+          <a href="mailto:support@aijobcopilot.in" class="font-medium text-foreground underline-offset-4 hover:underline"
+            >support@aijobcopilot.in</a
           >
           — we add features on request.
         </p>
