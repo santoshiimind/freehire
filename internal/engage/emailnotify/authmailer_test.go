@@ -131,3 +131,18 @@ func TestAuthMailer_DoesNotPutTheCodeInAURL(t *testing.T) {
 		}
 	}
 }
+
+func TestAuthMailer_EmailChangedNoticeNamesTheSupportMailbox(t *testing.T) {
+	sender := &recordingSender{}
+	m := NewAuthMailer(sender, "no-reply@freehire.me", "https://freehire.me")
+
+	if err := m.SendEmailChangedNotice(context.Background(), "old@example.test"); err != nil {
+		t.Fatalf("SendEmailChangedNotice: %v", err)
+	}
+	if sender.to != "old@example.test" {
+		t.Errorf("to = %q, want the previous address", sender.to)
+	}
+	if !strings.Contains(sender.text, "support@aijobcopilot.in") {
+		t.Errorf("plain-text body does not name the support mailbox: %q", sender.text)
+	}
+}
