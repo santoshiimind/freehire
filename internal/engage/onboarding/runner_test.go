@@ -170,6 +170,18 @@ func TestWelcome_GreetsOnlyTheAccountThatIsOwedOne(t *testing.T) {
 	}
 }
 
+func TestWelcome_ReportsAFailedRead(t *testing.T) {
+	store := &fakeStore{welcome: []int64{1}, listErr: errors.New("database is away")}
+	sender := &fakeSender{}
+
+	if err := newRunner(store, sender).Welcome(context.Background(), 1); err == nil {
+		t.Fatal("Welcome: want the read error")
+	}
+	if len(sender.sent) != 0 {
+		t.Errorf("sent %d mails on a failed read, want none", len(sender.sent))
+	}
+}
+
 // The ledger row is what stops a mail being sent twice, so it must be written even
 // when the send failed. Without this, one bad address is retried on every pass —
 // which is how a sending domain collects bounces until SES throttles the account.
