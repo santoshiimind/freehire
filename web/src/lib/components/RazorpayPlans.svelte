@@ -164,6 +164,10 @@
         </li>
       {/each}
     </ul>
+    <p class="text-sm text-muted-foreground">
+      AI features run on your own AI provider key. Your provider bills that usage separately from Pro.
+      {#if isAuthenticated()}<a class="underline" href={resolve('/my/account')}>Add your key</a>{/if}
+    </p>
     {#if paid}
       <p class="rounded-lg bg-brand-muted p-3 text-sm font-medium text-brand-strong" role="status">
         Payment received. Pro is active on your account. <a class="underline" href={resolve('/jobs')}>Browse jobs</a>
