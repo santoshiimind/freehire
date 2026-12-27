@@ -263,7 +263,11 @@ func (s *Service) ConfirmVerification(ctx context.Context, userID int64, code st
 		return err
 	}
 
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	s.verified(userID)
+	return nil
 }
 
 // sendVerificationOnRegister mails the first code, best-effort: a mail failure is logged

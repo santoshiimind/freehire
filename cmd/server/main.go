@@ -398,6 +398,7 @@ func runServer(cfg config.Settings) error {
 		SearchIntentLLM:                intentLLM,
 		ResumeExtractLLM:               resumeExtractLLM,
 		SupportLLM:                     supportLLM,
+		OnboardingReplyTo:              cfg.OnboardingReplyTo,
 		SupportReplyTo:                 cfg.OnboardingReplyTo,
 		TypesafeAPIKey:                 cfg.TypesafeAPIKey,
 		AssistantMaxSteps:              cfg.AssistantMaxSteps,

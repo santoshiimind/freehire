@@ -41,6 +41,24 @@ WHERE u.email_verified
 ORDER BY u.created_at
 LIMIT sqlc.arg(max_rows)::int;
 
+-- name: GetWelcomeCandidate :one
+-- ListWelcomeCandidates narrowed to one account, for the greeting sent the moment its
+-- address is proven. No row means this account is not owed one.
+SELECT u.id, u.email
+FROM users u
+LEFT JOIN notification_settings ns ON ns.user_id = u.id
+WHERE u.id = sqlc.arg(user_id)::bigint
+  AND u.email_verified
+  AND u.created_at > now() - make_interval(days => sqlc.arg(window_days)::int)
+  AND COALESCE(ns.news_email_enabled, true)
+  AND NOT EXISTS (
+      SELECT 1 FROM onboarding_emails oe
+      WHERE oe.user_id = u.id AND oe.step = 'welcome'
+  )
+  AND NOT EXISTS (
+      SELECT 1 FROM mail_day_claims c WHERE c.user_id = u.id AND c.day = mail_today()
+  );
+
 -- name: ListAdvancedSearchCandidates :many
 -- Greeted a while ago: an introduction to the filter panel (role, region, skills,
 -- and how to exclude a value). Sent to everyone regardless of alert status, unlike

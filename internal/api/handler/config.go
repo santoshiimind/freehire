@@ -100,6 +100,9 @@ type Config struct {
 	// SupportLLM backs the support agent — open to every account, so on its own cheap
 	// model (config.SupportModel). Nil leaves support unavailable.
 	SupportLLM *llm.Client
+	// OnboardingReplyTo is the inbox answering the welcome letter (ONBOARDING_REPLY_TO).
+	// Empty leaves the welcome to the onboarding worker.
+	OnboardingReplyTo string
 	// SupportReplyTo is the one inbox a support handover is emailed to
 	// (ONBOARDING_REPLY_TO). Empty makes the handover tool report itself unavailable.
 	SupportReplyTo string

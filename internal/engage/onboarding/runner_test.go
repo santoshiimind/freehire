@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/maildaily"
 	"github.com/strelov1/freehire/internal/engage/onboarding"
@@ -39,6 +41,16 @@ func rows(ids []int64) []db.ListWelcomeCandidatesRow {
 		out = append(out, db.ListWelcomeCandidatesRow{ID: id, Email: "user@example.test"})
 	}
 	return out
+}
+
+// GetWelcomeCandidate answers from the same list the pass is served.
+func (s *fakeStore) GetWelcomeCandidate(_ context.Context, arg db.GetWelcomeCandidateParams) (db.GetWelcomeCandidateRow, error) {
+	for _, id := range s.welcome {
+		if id == arg.UserID {
+			return db.GetWelcomeCandidateRow{ID: id, Email: "user@example.test"}, s.listErr
+		}
+	}
+	return db.GetWelcomeCandidateRow{}, pgx.ErrNoRows
 }
 
 func (s *fakeStore) ListWelcomeCandidates(_ context.Context, arg db.ListWelcomeCandidatesParams) ([]db.ListWelcomeCandidatesRow, error) {
@@ -139,6 +151,34 @@ func TestRun_SendsOneMailPerCandidatePerStep(t *testing.T) {
 	}
 	if len(store.recorded) != 5 {
 		t.Errorf("recorded %d ledger rows, want one per send", len(store.recorded))
+	}
+}
+
+func TestWelcome_GreetsOnlyTheAccountThatIsOwedOne(t *testing.T) {
+	store := &fakeStore{welcome: []int64{1, 2}}
+	sender := &fakeSender{}
+	runner := newRunner(store, sender)
+
+	for _, id := range []int64{2, 9} {
+		if err := runner.Welcome(context.Background(), id); err != nil {
+			t.Fatalf("Welcome(%d): %v", id, err)
+		}
+	}
+
+	if len(sender.sent) != 1 || len(store.recorded) != 1 || store.recorded[0].UserID != 2 {
+		t.Fatalf("sent %d mails, recorded %+v; want one greeting, to user 2", len(sender.sent), store.recorded)
+	}
+}
+
+func TestWelcome_ReportsAFailedRead(t *testing.T) {
+	store := &fakeStore{welcome: []int64{1}, listErr: errors.New("database is away")}
+	sender := &fakeSender{}
+
+	if err := newRunner(store, sender).Welcome(context.Background(), 1); err == nil {
+		t.Fatal("Welcome: want the read error")
+	}
+	if len(sender.sent) != 0 {
+		t.Errorf("sent %d mails on a failed read, want none", len(sender.sent))
 	}
 }
 

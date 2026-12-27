@@ -9,6 +9,42 @@ import (
 	"context"
 )
 
+const getWelcomeCandidate = `-- name: GetWelcomeCandidate :one
+SELECT u.id, u.email
+FROM users u
+LEFT JOIN notification_settings ns ON ns.user_id = u.id
+WHERE u.id = $1::bigint
+  AND u.email_verified
+  AND u.created_at > now() - make_interval(days => $2::int)
+  AND COALESCE(ns.news_email_enabled, true)
+  AND NOT EXISTS (
+      SELECT 1 FROM onboarding_emails oe
+      WHERE oe.user_id = u.id AND oe.step = 'welcome'
+  )
+  AND NOT EXISTS (
+      SELECT 1 FROM mail_day_claims c WHERE c.user_id = u.id AND c.day = mail_today()
+  )
+`
+
+type GetWelcomeCandidateParams struct {
+	UserID     int64 `json:"user_id"`
+	WindowDays int32 `json:"window_days"`
+}
+
+type GetWelcomeCandidateRow struct {
+	ID    int64  `json:"id"`
+	Email string `json:"email"`
+}
+
+// ListWelcomeCandidates narrowed to one account, for the greeting sent the moment its
+// address is proven. No row means this account is not owed one.
+func (q *Queries) GetWelcomeCandidate(ctx context.Context, arg GetWelcomeCandidateParams) (GetWelcomeCandidateRow, error) {
+	row := q.db.QueryRow(ctx, getWelcomeCandidate, arg.UserID, arg.WindowDays)
+	var i GetWelcomeCandidateRow
+	err := row.Scan(&i.ID, &i.Email)
+	return i, err
+}
+
 const listAdvancedSearchCandidates = `-- name: ListAdvancedSearchCandidates :many
 SELECT u.id, u.email
 FROM users u
