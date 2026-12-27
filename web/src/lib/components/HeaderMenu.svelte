@@ -82,6 +82,7 @@
     NAV.collections,
     NAV.talent,
     NAV.howItWorks,
+    NAV.pricing,
     NAV.tools,
     NAV.cvTailoring,
     NAV.jobNotifications,

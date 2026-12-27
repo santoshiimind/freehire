@@ -108,6 +108,7 @@ export const STATIC_PATHS = [
   '/tools/job-fit',
   '/tools/interview-prep',
   '/about',
+  '/pricing',
   '/companies',
   '/collections',
   // The public Talent Network catalogue. Indexable and linked from the header menu
