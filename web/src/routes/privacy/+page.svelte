@@ -5,7 +5,7 @@
   // Confirmed monitored. This is the address a data-subject request and the Google OAuth
   // review team both arrive at, so it has to stay a mailbox somebody actually reads —
   // the same string is published on /terms, /support and /delete-account.
-  const contactEmail = 'hello@aijobcopilot.in';
+  const contactEmail = 'support@aijobcopilot.in';
 
   const canonical = $derived(`${page.url.origin}/privacy`);
 

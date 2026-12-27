@@ -27,6 +27,7 @@ import {
   TrendingUp,
   Unlock,
   Wand,
+  Tag,
 } from '@lucide/svelte';
 import type { LucideIcon } from '@lucide/svelte';
 import type { Pathname } from '#lib/pathname.js';
@@ -59,6 +60,7 @@ export const NAV = {
   // What this is and how it works — what a first-time visitor reads.
   howItWorks: { href: '/how-it-works', label: 'How it works', icon: Compass },
   about: { href: '/about', label: 'About', icon: Info },
+  pricing: { href: '/pricing', label: 'Pricing', icon: Tag },
   // The open-startup transparency page — already linked from the footer, but until
   // now unreachable from the header menu at all.
   open: { href: '/open', label: 'Open', icon: Unlock },
@@ -98,6 +100,8 @@ export const HEADER_LINKS = [
   NAV.companies,
   NAV.collections,
   NAV.howItWorks,
+  // Drawn from `xl` only (see TopBar): a seventh label does not fit at `lg`.
+  NAV.pricing,
   // Before About deliberately: About is who publishes the site, and everything ahead of
   // it is something to go and look at.
   NAV.talent,

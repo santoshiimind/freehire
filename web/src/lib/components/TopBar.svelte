@@ -160,7 +160,7 @@
               href={resolve(toPath(link.href))}
               class={[
                 'flex items-center whitespace-nowrap text-sm text-muted-foreground transition-colors hover:text-foreground',
-                i >= LINKS_BELOW_LG && 'hidden lg:flex',
+                i >= LINKS_BELOW_LG && (link.href === '/pricing' ? 'hidden xl:flex' : 'hidden lg:flex'),
               ]}
             >
               {link.label}

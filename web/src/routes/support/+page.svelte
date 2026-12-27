@@ -5,7 +5,7 @@
   import Seo from '#lib/components/Seo.svelte';
   import SupportPanel from '#lib/components/SupportPanel.svelte';
 
-  const contactEmail = 'hello@aijobcopilot.in';
+  const contactEmail = 'support@aijobcopilot.in';
 
   const canonical = $derived(`${page.url.origin}/support`);
 
