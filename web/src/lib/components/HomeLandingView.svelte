@@ -344,7 +344,6 @@
 
   <h2 class="mb-4 mt-10 text-lg font-semibold tracking-tight">Watch how it works</h2>
   <!-- Nothing but the poster loads until somebody presses play: the film has sound, so it never autoplays. -->
-  <!-- svelte-ignore a11y_media_has_caption -->
   <video
     controls
     playsinline
