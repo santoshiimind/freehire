@@ -165,6 +165,9 @@ type Service struct {
 	codes  CodeStore
 	mailer CodeMailer
 
+	// onVerified, when set, hears of an account whose address has just been proven.
+	onVerified func(userID int64)
+
 	// now is the clock for the code TTL and resend cooldown; tests freeze it.
 	now func() time.Time
 }
@@ -172,6 +175,19 @@ type Service struct {
 // New returns a Service backed by the given Repository and PasswordHasher.
 func New(repo Repository, hasher PasswordHasher) *Service {
 	return &Service{repo: repo, hasher: hasher, now: time.Now}
+}
+
+// WithVerifiedHook registers fn to be told of each account whose address is proven, by a
+// mailed code or by an OAuth provider. It may be told of the same account more than once,
+// and it runs on the request's goroutine, so it must not block.
+func (s *Service) WithVerifiedHook(fn func(userID int64)) {
+	s.onVerified = fn
+}
+
+func (s *Service) verified(userID int64) {
+	if s.onVerified != nil {
+		s.onVerified(userID)
+	}
 }
 
 // ResolveOAuthAccount maps a provider identity to a local user id, following
@@ -200,6 +216,7 @@ func (s *Service) ResolveOAuthAccount(
 	id, err = s.repo.LinkOrCreateByEmail(ctx, provider, providerUserID, normalized)
 	switch {
 	case err == nil:
+		s.verified(id)
 		return id, nil
 	case errors.Is(err, ErrIdentityConflict):
 		// Lost a race for the same identity; it exists now.
@@ -211,6 +228,9 @@ func (s *Service) ResolveOAuthAccount(
 		if errors.Is(err, ErrIdentityConflict) {
 			// A further concurrent callback inserted our identity in the meantime.
 			return s.repo.UserIDByIdentity(ctx, provider, providerUserID)
+		}
+		if err == nil {
+			s.verified(id)
 		}
 		return id, err
 	default:

@@ -12,6 +12,7 @@ import (
 	"github.com/strelov1/freehire/internal/candidate/resume"
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/emailprefs"
+	"github.com/strelov1/freehire/internal/engage/onboarding"
 	"github.com/strelov1/freehire/internal/engage/referral"
 	"github.com/strelov1/freehire/internal/engage/report"
 	"github.com/strelov1/freehire/internal/identity/accounts"
@@ -61,6 +62,12 @@ func newAPIMail(cfg Config, queries *db.Queries, accountsSvc *accounts.Service, 
 	// ErrMailUnavailable before reserving a company slug it could not mail a code for.
 	m.claimMailer = emailnotify.NewAuthMailer(ec, cfg.NotifyEmailFrom, cfg.FrontendOrigin)
 	accountsSvc.WithCodes(accounts.NewQueriesCodeStore(queries, cfg.Pool), m.claimMailer)
+	// Greets a new account the moment its address is proven. The letter asks for a reply, so
+	// without an inbox to answer it nothing is sent.
+	if cfg.OnboardingReplyTo != "" && cfg.FrontendOrigin != "" {
+		mailer := onboarding.NewMailer(ec, cfg.NotifyEmailFrom, cfg.OnboardingReplyTo, cfg.FrontendOrigin, m.links)
+		accountsSvc.WithVerifiedHook(welcomeOnVerify(onboarding.New(queries, mailer, onboarding.DefaultConfig())))
+	}
 	// Also tells a reporter what a moderator decided; without it each decision reports
 	// that nobody was notified.
 	reportsH.report.WithNotifier(report.NewMailNotifier(ec, cfg.NotifyEmailFrom, cfg.FrontendOrigin, m.links, m.prefs))

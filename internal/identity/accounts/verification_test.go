@@ -207,6 +207,8 @@ func TestConfirmVerificationAcceptsTheMailedCode(t *testing.T) {
 	codes, mailer := newFakeCodes(), &fakeMailer{}
 	now := time.Now()
 	s := verifyService(repo, codes, mailer, now)
+	var told []int64
+	s.WithVerifiedHook(func(id int64) { told = append(told, id) })
 
 	if _, err := s.Register(context.Background(), "new@example.test", "password123", nil); err != nil {
 		t.Fatalf("Register: %v", err)
@@ -214,6 +216,9 @@ func TestConfirmVerificationAcceptsTheMailedCode(t *testing.T) {
 
 	if err := s.ConfirmVerification(context.Background(), 5, mailer.verification[0]); err != nil {
 		t.Fatalf("ConfirmVerification: %v", err)
+	}
+	if len(told) != 1 || told[0] != 5 {
+		t.Errorf("verified hook told of %v, want user 5 once", told)
 	}
 	if !repo.markedVerified {
 		t.Error("the account was not marked verified")

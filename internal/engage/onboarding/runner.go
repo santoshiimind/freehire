@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/strelov1/freehire/internal/engage/emailnotify"
 	"github.com/strelov1/freehire/internal/engage/maildaily"
 	"github.com/strelov1/freehire/internal/platform/db"
@@ -15,6 +17,7 @@ import (
 // rather than taking *db.Queries so the runner can be tested without Postgres.
 type Store interface {
 	maildaily.Store
+	GetWelcomeCandidate(ctx context.Context, arg db.GetWelcomeCandidateParams) (db.GetWelcomeCandidateRow, error)
 	ListWelcomeCandidates(ctx context.Context, arg db.ListWelcomeCandidatesParams) ([]db.ListWelcomeCandidatesRow, error)
 	ListAdvancedSearchCandidates(ctx context.Context, arg db.ListAdvancedSearchCandidatesParams) ([]db.ListAdvancedSearchCandidatesRow, error)
 	ListNoAlertCandidates(ctx context.Context, arg db.ListNoAlertCandidatesParams) ([]db.ListNoAlertCandidatesRow, error)
@@ -135,6 +138,25 @@ func (r *Runner) Run(ctx context.Context) (Stats, error) {
 		}
 	}
 	return stats, nil
+}
+
+// Welcome greets one account without waiting for the hourly pass, for the moment its
+// address is proven. It is held to the same conditions, daily claim and ledger as Run, so
+// the two cannot both send; whatever it does not send, a later pass still finds.
+func (r *Runner) Welcome(ctx context.Context, userID int64) error {
+	row, err := r.store.GetWelcomeCandidate(ctx, db.GetWelcomeCandidateParams{
+		UserID:     userID,
+		WindowDays: r.cfg.WindowDays,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("onboarding: reading the welcome candidate: %w", err)
+	}
+	// deliver logs and records its own failures.
+	r.deliver(ctx, StepWelcome, recipient{userID: row.ID, email: row.Email})
+	return nil
 }
 
 // recipient is one person to mail.
