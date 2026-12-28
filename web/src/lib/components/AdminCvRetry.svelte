@@ -4,12 +4,18 @@
   let failed = $state<number | null>(null);
   let message = $state<string | null>(null);
   let busy = $state(false);
+  let running = $state(false);
   let count = $state(5);
 
   async function call(query: string, method = 'GET') {
     const res = await fetch(`/api/v1/admin/ai/cv-retry${query}`, { method, credentials: 'same-origin' });
-    if (!res.ok) throw new Error('That did not work. Please try again.');
-    return (await res.json()).data as { failed: number; started?: number };
+    if (!res.ok)
+      throw new Error(
+        res.status === 409
+          ? 'A batch is still being read. Wait, then press Refresh.'
+          : 'That did not work. Please try again.',
+      );
+    return (await res.json()).data as { failed: number; running?: boolean; started?: number };
   }
 
   async function run(work: () => Promise<void>) {
@@ -25,7 +31,9 @@
 
   const refresh = () =>
     run(async () => {
-      failed = (await call('')).failed;
+      const r = await call('');
+      failed = r.failed;
+      running = r.running ?? false;
     });
 
   onMount(() => void refresh());
@@ -34,6 +42,7 @@
     e.preventDefault();
     void run(async () => {
       const r = await call(`?limit=${count}`, 'POST');
+      running = true;
       message = `Reading ${r.started} CVs now. This takes a few seconds each; refresh to see the result.`;
     });
   }
@@ -55,10 +64,11 @@
       max="200"
       bind:value={count}
     />
-    <button class="rounded border px-3 py-1" type="submit" disabled={busy || !failed}>Read again</button>
+    <button class="rounded border px-3 py-1" type="submit" disabled={busy || running || !failed}>Read again</button>
     <button class="rounded border px-3 py-1" type="button" disabled={busy} onclick={() => void refresh()}
       >Refresh</button
     >
   </form>
+  {#if running}<p class="mt-2 text-sm">A batch is being read. Press Refresh to check.</p>{/if}
   {#if message}<p class="mt-2 text-sm" role="status">{message}</p>{/if}
 </section>
