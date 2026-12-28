@@ -51,6 +51,16 @@ func requirePaidCall(ctx context.Context) error {
 	return nil
 }
 
+// requireOwnKey applies the deployment's bring-your-own-key rule to the calls a user must pay
+// for. The calls every account gets (plan.WithFreeAI) are exempt: without a key of its own
+// they travel on the service credential, and with one they still spend on it.
+func (b llmBinding) requireOwnKey(ctx context.Context, userID int64) error {
+	if plan.FreeAI(ctx) {
+		return nil
+	}
+	return b.keys.Check(ctx, userID)
+}
+
 // bind returns the client one call should travel on. See llmkey.Bind.
 //
 // It FAILS CLOSED: a context the paid-AI gate (paid_ai.go) did not mark gets no client. This is
@@ -64,7 +74,7 @@ func (b llmBinding) bind(ctx context.Context, userID int64, dims ...llm.Dimensio
 	if err := requirePaidCall(ctx); err != nil {
 		return nil, err
 	}
-	if err := b.keys.Check(ctx, userID); err != nil {
+	if err := b.requireOwnKey(ctx, userID); err != nil {
 		return nil, err
 	}
 	return llmkey.Bind(ctx, b.keys, b.client, userID, dims...), nil
@@ -76,7 +86,7 @@ func (b llmBinding) caller(ctx context.Context, userID int64, dims ...llm.Dimens
 	if err := requirePaidCall(ctx); err != nil {
 		return llm.Caller{}, err
 	}
-	if err := b.keys.Check(ctx, userID); err != nil {
+	if err := b.requireOwnKey(ctx, userID); err != nil {
 		return llm.Caller{}, err
 	}
 	return llmkey.Caller(ctx, b.keys, userID, dims...), nil
