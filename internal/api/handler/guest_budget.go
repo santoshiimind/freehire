@@ -41,12 +41,17 @@ func (b *guestBudget) allow(address string) bool {
 	if b == nil {
 		return true
 	}
+	return b.allowUpTo(address, b.perAddress)
+}
+
+// allowUpTo is allow with the caller's own limit in place of perAddress.
+func (b *guestBudget) allowUpTo(address string, limit int) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if day := b.now().UTC().Format(time.DateOnly); day != b.day {
 		b.day, b.total, b.used = day, 0, map[string]int{}
 	}
-	if b.total >= b.everyone || b.used[address] >= b.perAddress {
+	if b.total >= b.everyone || b.used[address] >= limit {
 		return false
 	}
 	b.total++

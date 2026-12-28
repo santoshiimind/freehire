@@ -79,8 +79,13 @@ func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 		Seniority:  profile.Seniority,
 		Report:     &report,
 	}
-	// A visitor over the daily budget still gets the dictionary profile and the report.
-	modelAllowed := signedIn || h.guestCV.allow(guestAddress(c))
+	// A caller over the daily budget still gets the dictionary profile and the report.
+	var modelAllowed bool
+	if signedIn {
+		modelAllowed = h.accountCV.allow(c.UserContext(), userID)
+	} else {
+		modelAllowed = h.guestCV.allow(guestAddress(c))
+	}
 	if st, ok := h.structuredIfAllowed(c.UserContext(), modelAllowed, userID, signedIn, up.Text); ok {
 		out.StructuredAvailable = true
 		out.FirstName = firstName(st.FullName)

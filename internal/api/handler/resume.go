@@ -45,6 +45,8 @@ type resumeHandlers struct {
 	llm llmBinding
 	// guestCV bounds the onboarding reads made for visitors who are not signed in.
 	guestCV *guestBudget
+	// accountCV bounds the free CV reads made for one signed-in account.
+	accountCV *accountBudget
 	// atsAnalyzer runs the optional LLM review for the ATS report; a no-op when the LLM is unconfigured.
 	atsAnalyzer *atscheck.Analyzer
 	// atsCache reads/writes the per-user cached CV ATS review (backed by *db.Queries).
@@ -335,6 +337,11 @@ func (h *resumeHandlers) extractStructuredResume(userID int64, text string, uplo
 	ctx, cancel := context.WithTimeout(context.Background(), resumeExtractLLMTimeout+30*time.Second)
 	defer cancel()
 	ctx = plan.WithFreeAI(ctx)
+	if !h.accountCV.allow(ctx, userID) {
+		log.Printf("resume structured: user %d: skipped — daily limit reached", userID)
+		_ = h.resume.MarkExtractFailed(ctx, userID, "daily limit reached", *uploadedAt)
+		return
+	}
 	caller, err := h.llm.caller(ctx, userID, llm.Feature(tagCVExtract))
 	if err != nil {
 		log.Printf("resume structured: user %d: %v", userID, err)

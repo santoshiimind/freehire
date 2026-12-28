@@ -29,6 +29,8 @@ import (
 type intentHandlers struct {
 	llm    llmBinding
 	guests *guestBudget
+	// accounts bounds one signed-in account's interpretations.
+	accounts *accountBudget
 }
 
 func newIntentHandlers(llm llmBinding) *intentHandlers {
@@ -164,6 +166,9 @@ func refuseEncodedGuestBody(c *fiber.Ctx) error {
 // then MINT a gateway credential for it — a key nobody owns, created on every guest call.
 func (h *intentHandlers) model(ctx context.Context, userID int64, signedIn bool) (*llm.Client, error) {
 	if signedIn {
+		if !h.accounts.allow(ctx, userID) {
+			return nil, fiber.NewError(fiber.StatusTooManyRequests, "daily AI search limit reached; it resets tomorrow")
+		}
 		return h.llm.bind(plan.WithFreeAI(ctx), userID, llm.Feature(tagSearchIntent))
 	}
 	if site, ok := h.llm.keys.Site(ctx, 0); ok {

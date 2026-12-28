@@ -254,6 +254,7 @@ func Register(app *fiber.App, cfg Config) {
 	// Reads the same saved profile as the assistant, so a profile-seeded search and a
 	// profile-aware conversation agree.
 	intentH := newIntentHandlers(llmBinding{client: cmp.Or(cfg.SearchIntentLLM, cfg.LLM), keys: llmKeys})
+	intentH.accounts = newAccountBudget(plans, accountSearchFree, accountSearchPaid)
 	companiesH := newCompaniesHandlers(queries, companySearch)
 	geoH := jobs.NewGeoHandlers()
 	// One reminder service, handed to tracking as its Reminders port and kept by the tracking
@@ -272,6 +273,7 @@ func Register(app *fiber.App, cfg Config) {
 	timelineH := newTimelineHandlers(queries)
 	feedH := newFeedHandlers(cfg.MeFeedEnabled, jobSearch, profileSvc, tracking, plans, cvStore, feedStateDB{q: queries}, cfg.TypesafeAPIKey, cfg.Cache, []byte(cfg.JWTSecret))
 	resumeH := newResumeHandlers(resumeStore, structuredExtractor, facets, profileSvc, atsAnalyzer, queries)
+	resumeH.accountCV = newAccountBudget(plans, accountCVFree, accountCVPaid)
 	photoH := newPhotoHandlers(photoStore)
 	// Same nil-interface trap as jobSearch: assign only when non-nil, or the handler's "no
 	// gateway here" check passes into a nil dereference.
