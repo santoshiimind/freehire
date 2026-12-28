@@ -343,6 +343,7 @@ func Register(app *fiber.App, cfg Config) {
 	newRazorpayHandlers(razorpay.New(razorpay.ConfigFromEnv(), cfg.Pool)).register(api, mw)
 	newAdminHandlers(cfg.Pool, queries).register(api, mw)
 	(&adminAIHandlers{gateway: cfg.GatewayAdmin, usage: adminstore.New(cfg.Pool).AIUsage, sites: siteKeys}).register(api, mw)
+	(&cvRetryHandlers{failed: adminstore.New(cfg.Pool).FailedResumeUsers, read: resumeH.rereadCV}).register(api, mw)
 
 	// Before any /api/v1 route: it hands them the rewritten request (signed_in_door.go).
 	mountSignedInDoor(app, mw.key)
