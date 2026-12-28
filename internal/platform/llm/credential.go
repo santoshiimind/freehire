@@ -59,6 +59,9 @@ type Endpoint struct {
 	BaseURL string
 	APIKey  string
 	Model   string
+	// Meter observes the calls made on this endpoint. Set for the operator's own endpoints to
+	// count tokens; nil for one a person brought, whose calls are observed by nobody.
+	Meter Tracer
 }
 
 // NewOwnCaller names an account that spends on its own endpoint.
@@ -110,12 +113,13 @@ func (c *Client) asOwn(e Endpoint) *Client {
 			own.timeout = c.timeout
 			own.temperature = c.temperature
 		}
+		own.tracer = e.Meter
 		return own
 	}
 	clone := *c
 	clone.baseURL, clone.apiKey, clone.modelID = e.BaseURL, e.APIKey, e.Model
 	clone.fallbackKey, clone.onRefused = "", nil
-	clone.tracer = nil
+	clone.tracer = e.Meter
 	clone.own = true
 	clone.schemaMode = SchemaModeJSONObject
 	// Feature tags are the operator's own spend labels; they have no business at a provider

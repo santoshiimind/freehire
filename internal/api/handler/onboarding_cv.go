@@ -51,8 +51,8 @@ type onboardingCVResponse struct {
 // It is the one place an ANONYMOUS visitor gets a model call, and it gets it free — a
 // named plan.WithFreeAI exception (internal/ai/plan/AGENTS.md). A guest spends the
 // service credential, never the binding: llmkey asked about account 0 would mint a
-// credential for an account that does not exist (see search_intent.go). The per-IP
-// bound on guests lives in the operations gateway, which owns every request budget.
+// credential for an account that does not exist (see search_intent.go). guestBudget bounds
+// what guests may spend.
 func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 	userID, signedIn := auth.UserID(c)
 	if !signedIn {
@@ -79,7 +79,14 @@ func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 		Seniority:  profile.Seniority,
 		Report:     &report,
 	}
-	if st, ok := h.onboardingStructured(c.UserContext(), userID, signedIn, up.Text); ok {
+	// A caller over the daily budget still gets the dictionary profile and the report.
+	var modelAllowed bool
+	if signedIn {
+		modelAllowed = h.accountCV.allow(c.UserContext(), userID)
+	} else {
+		modelAllowed = h.guestCV.allow(guestAddress(c))
+	}
+	if st, ok := h.structuredIfAllowed(c.UserContext(), modelAllowed, userID, signedIn, up.Text); ok {
 		out.StructuredAvailable = true
 		out.FirstName = firstName(st.FullName)
 		out.Headline = st.Headline
@@ -90,6 +97,14 @@ func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 		}
 	}
 	return c.JSON(fiber.Map{"data": out})
+}
+
+// structuredIfAllowed is onboardingStructured, skipped when the caller may not spend.
+func (h *resumeHandlers) structuredIfAllowed(ctx context.Context, allowed bool, userID int64, signedIn bool, text string) (resumeextract.Structured, bool) {
+	if !allowed {
+		return resumeextract.Structured{}, false
+	}
+	return h.onboardingStructured(ctx, userID, signedIn, text)
 }
 
 // onboardingStructured runs the model parse, reporting false (and logging, never the CV)
@@ -103,6 +118,9 @@ func (h *resumeHandlers) onboardingStructured(ctx context.Context, userID int64,
 	defer cancel()
 
 	caller := llm.NewCaller("", nil, llm.Feature(tagCVOnboard))
+	if site, ok := h.llm.keys.Site(ctx, 0); ok && !signedIn {
+		caller = llm.NewOwnCaller(site)
+	}
 	if signedIn {
 		var err error
 		if caller, err = h.llm.caller(ctx, userID, llm.Feature(tagCVOnboard)); err != nil {

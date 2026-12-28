@@ -77,3 +77,26 @@ func TestStoreReadsAccountsAndPayments(t *testing.T) {
 		t.Errorf("Detail of no account = %v, want ErrUserNotFound", err)
 	}
 }
+
+func TestStoreReadsAIUsage(t *testing.T) {
+	ctx := context.Background()
+	pool := testdb.Pool(t)
+	store := adminstore.New(pool)
+
+	var id int64
+	if err := pool.QueryRow(ctx, `INSERT INTO users (email, llm_key_id) VALUES ('ai@example.test', 'vk-1') RETURNING id`).Scan(&id); err != nil {
+		t.Fatalf("insert user: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO usage_daily (user_id, feature, day, used)
+		VALUES ($1, 'tailor', current_date, 2), ($1, 'match', current_date - 40, 5)`, id); err != nil {
+		t.Fatalf("insert usage: %v", err)
+	}
+
+	got, err := store.AIUsage(ctx, 30)
+	if err != nil {
+		t.Fatalf("AIUsage: %v", err)
+	}
+	if len(got) != 1 || got[0].UserID != id || got[0].KeyID != "vk-1" || got[0].Feature != "tailor" || got[0].Used != 2 {
+		t.Errorf("AIUsage = %+v, want today's two tailoring runs only", got)
+	}
+}

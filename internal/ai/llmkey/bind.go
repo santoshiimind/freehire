@@ -37,6 +37,9 @@ func Caller(ctx context.Context, keys *Resolver, userID int64, dims ...llm.Dimen
 	if own, ok := keys.Own(ctx, userID); ok {
 		return llm.NewOwnCaller(own)
 	}
+	if site, ok := keys.Site(ctx, userID); ok {
+		return llm.NewOwnCaller(site)
+	}
 	secret := keys.For(ctx, userID)
 	if secret == "" {
 		return llm.NewCaller("", nil, dims...)

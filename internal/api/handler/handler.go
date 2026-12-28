@@ -14,6 +14,7 @@ import (
 	"github.com/strelov1/freehire/internal/ai/enrich"
 	"github.com/strelov1/freehire/internal/ai/llmkey"
 	"github.com/strelov1/freehire/internal/ai/plan"
+	"github.com/strelov1/freehire/internal/ai/sitekey"
 	"github.com/strelov1/freehire/internal/application/jobtracking"
 	"github.com/strelov1/freehire/internal/application/mailrecall"
 	"github.com/strelov1/freehire/internal/candidate/answerbank"
@@ -35,6 +36,7 @@ import (
 	"github.com/strelov1/freehire/internal/engage/reminder"
 	"github.com/strelov1/freehire/internal/engage/webhooknotify"
 	"github.com/strelov1/freehire/internal/identity/accountdelete"
+	"github.com/strelov1/freehire/internal/identity/adminstore"
 	"github.com/strelov1/freehire/internal/identity/auth"
 	"github.com/strelov1/freehire/internal/identity/billing"
 	"github.com/strelov1/freehire/internal/identity/promo"
@@ -204,6 +206,11 @@ func Register(app *fiber.App, cfg Config) {
 		ownEndpoints = byokStore
 	}
 	llmKeys := llmkey.NewResolver(queries, cfg.LLMKeys).WithOwnEndpoints(ownEndpoints, cfg.RequireBYOK)
+	// An endpoint set on the admin dashboard stands in for the environment's credential.
+	siteKeys := sitekey.New(cfg.Pool, cfg.BYOKCipher)
+	if siteKeys != nil {
+		llmKeys.WithSite(siteKeys)
+	}
 	// Same repository as the tracking surface: tailor bootstrap places the vacancy on the Kanban.
 	trackingJobs := trackingBoarder{repo: jobtracking.NewQueriesRepository(queries, cfg.Pool)}
 	// One store, chain and bank shared by the endpoint and cover_letter_draft, so the button
@@ -247,6 +254,7 @@ func Register(app *fiber.App, cfg Config) {
 	// Reads the same saved profile as the assistant, so a profile-seeded search and a
 	// profile-aware conversation agree.
 	intentH := newIntentHandlers(llmBinding{client: cmp.Or(cfg.SearchIntentLLM, cfg.LLM), keys: llmKeys})
+	intentH.accounts = newAccountBudget(plans, accountSearchFree, accountSearchPaid)
 	companiesH := newCompaniesHandlers(queries, companySearch)
 	geoH := jobs.NewGeoHandlers()
 	// One reminder service, handed to tracking as its Reminders port and kept by the tracking
@@ -265,6 +273,7 @@ func Register(app *fiber.App, cfg Config) {
 	timelineH := newTimelineHandlers(queries)
 	feedH := newFeedHandlers(cfg.MeFeedEnabled, jobSearch, profileSvc, tracking, plans, cvStore, feedStateDB{q: queries}, cfg.TypesafeAPIKey, cfg.Cache, []byte(cfg.JWTSecret))
 	resumeH := newResumeHandlers(resumeStore, structuredExtractor, facets, profileSvc, atsAnalyzer, queries)
+	resumeH.accountCV = newAccountBudget(plans, accountCVFree, accountCVPaid)
 	photoH := newPhotoHandlers(photoStore)
 	// Same nil-interface trap as jobSearch: assign only when non-nil, or the handler's "no
 	// gateway here" check passes into a nil dereference.
@@ -333,6 +342,7 @@ func Register(app *fiber.App, cfg Config) {
 	newBYOKHandlers(byokStore, llmKeys).register(api, mw)
 	newRazorpayHandlers(razorpay.New(razorpay.ConfigFromEnv(), cfg.Pool)).register(api, mw)
 	newAdminHandlers(cfg.Pool, queries).register(api, mw)
+	(&adminAIHandlers{gateway: cfg.GatewayAdmin, usage: adminstore.New(cfg.Pool).AIUsage, sites: siteKeys}).register(api, mw)
 
 	// Before any /api/v1 route: it hands them the rewritten request (signed_in_door.go).
 	mountSignedInDoor(app, mw.key)
