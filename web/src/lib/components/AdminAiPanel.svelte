@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import AdminCvRetry from '#lib/components/AdminCvRetry.svelte';
   import AdminSiteKeys from '#lib/components/AdminSiteKeys.svelte';
 
   type Gateway = { total_requests: number; total_tokens: number; total_cost: number };
@@ -114,6 +115,8 @@
 {/if}
 
 <AdminSiteKeys />
+
+<AdminCvRetry />
 
 <section class={box}>
   <h2 class="text-sm font-semibold">Gateway provider keys</h2>
