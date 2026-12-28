@@ -101,3 +101,37 @@ func TestRereadCVSettlesTheOutcomeOnTheAccount(t *testing.T) {
 		t.Errorf("status = %q, want %q", repo.extractStatus, resume.ExtractStatusFailed)
 	}
 }
+
+func TestCVRetryRefusesASecondBatchWhileOneRuns(t *testing.T) {
+	release := make(chan struct{})
+	h := &cvRetryHandlers{
+		failed: func(context.Context, int) ([]int64, int, error) { return []int64{1}, 1, nil },
+		read:   func(context.Context, int64) error { <-release; return nil },
+	}
+	app := fiber.New()
+	app.Post("/", h.retry)
+	post := func() int {
+		resp, err := app.Test(httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	if got := post(); got != fiber.StatusAccepted {
+		t.Fatalf("first batch = %d, want 202", got)
+	}
+	if got := post(); got != fiber.StatusConflict {
+		t.Errorf("second batch = %d, want 409", got)
+	}
+	close(release)
+	for deadline := time.Now().Add(time.Second); h.running.Load(); time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the finished batch still counts as running")
+		}
+	}
+	if got := post(); got != fiber.StatusAccepted {
+		t.Errorf("batch after the first ended = %d, want 202", got)
+	}
+}

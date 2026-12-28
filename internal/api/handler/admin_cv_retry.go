@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"log"
+	"sync/atomic"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -11,10 +12,13 @@ import (
 const maxCVRetry = 200
 
 // cvRetryHandlers reads failed CVs again, at an admin's request. The reads run one at a time
-// after the response, and the accounts are not told.
+// after the response, and the accounts are not told. One batch runs at a time: a second would
+// pick the same CVs, still marked failed, and read them twice.
 type cvRetryHandlers struct {
 	failed func(ctx context.Context, limit int) ([]int64, int, error)
 	read   func(ctx context.Context, userID int64) error
+
+	running atomic.Bool
 }
 
 func (h *cvRetryHandlers) register(api fiber.Router, mw middleware) {
@@ -27,18 +31,23 @@ func (h *cvRetryHandlers) count(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(fiber.Map{"data": fiber.Map{"failed": total}})
+	return c.JSON(fiber.Map{"data": fiber.Map{"failed": total, "running": h.running.Load()}})
 }
 
 func (h *cvRetryHandlers) retry(c *fiber.Ctx) error {
 	limit := min(max(c.QueryInt("limit", 5), 1), maxCVRetry)
+	if !h.running.CompareAndSwap(false, true) {
+		return fiber.NewError(fiber.StatusConflict, "a batch is still being read; wait for it to finish")
+	}
 	ids, total, err := h.failed(c.UserContext(), limit)
 	if err != nil {
+		h.running.Store(false)
 		return err
 	}
 	// The request's context ends with the response, before the reads do.
 	ctx := context.WithoutCancel(c.UserContext())
 	go func() {
+		defer h.running.Store(false)
 		for _, id := range ids {
 			if err := h.read(ctx, id); err != nil {
 				log.Printf("cv retry: user %d: %v", id, err)
