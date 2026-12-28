@@ -51,8 +51,8 @@ type onboardingCVResponse struct {
 // It is the one place an ANONYMOUS visitor gets a model call, and it gets it free — a
 // named plan.WithFreeAI exception (internal/ai/plan/AGENTS.md). A guest spends the
 // service credential, never the binding: llmkey asked about account 0 would mint a
-// credential for an account that does not exist (see search_intent.go). The per-IP
-// bound on guests lives in the operations gateway, which owns every request budget.
+// credential for an account that does not exist (see search_intent.go). guestBudget bounds
+// what guests may spend.
 func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 	userID, signedIn := auth.UserID(c)
 	if !signedIn {
@@ -79,7 +79,9 @@ func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 		Seniority:  profile.Seniority,
 		Report:     &report,
 	}
-	if st, ok := h.onboardingStructured(c.UserContext(), userID, signedIn, up.Text); ok {
+	// A visitor over the daily budget still gets the dictionary profile and the report.
+	modelAllowed := signedIn || h.guestCV.allow(guestAddress(c))
+	if st, ok := h.structuredIfAllowed(c.UserContext(), modelAllowed, userID, signedIn, up.Text); ok {
 		out.StructuredAvailable = true
 		out.FirstName = firstName(st.FullName)
 		out.Headline = st.Headline
@@ -90,6 +92,14 @@ func (h *resumeHandlers) ParseOnboardingCV(c *fiber.Ctx) error {
 		}
 	}
 	return c.JSON(fiber.Map{"data": out})
+}
+
+// structuredIfAllowed is onboardingStructured, skipped when the caller may not spend.
+func (h *resumeHandlers) structuredIfAllowed(ctx context.Context, allowed bool, userID int64, signedIn bool, text string) (resumeextract.Structured, bool) {
+	if !allowed {
+		return resumeextract.Structured{}, false
+	}
+	return h.onboardingStructured(ctx, userID, signedIn, text)
 }
 
 // onboardingStructured runs the model parse, reporting false (and logging, never the CV)

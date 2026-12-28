@@ -43,6 +43,8 @@ type resumeHandlers struct {
 	// llm binds the model client and the credential resolver, so the extraction and the
 	// ATS review are both spent under the account that asked for them.
 	llm llmBinding
+	// guestCV bounds the onboarding reads made for visitors who are not signed in.
+	guestCV *guestBudget
 	// atsAnalyzer runs the optional LLM review for the ATS report; a no-op when the LLM is unconfigured.
 	atsAnalyzer *atscheck.Analyzer
 	// atsCache reads/writes the per-user cached CV ATS review (backed by *db.Queries).
@@ -61,6 +63,7 @@ func newResumeHandlers(resumeStore *resume.Store, structuredExtractor *resumeext
 		atsAnalyzer:         atsAnalyzer,
 		atsCache:            queries,
 		bank:                newExperienceBank(queries, userProfile),
+		guestCV:             newGuestBudget(guestCVPerAddress, guestCVEveryone),
 	}
 }
 

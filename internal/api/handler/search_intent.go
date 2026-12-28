@@ -27,11 +27,12 @@ import (
 // when signed in, that field's service client when not). A second, service-credential
 // interpreter beside it could disagree about whether the feature is configured.
 type intentHandlers struct {
-	llm llmBinding
+	llm    llmBinding
+	guests *guestBudget
 }
 
 func newIntentHandlers(llm llmBinding) *intentHandlers {
-	return &intentHandlers{llm: llm}
+	return &intentHandlers{llm: llm, guests: newGuestBudget(guestSearchPerAddress, guestSearchEveryone)}
 }
 
 func (h *intentHandlers) register(api fiber.Router, mw middleware, contract fiber.Handler) {
@@ -42,7 +43,7 @@ func (h *intentHandlers) register(api fiber.Router, mw middleware, contract fibe
 	//
 	// Deliberately NOT behind mw.paidAI: the interpretation is one of the model calls every
 	// account gets (plan.WithFreeAI, marked in the handler), a short call on a cheap model.
-	api.Post("/search/interpret", mw.optional, refuseEncodedGuestBody, contract)
+	api.Post("/search/interpret", mw.optional, refuseEncodedGuestBody, h.guests.limit, contract)
 }
 
 // interpretResult is the wire shape of one interpretation. It round-trips: the dialog
@@ -164,6 +165,9 @@ func refuseEncodedGuestBody(c *fiber.Ctx) error {
 func (h *intentHandlers) model(ctx context.Context, userID int64, signedIn bool) (*llm.Client, error) {
 	if signedIn {
 		return h.llm.bind(plan.WithFreeAI(ctx), userID, llm.Feature(tagSearchIntent))
+	}
+	if site, ok := h.llm.keys.Site(ctx, 0); ok {
+		return h.llm.client.AsCaller(llm.NewOwnCaller(site)), nil
 	}
 	return h.llm.client.As("", nil, llm.Feature(tagSearchIntent)), nil
 }
