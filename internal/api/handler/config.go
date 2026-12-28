@@ -5,6 +5,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/strelov1/freehire/internal/ai/gatewayadmin"
 	"github.com/strelov1/freehire/internal/ai/llmkey"
 	"github.com/strelov1/freehire/internal/ai/plan"
 	"github.com/strelov1/freehire/internal/ai/speech"
@@ -118,6 +119,9 @@ type Config struct {
 	// LLMKeys mints the per-user gateway credential each account's model calls are spent under. Nil means spend is not
 	// attributed: every call goes out on the service credential.
 	LLMKeys *llmkey.Client
+	// GatewayAdmin manages the gateway's provider keys and reads its spend for the admin
+	// dashboard. Nil means the gateway's admin login is not configured.
+	GatewayAdmin *gatewayadmin.Client
 	// Speech transcribes dictated audio for the composer. Nil is the deployment with
 	// no speech gateway: the endpoint answers 501 and the SPA offers no microphone.
 	Speech *speech.Client

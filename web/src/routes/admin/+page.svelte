@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import AdminAiPanel from '#lib/components/AdminAiPanel.svelte';
 
   type Overview = {
     users: number;
@@ -48,7 +49,7 @@
   };
 
   const PAGE = 50;
-  let tab = $state<'overview' | 'users' | 'payments'>('overview');
+  let tab = $state<'overview' | 'users' | 'payments' | 'ai'>('overview');
   let overview = $state<Overview | null>(null);
   let users = $state<User[]>([]);
   let total = $state(0);
@@ -252,7 +253,7 @@
       <p class="mt-0.5 hidden text-sm text-white/80 sm:block">Users, plans and payments at a glance.</p>
     </header>
     <div class="mt-3 flex gap-2" role="tablist">
-      {#each [['overview', 'Overview'], ['users', 'Users'], ['payments', 'Payments']] as [id, label] (id)}
+      {#each [['overview', 'Overview'], ['users', 'Users'], ['payments', 'Payments'], ['ai', 'AI']] as [id, label] (id)}
         <button
           type="button"
           role="tab"
@@ -275,7 +276,9 @@
   {:else if loading}
     <p class="text-sm text-muted-foreground">Loading…</p>
   {:else}
-    {#if tab === 'overview' && overview}
+    {#if tab === 'ai'}
+      <AdminAiPanel />
+    {:else if tab === 'overview' && overview}
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {#each cards as card (card.label)}
           <div class="rounded-xl border border-border bg-card p-4 shadow-sm">

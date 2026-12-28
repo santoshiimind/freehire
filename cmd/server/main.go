@@ -21,6 +21,7 @@ import (
 	recovermiddleware "github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/strelov1/freehire/internal/ai/gatewayadmin"
 	"github.com/strelov1/freehire/internal/ai/llmkey"
 	"github.com/strelov1/freehire/internal/ai/plan"
 	"github.com/strelov1/freehire/internal/ai/speech"
@@ -404,6 +405,7 @@ func runServer(cfg config.Settings) error {
 		AssistantMaxSteps:              cfg.AssistantMaxSteps,
 		AssistantMaxPrompt:             cfg.AssistantMaxPrompt,
 		LLMKeys:                        llmKeys,
+		GatewayAdmin:                   gatewayadmin.New(cfg.LLMAdminURL, cfg.LLMAdminUsername, cfg.LLMAdminPassword),
 		Speech:                         speechClient,
 		Realtime:                       realtimeClient,
 		InterviewAudio:                 interviewAudio,
