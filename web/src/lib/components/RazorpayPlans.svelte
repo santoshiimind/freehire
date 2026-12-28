@@ -16,11 +16,17 @@
 
   let { config }: { config: RazorpayConfig } = $props();
 
-  const FREE = ['Top 5 job matches a day by email', '1 target role and city', 'Search and browse every job'];
+  const FREE = [
+    'Top 5 job matches a day by email',
+    '1 target role and city',
+    'Search and browse every job',
+    'AI CV reading (10 a day) and AI search (50 a day)',
+  ];
   const PRO = [
     'Unlimited job matches',
     'Instant Telegram and email alerts',
     'Up to 5 target roles and cities',
+    '50 AI CV reads and 200 AI searches a day, no key needed',
     'AI assistant, CV tailoring and auto-apply',
   ];
 
@@ -165,7 +171,8 @@
       {/each}
     </ul>
     <p class="text-sm text-muted-foreground">
-      AI features run on your own AI provider key. Your provider bills that usage separately from Pro.
+      The AI assistant, CV tailoring and auto-apply run on your own AI provider key. Your provider bills that usage
+      separately from Pro.
       {#if isAuthenticated()}<a class="underline" href={resolve('/my/account')}>Add your key</a>{/if}
     </p>
     {#if paid}
