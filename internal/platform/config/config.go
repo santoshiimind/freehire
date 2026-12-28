@@ -61,7 +61,8 @@ type Settings struct {
 	GmailTokenKey []byte
 	// BYOKKey is the 32-byte AES key (BYOK_KEY, base64) that encrypts the model-provider keys
 	// people bring. Empty or invalid disables bring-your-own-key. RequireBYOK (REQUIRE_BYOK)
-	// makes it mandatory for every AI feature.
+	// makes it mandatory for every paid AI feature; the calls every account gets (plan.WithFreeAI)
+	// still run on the service credential.
 	BYOKKey                        []byte
 	RequireBYOK                    bool
 	InterviewSchedulingEnabled     bool

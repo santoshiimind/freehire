@@ -197,7 +197,7 @@ func Register(app *fiber.App, cfg Config) {
 	// Who each model call is spent as: one resolver for every per-user surface. A nil gateway
 	// client leaves it inert and every call on the service credential.
 	// Accounts' own model endpoints (bring-your-own-key) take precedence over everything the
-	// operator provides; with RequireBYOK they are the only way to a model.
+	// operator provides; with RequireBYOK they are the only way to a paid model call.
 	byokStore := byok.NewStore(queries, cfg.BYOKCipher)
 	var ownEndpoints llmkey.OwnEndpoints
 	if byokStore != nil {
