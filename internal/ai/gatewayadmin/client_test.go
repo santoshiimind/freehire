@@ -18,11 +18,15 @@ func gateway(t *testing.T, fail string) (*Client, *[]string) {
 	t.Helper()
 	calls := &[]string{}
 	replies := map[string]string{
-		"GET /api/logs/stats":  `{"total_requests":3,"total_tokens":900,"total_cost":0.02,"success_rate":100}`,
-		"GET /api/providers":   `{"providers":[{"name":"deepseek"}],"total":1}`,
+		"GET /api/logs/stats": `{"total_requests":3,"total_tokens":900,"total_cost":0.02,"success_rate":100}`,
+
+		"GET /api/providers": `{"providers":[{"name":"deepseek"}],"total":1}`,
+
 		"GET /api/providers/deepseek/keys": `{"keys":[{"id":"k1","name":"main","value":{"value":"sk-a****wxyz"}},` +
 			`{"id":"k2","name":"old","value":"sk","enabled":false}],"total":2}`,
+
 		"GET /api/providers/deepseek/keys/k1": `{"id":"k1","name":"main","value":{"value":"sk-a****wxyz"},"enabled":true}`,
+
 		"GET /api/governance/virtual-keys": `{"virtual_keys":[` +
 			`{"id":"vk1","name":"freehire","provider_configs":[{"provider":"deepseek"}]},` +
 			`{"id":"vk2","name":"someone-else","provider_configs":[]}]}`,
