@@ -167,3 +167,24 @@ func TestRequireOwnKey(t *testing.T) {
 		t.Error("a nil resolver must not require a key")
 	}
 }
+
+// The dashboard-set endpoint stands in for the service credential, and never over a person's
+// own key.
+func TestSiteEndpointReplacesTheServiceCredential(t *testing.T) {
+	site := fakeOwn{7: {BaseURL: "https://site.example", Model: "site"}, 8: {BaseURL: "https://site.example", Model: "site"}}
+	own := fakeOwn{7: {BaseURL: "https://own.example", Model: "mine"}}
+	r := NewResolver(newFakeQueries(), nil).WithOwnEndpoints(own, false).WithSite(site)
+
+	for id, want := range map[int64]string{7: "mine", 8: "site"} {
+		e, ok := Caller(context.Background(), r, id).Own()
+		if !ok || e.Model != want {
+			t.Errorf("caller %d travels on %q, want %q", id, e.Model, want)
+		}
+	}
+	if _, ok := Caller(context.Background(), r, 9).Own(); ok {
+		t.Error("an account with neither got an endpoint")
+	}
+	if Bind(context.Background(), r, nil, 8) != nil {
+		t.Error("a nil client did not stay nil")
+	}
+}

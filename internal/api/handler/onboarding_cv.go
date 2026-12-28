@@ -103,6 +103,9 @@ func (h *resumeHandlers) onboardingStructured(ctx context.Context, userID int64,
 	defer cancel()
 
 	caller := llm.NewCaller("", nil, llm.Feature(tagCVOnboard))
+	if site, ok := h.llm.keys.Site(ctx, 0); ok && !signedIn {
+		caller = llm.NewOwnCaller(site)
+	}
 	if signedIn {
 		var err error
 		if caller, err = h.llm.caller(ctx, userID, llm.Feature(tagCVOnboard)); err != nil {

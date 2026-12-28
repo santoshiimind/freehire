@@ -2009,6 +2009,29 @@ type SemanticOutbox struct {
 	JobPostedAt pgtype.Timestamptz `json:"job_posted_at"`
 }
 
+type SiteAiCall struct {
+	ID           int64              `json:"id"`
+	UserID       pgtype.Int8        `json:"user_id"`
+	InputTokens  int64              `json:"input_tokens"`
+	OutputTokens int64              `json:"output_tokens"`
+	CostUsd      float64            `json:"cost_usd"`
+	Counted      bool               `json:"counted"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+}
+
+type SiteAiKey struct {
+	ID          int64              `json:"id"`
+	Name        string             `json:"name"`
+	BaseUrl     string             `json:"base_url"`
+	Model       string             `json:"model"`
+	ApiKeyEnc   string             `json:"api_key_enc"`
+	KeyHint     string             `json:"key_hint"`
+	InputPrice  float64            `json:"input_price"`
+	OutputPrice float64            `json:"output_price"`
+	Active      bool               `json:"active"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
 type SiteStatusDaily struct {
 	Day           pgtype.Date        `json:"day"`
 	WorstSeverity int16              `json:"worst_severity"`

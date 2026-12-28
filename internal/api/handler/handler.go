@@ -14,6 +14,7 @@ import (
 	"github.com/strelov1/freehire/internal/ai/enrich"
 	"github.com/strelov1/freehire/internal/ai/llmkey"
 	"github.com/strelov1/freehire/internal/ai/plan"
+	"github.com/strelov1/freehire/internal/ai/sitekey"
 	"github.com/strelov1/freehire/internal/application/jobtracking"
 	"github.com/strelov1/freehire/internal/application/mailrecall"
 	"github.com/strelov1/freehire/internal/candidate/answerbank"
@@ -205,6 +206,11 @@ func Register(app *fiber.App, cfg Config) {
 		ownEndpoints = byokStore
 	}
 	llmKeys := llmkey.NewResolver(queries, cfg.LLMKeys).WithOwnEndpoints(ownEndpoints, cfg.RequireBYOK)
+	// An endpoint set on the admin dashboard stands in for the environment's credential.
+	siteKeys := sitekey.New(cfg.Pool, cfg.BYOKCipher)
+	if siteKeys != nil {
+		llmKeys.WithSite(siteKeys)
+	}
 	// Same repository as the tracking surface: tailor bootstrap places the vacancy on the Kanban.
 	trackingJobs := trackingBoarder{repo: jobtracking.NewQueriesRepository(queries, cfg.Pool)}
 	// One store, chain and bank shared by the endpoint and cover_letter_draft, so the button
@@ -334,7 +340,7 @@ func Register(app *fiber.App, cfg Config) {
 	newBYOKHandlers(byokStore, llmKeys).register(api, mw)
 	newRazorpayHandlers(razorpay.New(razorpay.ConfigFromEnv(), cfg.Pool)).register(api, mw)
 	newAdminHandlers(cfg.Pool, queries).register(api, mw)
-	(&adminAIHandlers{gateway: cfg.GatewayAdmin, usage: adminstore.New(cfg.Pool).AIUsage}).register(api, mw)
+	(&adminAIHandlers{gateway: cfg.GatewayAdmin, usage: adminstore.New(cfg.Pool).AIUsage, sites: siteKeys}).register(api, mw)
 
 	// Before any /api/v1 route: it hands them the rewritten request (signed_in_door.go).
 	mountSignedInDoor(app, mw.key)

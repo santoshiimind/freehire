@@ -3,14 +3,18 @@ package handler
 import (
 	"cmp"
 	"context"
+	"errors"
 	"log"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 
+	"github.com/strelov1/freehire/internal/ai/byok"
 	"github.com/strelov1/freehire/internal/ai/gatewayadmin"
+	"github.com/strelov1/freehire/internal/ai/sitekey"
 	"github.com/strelov1/freehire/internal/identity/adminstore"
 )
 
@@ -20,10 +24,24 @@ import (
 type adminAIHandlers struct {
 	gateway *gatewayadmin.Client
 	usage   func(context.Context, int) ([]adminstore.AIUse, error)
+	sites   siteKeyStore
+}
+
+// siteKeyStore is sitekey.Store: the endpoints set from this dashboard and their spend.
+type siteKeyStore interface {
+	List(context.Context) ([]sitekey.Key, error)
+	Add(context.Context, sitekey.Input) error
+	SetActive(context.Context, int64, bool) error
+	Delete(context.Context, int64) error
+	Spend(context.Context, int) ([]sitekey.Spend, error)
 }
 
 func (h *adminAIHandlers) register(api fiber.Router, mw middleware) {
 	api.Get("/admin/ai/usage", mw.cookie, mw.admin, h.report)
+	api.Get("/admin/ai/site-keys", mw.cookie, mw.admin, h.siteKeys)
+	api.Post("/admin/ai/site-keys", mw.cookie, mw.admin, h.addSiteKey)
+	api.Patch("/admin/ai/site-keys/:id", mw.cookie, mw.admin, h.setSiteKey)
+	api.Delete("/admin/ai/site-keys/:id", mw.cookie, mw.admin, h.deleteSiteKey)
 	api.Get("/admin/ai/providers", mw.cookie, mw.admin, h.providers)
 	api.Post("/admin/ai/providers/:provider/keys", mw.cookie, mw.admin, h.addKey)
 	api.Patch("/admin/ai/providers/:provider/keys/:key", mw.cookie, mw.admin, h.setKey)
@@ -48,6 +66,7 @@ type aiUser struct {
 	Used    int64               `json:"used"`
 	Feature []aiCount           `json:"features"`
 	Gateway *gatewayadmin.Usage `json:"gateway"`
+	Site    *sitekey.Spend      `json:"site"`
 	keyID   string
 }
 
@@ -63,6 +82,7 @@ type aiReport struct {
 	ByProvider []aiProviderUsage   `json:"by_provider"`
 	ByFeature  []aiCount           `json:"by_feature"`
 	ByDay      []aiCount           `json:"by_day"`
+	Site       sitekey.Spend       `json:"site"`
 	Users      []aiUser            `json:"users"`
 }
 
@@ -74,6 +94,11 @@ func (h *adminAIHandlers) report(c *fiber.Ctx) error {
 	}
 	out := summarizeAIUse(rows)
 	out.Days = days
+	spend, err := h.sites.Spend(c.UserContext(), days)
+	if err != nil {
+		return err
+	}
+	addSiteSpend(&out, spend)
 
 	if h.gateway != nil {
 		ctx, cancel := context.WithTimeout(c.UserContext(), aiCostBudget)
@@ -167,6 +192,96 @@ func aiCounts(m map[string]int64) []aiCount {
 		return cmp.Or(cmp.Compare(b.Used, a.Used), strings.Compare(a.Label, b.Label))
 	})
 	return out
+}
+
+// addSiteSpend adds what was spent on the dashboard-set endpoints to the report: the total,
+// and each account's share. An account with spend but no metered action (the free calls are
+// not metered) gets a row of its own.
+func addSiteSpend(out *aiReport, spend []sitekey.Spend) {
+	for _, s := range spend {
+		out.Site.Calls += s.Calls
+		out.Site.InputTokens += s.InputTokens
+		out.Site.OutputTokens += s.OutputTokens
+		out.Site.CostUSD += s.CostUSD
+		out.Site.Uncounted += s.Uncounted
+
+		i := slices.IndexFunc(out.Users, func(u aiUser) bool { return u.ID == s.UserID })
+		if i < 0 {
+			email := cmp.Or(s.Email, "Visitors who are not signed in")
+			out.Users = append(out.Users, aiUser{ID: s.UserID, Email: email, Feature: []aiCount{}})
+			i = len(out.Users) - 1
+		}
+		out.Users[i].Site = &s
+	}
+}
+
+func (h *adminAIHandlers) siteKeys(c *fiber.Ctx) error {
+	keys, err := h.sites.List(c.UserContext())
+	if err != nil {
+		return err
+	}
+	c.Set("Cache-Control", "no-store")
+	return c.JSON(fiber.Map{"data": keys})
+}
+
+// siteKeyError words what the store refused; its ErrInvalid messages are safe to show.
+func siteKeyError(err error) error {
+	switch {
+	case errors.Is(err, byok.ErrInvalid):
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	case errors.Is(err, sitekey.ErrNotFound):
+		return fiber.NewError(fiber.StatusNotFound, err.Error())
+	case errors.Is(err, sitekey.ErrUnavailable):
+		return fiber.NewError(fiber.StatusServiceUnavailable, err.Error())
+	}
+	return err
+}
+
+func (h *adminAIHandlers) addSiteKey(c *fiber.Ctx) error {
+	var in sitekey.Input
+	if err := c.BodyParser(&in); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "invalid body")
+	}
+	if err := h.sites.Add(c.UserContext(), in); err != nil {
+		return siteKeyError(err)
+	}
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
+func siteKeyID(c *fiber.Ctx) (int64, error) {
+	id, err := strconv.ParseInt(c.Params("id"), 10, 64)
+	if err != nil || id <= 0 {
+		return 0, fiber.NewError(fiber.StatusBadRequest, "invalid key id")
+	}
+	return id, nil
+}
+
+func (h *adminAIHandlers) setSiteKey(c *fiber.Ctx) error {
+	id, err := siteKeyID(c)
+	if err != nil {
+		return err
+	}
+	var body struct {
+		Active *bool `json:"active"`
+	}
+	if err := c.BodyParser(&body); err != nil || body.Active == nil {
+		return fiber.NewError(fiber.StatusBadRequest, "invalid body")
+	}
+	if err := h.sites.SetActive(c.UserContext(), id, *body.Active); err != nil {
+		return siteKeyError(err)
+	}
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
+func (h *adminAIHandlers) deleteSiteKey(c *fiber.Ctx) error {
+	id, err := siteKeyID(c)
+	if err != nil {
+		return err
+	}
+	if err := h.sites.Delete(c.UserContext(), id); err != nil {
+		return siteKeyError(err)
+	}
+	return c.SendStatus(fiber.StatusNoContent)
 }
 
 var errNoGatewayAdmin = fiber.NewError(fiber.StatusServiceUnavailable,

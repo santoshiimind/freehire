@@ -11,12 +11,44 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
+	"github.com/strelov1/freehire/internal/ai/byok"
 	"github.com/strelov1/freehire/internal/ai/gatewayadmin"
+	"github.com/strelov1/freehire/internal/ai/sitekey"
 	"github.com/strelov1/freehire/internal/identity/adminstore"
 )
 
-func adminAIApp(gateway *gatewayadmin.Client, rows []adminstore.AIUse, usageErr error) *fiber.App {
-	h := &adminAIHandlers{gateway: gateway, usage: func(context.Context, int) ([]adminstore.AIUse, error) {
+// fakeSites answers every write with err and reports the given spend.
+type fakeSites struct {
+	err   error
+	spend []sitekey.Spend
+}
+
+func (f fakeSites) List(context.Context) ([]sitekey.Key, error) {
+	return []sitekey.Key{}, f.err
+}
+
+func (f fakeSites) Add(context.Context, sitekey.Input) error {
+	return f.err
+}
+
+func (f fakeSites) SetActive(context.Context, int64, bool) error {
+	return f.err
+}
+
+func (f fakeSites) Delete(context.Context, int64) error {
+	return f.err
+}
+
+func (f fakeSites) Spend(context.Context, int) ([]sitekey.Spend, error) {
+	return f.spend, f.err
+}
+
+func adminAIApp(gateway *gatewayadmin.Client, rows []adminstore.AIUse, usageErr error, sites ...fakeSites) *fiber.App {
+	fake := fakeSites{}
+	if len(sites) > 0 {
+		fake = sites[0]
+	}
+	h := &adminAIHandlers{gateway: gateway, sites: fake, usage: func(context.Context, int) ([]adminstore.AIUse, error) {
 		return rows, usageErr
 	}}
 	pass := func(c *fiber.Ctx) error { return c.Next() }
@@ -120,5 +152,39 @@ func TestAdminAIManagesKeysThroughTheGateway(t *testing.T) {
 	if status, body := adminAICall(t, app, http.MethodGet, "/admin/ai/usage", ""); status != 200 ||
 		!strings.Contains(body, `"connected":false`) {
 		t.Errorf("usage with the gateway down = %d %s", status, body)
+	}
+}
+
+func TestAdminAISiteKeys(t *testing.T) {
+	spend := []sitekey.Spend{{UserID: 1, Calls: 2, CostUSD: 0.25}, {Calls: 1, CostUSD: 0.5}}
+	app := adminAIApp(nil, adminAIRows, nil, fakeSites{spend: spend})
+	status, body := adminAICall(t, app, http.MethodGet, "/admin/ai/usage", "")
+	if status != 200 || !strings.Contains(body, `"cost_usd":0.75`) || !strings.Contains(body, "not signed in") {
+		t.Errorf("usage = %d %s", status, body)
+	}
+
+	for _, tc := range []struct {
+		err                error
+		method, path, body string
+		want               int
+	}{
+		{nil, http.MethodGet, "/admin/ai/site-keys", "", 200},
+		{errors.New("db"), http.MethodGet, "/admin/ai/site-keys", "", 500},
+		{nil, http.MethodPost, "/admin/ai/site-keys", `{"name":"n"}`, 204},
+		{nil, http.MethodPost, "/admin/ai/site-keys", `nope`, 400},
+		{byok.ErrInvalid, http.MethodPost, "/admin/ai/site-keys", `{}`, 400},
+		{sitekey.ErrUnavailable, http.MethodPost, "/admin/ai/site-keys", `{}`, 503},
+		{nil, http.MethodPatch, "/admin/ai/site-keys/1", `{"active":true}`, 204},
+		{nil, http.MethodPatch, "/admin/ai/site-keys/1", `{}`, 400},
+		{nil, http.MethodPatch, "/admin/ai/site-keys/x", `{"active":true}`, 400},
+		{sitekey.ErrNotFound, http.MethodPatch, "/admin/ai/site-keys/1", `{"active":true}`, 404},
+		{nil, http.MethodDelete, "/admin/ai/site-keys/1", "", 204},
+		{nil, http.MethodDelete, "/admin/ai/site-keys/0", "", 400},
+		{sitekey.ErrNotFound, http.MethodDelete, "/admin/ai/site-keys/1", "", 404},
+	} {
+		app := adminAIApp(nil, nil, nil, fakeSites{err: tc.err})
+		if status, body := adminAICall(t, app, tc.method, tc.path, tc.body); status != tc.want {
+			t.Errorf("%s %s (%v) = %d %s, want %d", tc.method, tc.path, tc.err, status, body, tc.want)
+		}
 	}
 }

@@ -31,10 +31,16 @@ type Resolver struct {
 
 	own        OwnEndpoints
 	requireOwn bool
+	site       SiteEndpoints
 }
 
 // OwnEndpoints is where an account's bring-your-own-key endpoint lives (byok.Store).
 type OwnEndpoints interface {
+	Endpoint(ctx context.Context, userID int64) (llm.Endpoint, bool)
+}
+
+// SiteEndpoints is where the operator's dashboard-set endpoint lives (sitekey.Store).
+type SiteEndpoints interface {
 	Endpoint(ctx context.Context, userID int64) (llm.Endpoint, bool)
 }
 
@@ -75,6 +81,24 @@ func (r *Resolver) Check(ctx context.Context, userID int64) error {
 		return nil
 	}
 	return ErrOwnKeyRequired
+}
+
+// WithSite makes the dashboard-set endpoint stand in for the service credential. Nil-safe;
+// returns the receiver for chaining.
+func (r *Resolver) WithSite(site SiteEndpoints) *Resolver {
+	if r != nil {
+		r.site = site
+	}
+	return r
+}
+
+// Site returns the dashboard-set endpoint for a call made for userID (0: nobody signed in).
+// Nil-safe.
+func (r *Resolver) Site(ctx context.Context, userID int64) (llm.Endpoint, bool) {
+	if r == nil || r.site == nil {
+		return llm.Endpoint{}, false
+	}
+	return r.site.Endpoint(ctx, userID)
 }
 
 // NewResolver wires the resolver. A nil gateway means nothing is ever minted and every

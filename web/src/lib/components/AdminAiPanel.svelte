@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import AdminSiteKeys from '#lib/components/AdminSiteKeys.svelte';
 
   type Gateway = { total_requests: number; total_tokens: number; total_cost: number };
   type Count = { label: string; used: number };
+  type Spend = { calls: number; input_tokens: number; output_tokens: number; cost_usd: number; uncounted: number };
   type Report = {
     days: number;
     connected: boolean;
@@ -10,7 +12,15 @@
     by_provider: { provider: string; usage: Gateway }[];
     by_feature: Count[];
     by_day: Count[];
-    users: { id: number; email: string; used: number; features: Count[]; gateway: Gateway | null }[];
+    site: Spend;
+    users: {
+      id: number;
+      email: string;
+      used: number;
+      features: Count[];
+      gateway: Gateway | null;
+      site: Spend | null;
+    }[];
   };
   type Key = { id: string; name: string; masked: string; enabled: boolean };
   type ProviderList = { connected: boolean; providers: { name: string; keys: Key[] }[]; supported: string[] };
@@ -103,8 +113,10 @@
   <p class="mb-3 {box} text-sm text-red-700" role="alert">{error}</p>
 {/if}
 
+<AdminSiteKeys />
+
 <section class={box}>
-  <h2 class="text-sm font-semibold">Provider keys</h2>
+  <h2 class="text-sm font-semibold">Gateway provider keys</h2>
   {#if !list}
     <p class="mt-2 text-sm text-muted-foreground">{busy ? 'Loading…' : 'Could not load the keys.'}</p>
   {:else if !list.connected}
@@ -209,6 +221,18 @@
 </div>
 
 {#if report}
+  <div class="mt-3 {box}">
+    <h2 class="text-sm font-semibold">Spent on site AI keys</h2>
+    <p class="mt-1 text-sm">
+      {usd(report.site.cost_usd)} estimated · {num(report.site.calls)} calls · {num(report.site.input_tokens)} tokens in ·
+      {num(report.site.output_tokens)} out
+    </p>
+    {#if report.site.uncounted}
+      <p class="mt-1 text-xs text-muted-foreground">
+        {num(report.site.uncounted)} calls had no token count from the provider and are not in the cost.
+      </p>
+    {/if}
+  </div>
   {#if report.total}
     <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
       {#each [['Estimated cost', usd(report.total.total_cost)], ['Model requests', num(report.total.total_requests)], ['Tokens', num(report.total.total_tokens)]] as [label, v] (label)}
@@ -257,7 +281,9 @@
             <td class="break-all py-2 pr-3">{u.email}</td>
             <td class="py-2 pr-3">{num(u.used)}</td>
             <td class="py-2 pr-3">{summary(u.features)}</td>
-            <td class="py-2">{u.gateway ? usd(u.gateway.total_cost) : '—'}</td>
+            <td class="py-2">
+              {u.gateway || u.site ? usd((u.gateway?.total_cost ?? 0) + (u.site?.cost_usd ?? 0)) : '—'}
+            </td>
           </tr>
         {:else}
           <tr><td class="py-2 text-muted-foreground" colspan="4">No AI actions in this period.</td></tr>
@@ -265,7 +291,8 @@
       </tbody>
     </table>
     <p class="mt-2 text-xs text-muted-foreground">
-      Cost per user shows only for accounts with their own gateway key (per-user keys are switched on separately).
+      Cost covers calls on a site AI key, and on per-user gateway keys where those are on. People’s own keys are not
+      counted.
     </p>
   </div>
 {/if}
