@@ -168,7 +168,7 @@ func mask(raw json.RawMessage) string {
 func (c *Client) AddKey(ctx context.Context, provider, name, value string) error {
 	err := c.do(ctx, http.MethodPost, "/api/providers", map[string]any{"provider": provider}, nil)
 	var status errStatus
-	if err != nil && !(errors.As(err, &status) && status == http.StatusConflict) {
+	if err != nil && (!errors.As(err, &status) || status != http.StatusConflict) {
 		return err
 	}
 	if err := c.do(ctx, http.MethodPost, keysPath(provider), map[string]any{

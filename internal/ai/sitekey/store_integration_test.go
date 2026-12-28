@@ -12,6 +12,9 @@ import (
 	"github.com/strelov1/freehire/internal/platform/tokencrypt"
 )
 
+// testKey is a made-up value; nothing is called with it.
+const testKey = "made-up-key" //nolint:gosec // not a credential
+
 func TestStoreKeepsOneActiveKeyAndCountsSpend(t *testing.T) {
 	ctx := context.Background()
 	pool := testdb.Pool(t)
@@ -25,7 +28,7 @@ func TestStoreKeepsOneActiveKeyAndCountsSpend(t *testing.T) {
 	if _, ok := s.Endpoint(ctx, 0); ok {
 		t.Fatal("an endpoint before any was saved")
 	}
-	in := Input{Name: "first", BaseURL: "https://one.example/v1", Model: "m1", APIKey: "sk-first-key", InputPrice: 1, OutputPrice: 2}
+	in := Input{Name: "first", BaseURL: "https://one.example/v1", Model: "m1", APIKey: testKey, InputPrice: 1, OutputPrice: 2}
 	if err := s.Add(ctx, in); err != nil {
 		t.Fatalf("Add: %v", err)
 	}
@@ -46,7 +49,7 @@ func TestStoreKeepsOneActiveKeyAndCountsSpend(t *testing.T) {
 		t.Fatal(err)
 	}
 	e, ok := s.Endpoint(ctx, user)
-	if !ok || e.Model != "m2" || e.APIKey != "sk-first-key" {
+	if !ok || e.Model != "m2" || e.APIKey != testKey {
 		t.Fatalf("Endpoint = %q %v, want the second model", e.Model, ok)
 	}
 	e.Meter.Observe(llm.Generation{Usage: &llm.Usage{Input: 1_000_000, Output: 500_000}})

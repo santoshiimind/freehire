@@ -59,7 +59,7 @@ func adminAIApp(gateway *gatewayadmin.Client, rows []adminstore.AIUse, usageErr 
 
 func adminAICall(t *testing.T, app *fiber.App, method, path, body string) (int, string) {
 	t.Helper()
-	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req := httptest.NewRequestWithContext(context.Background(), method, path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := app.Test(req, -1)
 	if err != nil {
