@@ -2,12 +2,17 @@ package handler
 
 import (
 	"context"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+
+	"github.com/strelov1/freehire/internal/candidate/resume"
 )
 
 func TestCVRetryReadsTheFailedOnesUpToTheLimit(t *testing.T) {
@@ -44,5 +49,55 @@ func TestCVRetryReadsTheFailedOnesUpToTheLimit(t *testing.T) {
 	case got := <-read:
 		t.Errorf("read user %d past the limit", got)
 	case <-time.After(50 * time.Millisecond):
+	}
+}
+
+func TestCVRetryRoutesReportTheCountAndFailures(t *testing.T) {
+	var broken error
+	h := &cvRetryHandlers{failed: func(context.Context, int) ([]int64, int, error) { return nil, 3, broken }}
+	pass := func(c *fiber.Ctx) error { return c.Next() }
+	app := fiber.New()
+	h.register(app, middleware{cookie: pass, admin: pass})
+
+	call := func(method string) (int, string) {
+		resp, err := app.Test(httptest.NewRequestWithContext(context.Background(), method, "/admin/ai/cv-retry", nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = resp.Body.Close() }()
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp.StatusCode, string(body)
+	}
+
+	if status, body := call(http.MethodGet); status != fiber.StatusOK || !strings.Contains(body, `"failed":3`) {
+		t.Errorf("count = %d %s, want 200 with 3 failed", status, body)
+	}
+	broken = errors.New("database down")
+	for _, method := range []string{http.MethodGet, http.MethodPost} {
+		if status, _ := call(method); status != fiber.StatusInternalServerError {
+			t.Errorf("%s with a broken store = %d, want 500", method, status)
+		}
+	}
+}
+
+func TestRereadCVSettlesTheOutcomeOnTheAccount(t *testing.T) {
+	repo := &fakeResumeRepo{}
+	h := &resumeHandlers{resume: resume.New(newFakeResumeBlobs(), repo)}
+	if err := h.rereadCV(context.Background(), 1); err == nil {
+		t.Error("an account with no CV was read")
+	}
+	if _, err := h.resume.Put(context.Background(), 1, "text/plain; charset=utf-8", []byte(addCVText)); err != nil {
+		t.Fatal(err)
+	}
+
+	// No extractor is configured, so the read ends as failed again rather than staying pending.
+	if err := h.rereadCV(context.Background(), 1); err != nil {
+		t.Fatal(err)
+	}
+	if repo.extractStatus != resume.ExtractStatusFailed {
+		t.Errorf("status = %q, want %q", repo.extractStatus, resume.ExtractStatusFailed)
 	}
 }

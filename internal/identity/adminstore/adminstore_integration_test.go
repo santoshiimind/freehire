@@ -100,3 +100,31 @@ func TestStoreReadsAIUsage(t *testing.T) {
 		t.Errorf("AIUsage = %+v, want today's two tailoring runs only", got)
 	}
 }
+
+func TestStoreReadsFailedResumeUsers(t *testing.T) {
+	ctx := context.Background()
+	pool := testdb.Pool(t)
+	store := adminstore.New(pool)
+
+	var older, newer int64
+	if err := pool.QueryRow(ctx, `INSERT INTO users (email, resume_extract_status, resume_uploaded_at)
+		VALUES ('older@example.test', 'failed', now() - interval '1 day') RETURNING id`).Scan(&older); err != nil {
+		t.Fatalf("insert user: %v", err)
+	}
+	if err := pool.QueryRow(ctx, `INSERT INTO users (email, resume_extract_status, resume_uploaded_at)
+		VALUES ('newer@example.test', 'failed', now()) RETURNING id`).Scan(&newer); err != nil {
+		t.Fatalf("insert user: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO users (email, resume_extract_status, resume_uploaded_at)
+		VALUES ('fine@example.test', 'ok', now())`); err != nil {
+		t.Fatalf("insert user: %v", err)
+	}
+
+	ids, total, err := store.FailedResumeUsers(ctx, 1)
+	if err != nil {
+		t.Fatalf("FailedResumeUsers: %v", err)
+	}
+	if total != 2 || len(ids) != 1 || ids[0] != newer {
+		t.Errorf("FailedResumeUsers = %v of %d, want [%d] of 2 (older is %d)", ids, total, newer, older)
+	}
+}
