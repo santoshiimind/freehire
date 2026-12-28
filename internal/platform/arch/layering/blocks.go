@@ -66,7 +66,7 @@ var blocks = map[string][]string{
 	},
 	"ai": {
 		"aiarchetype", "assistant", "autofillagent", "browsertools", "byok", "embed",
-		"enrich", "llmkey",
+		"enrich", "gatewayadmin", "llmkey", "sitekey",
 		// plan holds the user's plan and the per-day allowance of each metered feature. It reads
 		// users.pro_until, which argues for identity, but identity shares this layer and
 		// assistant and speech could not call it. It reads that column through platform/db.
