@@ -69,8 +69,8 @@ type Spend struct {
 
 // Store reads and writes the site's endpoints. Every method is safe on a nil Store.
 type Store struct {
-	pool    *pgxpool.Pool
-	cipher  *tokencrypt.Cipher
+	pool   *pgxpool.Pool
+	cipher *tokencrypt.Cipher
 	// check validates an endpoint and proves it answers before it is saved.
 	check   func(context.Context, llm.Endpoint) (string, error)
 	pending sync.WaitGroup

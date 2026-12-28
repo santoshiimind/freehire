@@ -31,3 +31,4 @@ CREATE TABLE IF NOT EXISTS site_ai_calls (
 );
 
 CREATE INDEX IF NOT EXISTS site_ai_calls_created_at ON site_ai_calls (created_at);
+CREATE INDEX IF NOT EXISTS site_ai_calls_user_id ON site_ai_calls (user_id);

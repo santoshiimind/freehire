@@ -61,7 +61,7 @@ type Endpoint struct {
 	Model   string
 	// Meter observes the calls made on this endpoint. Set for the operator's own endpoints to
 	// count tokens; nil for one a person brought, whose calls are observed by nobody.
-	Meter   Tracer
+	Meter Tracer
 }
 
 // NewOwnCaller names an account that spends on its own endpoint.
