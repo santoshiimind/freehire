@@ -18,6 +18,10 @@ export function rebrand(value, key = '') {
   const moved = value
     .replaceAll('freehire.me', DOMAIN)
     .replaceAll('`freehire`', '`aijobcopilot`')
-    .replaceAll('/hooks/freehire', '/hooks/aijobcopilot');
+    .replaceAll('/hooks/freehire', '/hooks/aijobcopilot')
+    // Upstream's author is the contract's example applicant.
+    .replace(/^Ilya$/, 'Alex')
+    .replace(/^Strelov$/, 'Doe')
+    .replaceAll('ilya.dev', 'example.com');
   return PROSE_KEYS.has(key) ? moved.replace(WORD, SITE_NAME) : moved;
 }

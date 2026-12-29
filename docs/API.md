@@ -6271,12 +6271,12 @@ curl "https://aijobcopilot.in/api/v1/me/autofill-profile" -H "Authorization: Bea
 ```json
 {
   "data": {
-    "first_name": "Ilya",
-    "last_name": "Strelov",
+    "first_name": "Alex",
+    "last_name": "Doe",
     "email": "you@example.com",
     "phone": "+1…",
     "linkedin": "https://linkedin.com/in/you",
-    "portfolio": "https://ilya.dev"
+    "portfolio": "https://example.com"
   }
 }
 ```
