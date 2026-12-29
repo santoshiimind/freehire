@@ -17,14 +17,18 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/strelov1/freehire/internal/platform/tokencrypt"
 )
 
 const (
@@ -45,7 +49,8 @@ var (
 	ErrBadInterval = errors.New("razorpay: unknown plan interval")
 )
 
-// Config is everything the environment decides.
+// Config is everything the environment decides. Keys saved from the admin dashboard stand in
+// for its three credentials.
 type Config struct {
 	KeyID         string // rzp_test_… or rzp_live_…; public, the checkout widget needs it
 	KeySecret     string // server-side only
@@ -72,20 +77,23 @@ func paiseFromEnv(name string, def int) int {
 	return def
 }
 
-// Enabled reports whether orders can be created.
+// Enabled reports whether the environment's credentials can create orders.
 func (c Config) Enabled() bool { return c.KeyID != "" && c.KeySecret != "" }
 
 // Service creates orders and credits paid ones.
 type Service struct {
-	cfg  Config
-	pool *pgxpool.Pool
-	http *http.Client
-	now  func() time.Time
+	cfg    Config
+	pool   *pgxpool.Pool
+	cipher *tokencrypt.Cipher
+	http   *http.Client
+	base   string
+	now    func() time.Time
 }
 
-// New builds the service. A nil pool or unconfigured credentials leave it disabled.
-func New(cfg Config, pool *pgxpool.Pool) *Service {
-	return &Service{cfg: cfg, pool: pool, http: &http.Client{Timeout: 15 * time.Second}, now: time.Now}
+// New builds the service. A nil pool or no credentials leave it disabled; a nil cipher leaves
+// only the environment's credentials, since none can be saved.
+func New(cfg Config, pool *pgxpool.Pool, cipher *tokencrypt.Cipher) *Service {
+	return &Service{cfg: cfg, pool: pool, cipher: cipher, http: &http.Client{Timeout: 15 * time.Second}, base: apiBase, now: time.Now}
 }
 
 // Public is what the pricing page may know.
@@ -97,11 +105,20 @@ type Public struct {
 }
 
 // Public returns the public configuration. The key id is public by design; the secret never leaves.
-func (s *Service) Public() Public {
-	if s == nil || !s.cfg.Enabled() || s.pool == nil {
-		return Public{MonthlyPaise: s.paise(IntervalMonth), AnnualPaise: s.paise(IntervalYear)}
+func (s *Service) Public(ctx context.Context) Public {
+	out := Public{MonthlyPaise: s.paise(IntervalMonth), AnnualPaise: s.paise(IntervalYear)}
+	if s == nil || s.pool == nil {
+		return out
 	}
-	return Public{Enabled: true, KeyID: s.cfg.KeyID, MonthlyPaise: s.cfg.MonthlyPaise, AnnualPaise: s.cfg.AnnualPaise}
+	keys, _, err := s.current(ctx)
+	if err != nil {
+		log.Printf("%v", err)
+		return out
+	}
+	if keys.usable() {
+		out.Enabled, out.KeyID = true, keys.keyID
+	}
+	return out
 }
 
 func (s *Service) paise(interval string) int {
@@ -127,7 +144,14 @@ type Order struct {
 
 // CreateOrder opens a Razorpay order for the interval and records it against the user.
 func (s *Service) CreateOrder(ctx context.Context, userID int64, interval string) (Order, error) {
-	if s == nil || !s.cfg.Enabled() || s.pool == nil {
+	if s == nil || s.pool == nil {
+		return Order{}, ErrDisabled
+	}
+	keys, _, err := s.current(ctx)
+	if err != nil {
+		return Order{}, err
+	}
+	if !keys.usable() {
 		return Order{}, ErrDisabled
 	}
 	if interval != IntervalMonth && interval != IntervalYear {
@@ -140,11 +164,11 @@ func (s *Service) CreateOrder(ctx context.Context, userID int64, interval string
 		"receipt":  fmt.Sprintf("u%d-%d", userID, s.now().Unix()),
 		"notes":    map[string]string{"user_id": strconv.FormatInt(userID, 10), "interval": interval},
 	})
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiBase+"/orders", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.base+"/orders", bytes.NewReader(body))
 	if err != nil {
 		return Order{}, err
 	}
-	req.SetBasicAuth(s.cfg.KeyID, s.cfg.KeySecret)
+	req.SetBasicAuth(keys.keyID, keys.secret)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := s.http.Do(req)
 	if err != nil {
@@ -166,7 +190,7 @@ func (s *Service) CreateOrder(ctx context.Context, userID int64, interval string
 		out.ID, userID, interval, amount); err != nil {
 		return Order{}, fmt.Errorf("razorpay: record order: %w", err)
 	}
-	return Order{OrderID: out.ID, Amount: amount, Currency: "INR", KeyID: s.cfg.KeyID}, nil
+	return Order{OrderID: out.ID, Amount: amount, Currency: "INR", KeyID: keys.keyID}, nil
 }
 
 func snippet(b []byte) string {
@@ -179,10 +203,18 @@ func snippet(b []byte) string {
 // Verify checks the signature Razorpay's checkout hands the browser (HMAC-SHA256 of
 // "order_id|payment_id" with the key secret) and credits the order, which must belong to userID.
 func (s *Service) Verify(ctx context.Context, userID int64, orderID, paymentID, signature string) (time.Time, error) {
-	if s == nil || !s.cfg.Enabled() || s.pool == nil {
+	if s == nil || s.pool == nil {
 		return time.Time{}, ErrDisabled
 	}
-	if !validMAC(s.cfg.KeySecret, []byte(orderID+"|"+paymentID), signature) {
+	_, accepted, err := s.current(ctx)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if len(accepted) == 0 {
+		return time.Time{}, ErrDisabled
+	}
+	msg := []byte(orderID + "|" + paymentID)
+	if !slices.ContainsFunc(accepted, func(k credentials) bool { return validMAC(k.secret, msg, signature) }) {
 		return time.Time{}, ErrBadSignature
 	}
 	return s.fulfill(ctx, orderID, paymentID, userID)
@@ -191,10 +223,17 @@ func (s *Service) Verify(ctx context.Context, userID int64, orderID, paymentID, 
 // HandleWebhook verifies a delivery (HMAC-SHA256 of the raw body with the webhook secret) and
 // credits the order on a captured payment. Other events are acknowledged and ignored.
 func (s *Service) HandleWebhook(ctx context.Context, raw []byte, signature string) error {
-	if s == nil || !s.cfg.Enabled() || s.pool == nil || s.cfg.WebhookSecret == "" {
+	if s == nil || s.pool == nil {
 		return ErrDisabled
 	}
-	if !validMAC(s.cfg.WebhookSecret, raw, signature) {
+	_, accepted, err := s.current(ctx)
+	if err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(accepted, func(k credentials) bool { return k.webhook != "" }) {
+		return ErrDisabled
+	}
+	if !slices.ContainsFunc(accepted, func(k credentials) bool { return k.webhook != "" && validMAC(k.webhook, raw, signature) }) {
 		return ErrBadSignature
 	}
 	var ev struct {

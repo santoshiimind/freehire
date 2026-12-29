@@ -340,7 +340,9 @@ func Register(app *fiber.App, cfg Config) {
 
 	mw := a.newMiddleware(cfg, plans, byokStore)
 	newBYOKHandlers(byokStore, llmKeys).register(api, mw)
-	newRazorpayHandlers(razorpay.New(razorpay.ConfigFromEnv(), cfg.Pool)).register(api, mw)
+	payments := razorpay.New(razorpay.ConfigFromEnv(), cfg.Pool, cfg.BYOKCipher)
+	newRazorpayHandlers(payments).register(api, mw)
+	(&adminRazorpayHandlers{keys: payments}).register(api, mw)
 	newAdminHandlers(cfg.Pool, queries).register(api, mw)
 	(&adminAIHandlers{gateway: cfg.GatewayAdmin, usage: adminstore.New(cfg.Pool).AIUsage, sites: siteKeys}).register(api, mw)
 	(&cvRetryHandlers{failed: adminstore.New(cfg.Pool).FailedResumeUsers, read: resumeH.rereadCV}).register(api, mw)

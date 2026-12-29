@@ -25,7 +25,7 @@ func (h *razorpayHandlers) register(api fiber.Router, mw middleware) {
 
 func (h *razorpayHandlers) config(c *fiber.Ctx) error {
 	c.Set("Cache-Control", "no-store")
-	return c.JSON(fiber.Map{"data": h.svc.Public()})
+	return c.JSON(fiber.Map{"data": h.svc.Public(c.UserContext())})
 }
 
 func (h *razorpayHandlers) order(c *fiber.Ctx) error {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import AdminAiPanel from '#lib/components/AdminAiPanel.svelte';
+  import AdminRazorpayKeys from '#lib/components/AdminRazorpayKeys.svelte';
 
   type Overview = {
     users: number;
@@ -565,6 +566,7 @@
         </span>
       </div>
     {:else if tab === 'payments'}
+      <AdminRazorpayKeys />
       <ul class="flex flex-col gap-3 sm:hidden">
         {#each payments as p (p.order_id)}
           <li class="rounded-xl border border-border bg-card p-4 shadow-sm">
