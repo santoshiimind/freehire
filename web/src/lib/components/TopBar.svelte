@@ -132,7 +132,7 @@
              that room on instead is the nav below, and the two budgets are the same 358px:
              they are set together. -->
         <span class={showSiteNav ? 'inline' : 'hidden sm:inline'} aria-hidden="true"
-          ><span class="hidden sm:inline">AI </span>Job Copilot</span
+          ><span class="hidden sm:inline">AI</span> Job Copilot</span
         >
       </a>
     </div>
