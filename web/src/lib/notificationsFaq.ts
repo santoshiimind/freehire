@@ -8,7 +8,7 @@ export const NOTIFICATIONS_FAQ: FaqItem[] = [
   {
     question: 'How fast does a job alert arrive?',
     answer:
-      'Free accounts get new matches in one daily digest at a time you set. Pro and Ultra can also choose Instant, sent when the next match run finds a job (runs are a few minutes apart, outside quiet hours), or a batch every 1 to 23 hours. Either way it goes over email, Telegram or push, whichever you connect.',
+      'Free accounts get new matches in one daily digest at a time you set. Pro and Ultra can also choose Instant, sent when the next match run finds a job (runs are a few minutes apart, outside quiet hours), or a batch every 1 to 23 hours. Either way it goes over email or Telegram, whichever you connect.',
   },
   {
     question: 'What besides new jobs sends a notification?',
@@ -22,8 +22,7 @@ export const NOTIFICATIONS_FAQ: FaqItem[] = [
   },
   {
     question: 'Which channels are supported?',
-    answer:
-      'Email, Telegram, and push to the AI Job Copilot mobile app — pick any combination; a channel you never connect is simply skipped, not an error.',
+    answer: 'Email and Telegram — pick either or both; a channel you never connect is simply skipped, not an error.',
   },
   {
     question: 'Where do I change any of this?',

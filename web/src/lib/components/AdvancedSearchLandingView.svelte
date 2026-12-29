@@ -124,7 +124,7 @@
     {
       n: '02',
       title: 'Pick a channel',
-      body: 'Telegram, email, or push to your phone. Turn on as many as you want, per saved search.',
+      body: 'Telegram or email. Turn on as many as you want, per saved search.',
     },
     {
       n: '03',

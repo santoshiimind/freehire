@@ -17,7 +17,7 @@
 
 <Seo
   title="Support — AI Job Copilot"
-  description="Help with AI Job Copilot on the web and in the mobile app: how the profile match works, managing your subscription, deleting your account, and how to reach us."
+  description="Help with AI Job Copilot: how the profile match works, managing your subscription, deleting your account, and how to reach us."
   {canonical}
 />
 
@@ -117,39 +117,17 @@
           use "Forgot password". Still stuck? Email us from the address on the account.
         </p>
         <p>
-          <span class="text-foreground">How do I cancel Pro?</span> Where you bought it. A subscription bought in the
-          iPhone app is cancelled in
-          <a href="https://apps.apple.com/account/subscriptions" class={link}>Apple's subscription settings</a>; one
-          bought on the web is cancelled on your
-          <a href={resolve('/my/plan')} class={link}>plan page</a>. Cancelling stops the renewal — the plan stays active
-          until the period you already paid for ends.
+          <span class="text-foreground">How do I cancel Pro?</span> There is nothing to cancel. Pro is a one-time payment
+          for 30 days or a year: it does not renew by itself, and it ends when the period you paid for ends.
         </p>
         <p>
-          <span class="text-foreground">A charge I do not recognise.</span> Refunds for an in-app purchase are handled
-          by Apple, not by us:
-          <a href="https://reportaproblem.apple.com" class={link}>reportaproblem.apple.com</a>. For a card payment made
-          on the web, email us and we will sort it out.
+          <span class="text-foreground">A charge I do not recognise.</span> Email us from the address on your account and
+          we will sort it out.
         </p>
         <p>
-          <span class="text-foreground">How do I delete my account?</span> From the app or the website, in a few taps —
-          see
+          <span class="text-foreground">How do I delete my account?</span> From the website, in a few steps — see
           <a href={resolve('/delete-account')} class={link}>deleting your account</a>. It is permanent: no grace period,
           no recovery.
-        </p>
-      </div>
-    </section>
-
-    <section class="flex flex-col gap-3">
-      <h2 class="text-xl font-semibold tracking-tight">The mobile app</h2>
-      <div class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
-        <p>
-          <span class="text-foreground">Notifications are not arriving.</span> Check that notifications are allowed for AI
-          Job Copilot in your device settings, and that the device is listed on your account. Signing out removes that device's
-          registration.
-        </p>
-        <p>
-          <span class="text-foreground">The app and the website disagree.</span> They share one account and one database,
-          so this is almost always a stale screen — pull to refresh. If it persists, tell us what each one showed.
         </p>
       </div>
     </section>
