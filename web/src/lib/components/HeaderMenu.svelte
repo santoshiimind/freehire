@@ -256,8 +256,8 @@
       <!-- Mobile top bar: brand + close (drawer reads as a screen, not a dropdown). -->
       <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 sm:hidden">
         <span class="flex items-center gap-2 text-sm font-semibold tracking-tight">
-          <BrandMark class="size-6 shrink-0 text-brand-strong" />
-          Job Copilot
+          <BrandMark class="size-8 shrink-0 text-brand-strong" />
+          AI Job Copilot
         </span>
         <button
           type="button"

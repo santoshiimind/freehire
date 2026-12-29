@@ -78,8 +78,8 @@
   onfocusout={play}
 >
   <a href={resolve('/')} class="flex items-center gap-2 text-sm font-semibold tracking-tight">
-    <BrandMark ring="rgba(255,255,255,0.7)" />
-    Job Copilot
+    <BrandMark class="size-8 shrink-0" ring="rgba(255,255,255,0.7)" />
+    AI Job Copilot
   </a>
 
   <!-- `my-auto` (not the parent's justify-between) centers this block vertically: it
