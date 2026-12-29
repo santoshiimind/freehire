@@ -8,7 +8,7 @@
 
 <Seo
   title="Delete Your Account — AI Job Copilot"
-  description="How to permanently delete your AI Job Copilot account and data, on the web or in the mobile app."
+  description="How to permanently delete your AI Job Copilot account and data on the web."
   {canonical}
 />
 
@@ -20,8 +20,8 @@
     </header>
 
     <p class="text-base leading-relaxed text-muted-foreground">
-      You can permanently delete your AI Job Copilot account and its data at any time, from the website or the mobile
-      app. This cannot be undone — there is no grace period and no recovery.
+      You can permanently delete your AI Job Copilot account and its data at any time from the website. This cannot be
+      undone — there is no grace period and no recovery.
     </p>
 
     <section class="flex flex-col gap-3">
@@ -31,9 +31,6 @@
         <li>Find <span class="font-medium text-foreground">Delete account</span> and open it.</li>
         <li>Type your account email to confirm, then confirm the deletion.</li>
       </ol>
-      <p class="text-sm leading-relaxed text-muted-foreground">
-        The same flow is available inside the mobile app, under Account settings.
-      </p>
     </section>
 
     <section class="flex flex-col gap-3">

@@ -1,6 +1,6 @@
 <script lang="ts">
   import JobAlertDigestPreview from './JobAlertDigestPreview.svelte';
-  import { Bell, Check, ChevronRight, Mail, SlidersHorizontal, Smartphone } from '@lucide/svelte';
+  import { Bell, Check, ChevronRight, Mail, SlidersHorizontal } from '@lucide/svelte';
   import { resolve } from '$app/paths';
   import { Button, EntityLogo, ProviderIcon, SectionLabel } from '#lib/ui/index.js';
   import BrandMark from '#lib/components/BrandMark.svelte';
@@ -43,7 +43,7 @@
       <p class="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
         Save a search once and AI Job Copilot watches it for you and sends a daily digest at a time you pick; Pro and
         Ultra can get matches sooner. The same settings also carry your tracking nudges, so a new match and a stalled
-        application both reach you the same way: email, Telegram, or push.
+        application both reach you the same way: email or Telegram.
       </p>
       <div class="mt-9 flex flex-wrap items-center gap-3">
         <Button href={resolve('/jobs')} variant="primary" size="lg">Browse jobs</Button>
@@ -90,8 +90,8 @@
             <span
               class="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground"
             >
-              <Smartphone class="size-3.5" aria-hidden="true" />
-              Push
+              <ProviderIcon provider="telegram" class="size-3.5" />
+              Telegram
             </span>
           </div>
         </div>
@@ -199,7 +199,6 @@
           <span class="flex items-center gap-1.5 text-sm"
             ><ProviderIcon provider="telegram" class="size-4" /> Telegram</span
           >
-          <span class="flex items-center gap-1.5 text-sm"><Smartphone class="size-4" aria-hidden="true" /> Push</span>
         </div>
         <div class="mt-8">
           <Button href={resolve('/my/notifications/settings')} variant="primary" size="lg">Notification settings</Button

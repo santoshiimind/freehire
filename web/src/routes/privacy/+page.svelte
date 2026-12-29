@@ -37,7 +37,8 @@
     </p>
 
     <p class="text-sm leading-relaxed text-muted-foreground">
-      AI Job Copilot is the controller of your personal data. You can reach us at support@aijobcopilot.in.
+      AI Job Copilot is operated by JAS AI Lab, which is the controller of your personal data. You can reach us at
+      support@aijobcopilot.in.
     </p>
 
     <section class="flex flex-col gap-3">

@@ -29,7 +29,7 @@
       AI Job Copilot (<a
         href="https://aijobcopilot.in"
         class="font-medium text-foreground underline-offset-4 hover:underline">aijobcopilot.in</a
-      >), including our mobile app, is a free, open-source IT job aggregator. By using it, you agree to these terms.
+      >), operated by JAS AI Lab, is a free, open-source IT job aggregator. By using it, you agree to these terms.
     </p>
 
     <section class="flex flex-col gap-3">
@@ -45,7 +45,7 @@
       <h2 class="text-xl font-semibold tracking-tight">Your account</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
         You're responsible for the activity on your account and for keeping your credentials secure. You can delete your
-        account at any time from account settings, or from the app — see <a
+        account at any time from account settings — see <a
           href={resolve('/delete-account')}
           class="font-medium text-foreground underline-offset-4 hover:underline">Account Deletion</a
         > for how.
