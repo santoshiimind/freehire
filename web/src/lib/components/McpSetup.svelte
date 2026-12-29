@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
-  import { CHATGPT_APP_URL, MCP_PATH, OPENAI_MARK } from '#lib/appLinks.js';
+  import { MCP_PATH } from '#lib/appLinks.js';
   import { sourceLogoUrl } from '#lib/logo.js';
   import { announce } from '#lib/announce.svelte.js';
   import { glyphColorFor } from '#lib/markColor.js';
@@ -49,14 +49,8 @@
       label: 'ChatGPT',
       domain: 'chatgpt.com',
       mono: true,
-      // Search and personal access use the same original app.
-      directory: {
-        url: CHATGPT_APP_URL,
-        brand: OPENAI_MARK,
-        note: 'One click, then sign in to AI Job Copilot',
-      },
       steps: [
-        'The directory listing above and a custom connection are separate install options. Custom connections require your ChatGPT workspace to allow adding MCP servers and using the tools you need.',
+        'Custom connections require your ChatGPT workspace to allow adding MCP servers and using the tools you need.',
         'Open Plugins and choose Add, then Add custom MCP server.',
         'Name it AI Job Copilot and paste the address.',
         'Choose OAuth, then sign in to AI Job Copilot and approve the connection.',

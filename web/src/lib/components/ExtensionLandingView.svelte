@@ -61,7 +61,7 @@
     {
       n: '01',
       title: 'Add it to your browser',
-      body: 'One click from the Chrome Web Store. The panel lives behind the toolbar icon and opens beside whatever tab you are on.',
+      body: 'Coming soon to the Chrome Web Store. The panel will live behind the toolbar icon and open beside whatever tab you are on.',
     },
     {
       n: '02',
