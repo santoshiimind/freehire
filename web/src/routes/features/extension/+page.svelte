@@ -3,18 +3,16 @@
   import Seo from '#lib/components/Seo.svelte';
   import ExtensionLandingView from '#lib/components/ExtensionLandingView.svelte';
   import { EXTENSION_FAQ } from '#lib/extensionFaq.js';
-  import { EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
   import { breadcrumbJsonLd, faqPageJsonLd, jsonLdScript } from '#lib/seo.js';
   import { extensionApplicationJsonLd } from '#lib/seoAppJsonLd.js';
 
   const origin = $derived(page.url.origin);
   const canonical = $derived(`${origin}/features/extension`);
-  // The FAQ block and this payload render from the same EXTENSION_FAQ array, and the
-  // install link from the same constant the buttons use, so the structured data
-  // cannot disagree with what the page shows.
+  // The FAQ block and this payload render from the same EXTENSION_FAQ array, so the
+  // structured data cannot disagree with what the page shows.
   const jsonLd = $derived(
     jsonLdScript([
-      extensionApplicationJsonLd(origin, [EXTENSION_STORE_URL]),
+      extensionApplicationJsonLd(origin, []),
       faqPageJsonLd(EXTENSION_FAQ),
       breadcrumbJsonLd([
         { name: 'AI Job Copilot', url: `${origin}/` },

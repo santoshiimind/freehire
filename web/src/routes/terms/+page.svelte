@@ -32,11 +32,6 @@
       >), including our mobile app, is a free, open-source IT job aggregator. By using it, you agree to these terms.
     </p>
 
-    <p class="text-sm leading-relaxed text-muted-foreground">
-      AI Job Copilot is operated by ILYA STRELOV TECNOLOGIA DA INFORMACAO LTDA (CNPJ 58.774.293/0001-44), Florianópolis,
-      Brazil.
-    </p>
-
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">The service</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">

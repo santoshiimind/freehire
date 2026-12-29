@@ -37,8 +37,7 @@
     </p>
 
     <p class="text-sm leading-relaxed text-muted-foreground">
-      AI Job Copilot is operated by ILYA STRELOV TECNOLOGIA DA INFORMACAO LTDA (CNPJ 58.774.293/0001-44), Florianópolis,
-      Brazil, which is the controller of your personal data.
+      AI Job Copilot is the controller of your personal data. You can reach us at support@aijobcopilot.in.
     </p>
 
     <section class="flex flex-col gap-3">

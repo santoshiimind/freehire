@@ -62,7 +62,7 @@ export function extensionApplicationJsonLd(origin: string, installUrls: string[]
     applicationCategory: 'BrowserApplication',
     operatingSystem: 'Chrome',
     browserRequirements: 'Requires Chrome 114, a Chromium browser with side-panel support',
-    installUrl: installUrls,
+    ...(installUrls.length ? { installUrl: installUrls } : {}),
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     softwareHelp: { '@type': 'CreativeWork', url: `${origin}/features/extension` },

@@ -28,6 +28,7 @@ import { dirname, resolve } from 'node:path';
 import { createServer } from 'vite';
 import { renderFilterSectionLines } from './renderFilterSection.mjs';
 import { renderChatGptSchema } from './chatgptSchema.mjs';
+import { rebrand } from './rebrand.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(here, '..');
@@ -385,14 +386,14 @@ async function main() {
   const { doc, filters } = await loadSources();
   await mkdir(generatedDir, { recursive: true });
   for (const [audience, out] of Object.entries(OUTPUTS)) {
-    const openapi = renderOpenApi(doc, filters, audience);
+    const openapi = rebrand(renderOpenApi(doc, filters, audience));
     await writeFile(out.openapi, `${JSON.stringify(openapi, null, 2)}\n`);
     await writeFile(out.markdown, renderMarkdown(openapi));
     const count = Object.values(openapi.paths).reduce((n, item) => n + Object.keys(item).length, 0);
     console.log(`${audience}: ${count} operations -> ${out.openapi}, ${out.markdown}`);
   }
   // JSON is YAML: the file keeps the address the GPT imports from.
-  const chatGpt = renderChatGptSchema(doc, filters, await readFile(chatGptInfoFile, 'utf8'));
+  const chatGpt = rebrand(renderChatGptSchema(doc, filters, await readFile(chatGptInfoFile, 'utf8')));
   await writeFile(chatGptFile, `${JSON.stringify(chatGpt, null, 2)}\n`);
   console.log(`chatgpt: ${Object.keys(chatGpt.paths).length} paths -> ${chatGptFile}`);
 }
