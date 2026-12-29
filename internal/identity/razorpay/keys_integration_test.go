@@ -35,7 +35,7 @@ func TestDashboardKeysSwitchBetweenTestAndLive(t *testing.T) {
 	}))
 	defer api.Close()
 
-	s := New(Config{}, pool, cipher)
+	s := New(Config{MonthlyPaise: 49900, AnnualPaise: 399900}, pool, cipher)
 	s.base = api.URL
 
 	var admin int64

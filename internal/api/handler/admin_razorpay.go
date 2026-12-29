@@ -30,7 +30,7 @@ func (h *adminRazorpayHandlers) register(api fiber.Router, mw middleware) {
 func (h *adminRazorpayHandlers) status(c *fiber.Ctx) error {
 	st, err := h.keys.Status(c.UserContext())
 	if err != nil {
-		return err
+		return razorpayKeyError(err)
 	}
 	c.Set("Cache-Control", "no-store")
 	return c.JSON(fiber.Map{"data": st})
