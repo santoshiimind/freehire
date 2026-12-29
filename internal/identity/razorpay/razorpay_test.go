@@ -45,8 +45,8 @@ func TestConfigDefaultsAndEnabled(t *testing.T) {
 }
 
 func TestDisabledServiceRefuses(t *testing.T) {
-	s := New(Config{}, nil)
-	if s.Public().Enabled {
+	s := New(Config{}, nil, nil)
+	if s.Public(t.Context()).Enabled {
 		t.Fatal("unconfigured service must report disabled")
 	}
 	if _, err := s.CreateOrder(t.Context(), 1, IntervalMonth); err != ErrDisabled {

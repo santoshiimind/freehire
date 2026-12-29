@@ -1868,6 +1868,16 @@ type PushTicketOutbox struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type RazorpayKey struct {
+	Mode             string             `json:"mode"`
+	KeyID            string             `json:"key_id"`
+	KeySecretEnc     string             `json:"key_secret_enc"`
+	WebhookSecretEnc string             `json:"webhook_secret_enc"`
+	Active           bool               `json:"active"`
+	UpdatedBy        pgtype.Int8        `json:"updated_by"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+}
+
 type RazorpayPayment struct {
 	OrderID      string             `json:"order_id"`
 	UserID       int64              `json:"user_id"`
